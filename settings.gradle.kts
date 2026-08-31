@@ -35,5 +35,6 @@ plugins {
 include(":androidApp")
 include(":desktopApp")
 include(":shared")
+include(":shared:domain")
 include(":shared:networking")
 include(":webApp")

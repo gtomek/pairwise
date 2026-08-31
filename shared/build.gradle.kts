@@ -51,6 +51,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
         }
         commonMain.dependencies {
+            implementation(projects.shared.domain)
             implementation(projects.shared.networking)
 
             implementation(libs.kermit)
