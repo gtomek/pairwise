@@ -1,49 +1,27 @@
 package uk.org.tomek.talary
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-
-import talary.shared.generated.resources.Res
-import talary.shared.generated.resources.compose_multiplatform
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import uk.org.tomek.talary.di.getKoin
+import uk.org.tomek.talary.domain.repository.ExchangeRatesRepository
+import uk.org.tomek.talary.ui.rates.ExchangeRatesScreen
+import uk.org.tomek.talary.ui.rates.ExchangeRatesViewModel
+import uk.org.tomek.talary.ui.theme.TalaryTheme
 
 @Composable
-@Preview
 fun App() {
-    MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
-            }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
-            }
-        }
+    val viewModel = viewModel<ExchangeRatesViewModel> {
+        ExchangeRatesViewModel(repository = getKoin().get<ExchangeRatesRepository>())
+    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    TalaryTheme {
+        ExchangeRatesScreen(
+            state = state,
+            onBaseCurrencySelected = viewModel::selectBaseCurrency,
+            onRetry = viewModel::retry,
+        )
     }
 }

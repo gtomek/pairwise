@@ -23,11 +23,15 @@ kotlin {
     
     js {
         browser()
+        // Required so Compose UI tests can be bundled for the js target.
+        binaries.executable()
     }
-    
+
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
+        // Required so Compose UI tests can be bundled for the wasmJs target.
+        binaries.executable()
     }
     
     androidLibrary {
@@ -54,6 +58,7 @@ kotlin {
             implementation(projects.shared.domain)
             implementation(projects.shared.networking)
 
+            implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kermit)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -66,6 +71,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
         jsMain.dependencies {
             implementation(libs.wrappers.browser)
