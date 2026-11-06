@@ -47,6 +47,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.shared.domain)
+            api(libs.koin.core)
             api(libs.kotlinx.serialization.json)
             api(libs.ktor.client.core)
             api(libs.ktor.client.contentNegotiation)
