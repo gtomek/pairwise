@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Talary</string>
+    <string name="rates_refresh">Actualiser</string>
+    <string name="rates_header">1 %1$s</string>
+    <string name="rates_as_of">Taux au %1$s</string>
+    <string name="rates_empty">Aucun taux disponible.</string>
+    <string name="rates_source">Source&#160;: API Frankfurter</string>
+    <string name="rates_error_load">Impossible de charger les taux de change. Vérifiez votre connexion et réessayez.</string>
+    <string name="rates_retry">Réessayer</string>
+</resources>

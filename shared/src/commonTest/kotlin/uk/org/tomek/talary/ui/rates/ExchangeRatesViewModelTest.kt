@@ -16,7 +16,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -44,7 +43,7 @@ class ExchangeRatesViewModelTest {
 
         val state = viewModel.state.value
         assertFalse(state.isLoading)
-        assertNull(state.errorMessage)
+        assertNull(state.error)
         assertEquals("PLN", state.baseCurrency)
         assertEquals("2026-11-06", state.date)
         assertEquals(listOf("EUR", "USD"), state.rates.map { it.code })
@@ -95,7 +94,7 @@ class ExchangeRatesViewModelTest {
 
         val state = viewModel.state.value
         assertFalse(state.isLoading)
-        assertNotNull(state.errorMessage)
+        assertEquals(ExchangeRatesError.LoadFailed, state.error)
         assertTrue(state.rates.isEmpty())
     }
 
@@ -109,7 +108,7 @@ class ExchangeRatesViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.state.value
-        assertNull(state.errorMessage)
+        assertNull(state.error)
         assertEquals(listOf("EUR", "USD"), state.rates.map { it.code })
         // Without currency names we fall back to the ISO code instead of an empty label.
         assertEquals("EUR", state.rates.first().name)
@@ -122,14 +121,14 @@ class ExchangeRatesViewModelTest {
         )
         val viewModel = ExchangeRatesViewModel(repository)
         advanceUntilIdle()
-        assertNotNull(viewModel.state.value.errorMessage)
+        assertEquals(ExchangeRatesError.LoadFailed, viewModel.state.value.error)
 
         repository.latestResult = Result.success(latestRates())
         viewModel.retry()
         advanceUntilIdle()
 
         val state = viewModel.state.value
-        assertNull(state.errorMessage)
+        assertNull(state.error)
         assertEquals(listOf("EUR", "USD"), state.rates.map { it.code })
     }
 }

@@ -38,6 +38,38 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
 ---
 
+### Localization
+
+User-facing text lives in Compose Multiplatform resources under
+[/shared/src/commonMain/composeResources](./shared/src/commonMain/composeResources):
+
+- `values/strings.xml` — English, and the fallback for any locale without a translation.
+- `values-fr/strings.xml` — French.
+- `values-de/strings.xml` — German.
+
+The app follows the device language. On Android 13+ users can also pick a language for
+Talary alone under *Settings → Apps → Talary → Language*, which is driven by
+`androidApp/src/main/res/xml/locales_config.xml`.
+
+To add a language:
+
+1. Copy `values/strings.xml` to `values-<language>/strings.xml` (for example `values-es`).
+2. Translate the values, keeping the `name` attributes and `%1$s` placeholders unchanged.
+3. Add the language code to `androidApp/src/main/res/xml/locales_config.xml`.
+
+`TranslationParityTest` fails the build if a locale is missing a key, drops a
+placeholder, or defines a blank string.
+
+A few strings intentionally live outside these files: the desktop window title and the
+web `<title>` are the brand name, the Android launcher label is
+`androidApp/src/main/res/values/strings.xml`, and the iOS display name is set through
+`INFOPLIST_KEY_CFBundleDisplayName` in the Xcode project.
+
+Not localized yet: decimal separators (`4,31` in French and German) and the ISO date
+returned by the rates API. Both need platform number/date formatters.
+
+---
+
 Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
 [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
 [Kotlin/Wasm](https://kotl.in/wasm/)…

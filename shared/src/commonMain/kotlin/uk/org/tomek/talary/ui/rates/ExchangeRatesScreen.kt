@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -30,10 +29,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import uk.org.tomek.talary.resources.Res
+import uk.org.tomek.talary.resources.app_name
+import uk.org.tomek.talary.resources.rates_as_of
+import uk.org.tomek.talary.resources.rates_empty
+import uk.org.tomek.talary.resources.rates_error_load
+import uk.org.tomek.talary.resources.rates_header
+import uk.org.tomek.talary.resources.rates_refresh
+import uk.org.tomek.talary.resources.rates_retry
+import uk.org.tomek.talary.resources.rates_source
 import uk.org.tomek.talary.ui.format.formatRate
 import uk.org.tomek.talary.ui.theme.TalaryTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExchangeRatesScreen(
     state: ExchangeRatesUiState,
@@ -45,10 +53,10 @@ fun ExchangeRatesScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Talary") },
+                title = { Text(stringResource(Res.string.app_name)) },
                 actions = {
                     if (!state.isLoading) {
-                        TextButton(onClick = onRetry) { Text("Refresh") }
+                        TextButton(onClick = onRetry) { Text(stringResource(Res.string.rates_refresh)) }
                     }
                 },
             )
@@ -70,9 +78,9 @@ fun ExchangeRatesScreen(
                     state.isLoading && state.rates.isEmpty() ->
                         CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
 
-                    state.errorMessage != null && state.rates.isEmpty() ->
+                    state.error != null && state.rates.isEmpty() ->
                         ErrorContent(
-                            message = state.errorMessage,
+                            error = state.error,
                             onRetry = onRetry,
                             modifier = Modifier.align(Alignment.Center),
                         )
@@ -114,12 +122,12 @@ private fun RatesContent(state: ExchangeRatesUiState) {
         item {
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(
-                    text = "1 ${state.baseCurrency}",
+                    text = stringResource(Res.string.rates_header, state.baseCurrency),
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 state.date?.let { date ->
                     Text(
-                        text = "Rates as of $date",
+                        text = stringResource(Res.string.rates_as_of, date),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -130,7 +138,7 @@ private fun RatesContent(state: ExchangeRatesUiState) {
         if (state.rates.isEmpty()) {
             item {
                 Text(
-                    text = "No rates available.",
+                    text = stringResource(Res.string.rates_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 24.dp),
@@ -145,7 +153,7 @@ private fun RatesContent(state: ExchangeRatesUiState) {
 
         item {
             Text(
-                text = "Source: Frankfurter API",
+                text = stringResource(Res.string.rates_source),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 16.dp),
@@ -184,10 +192,14 @@ private fun RateRow(rate: ExchangeRateUi) {
 
 @Composable
 private fun ErrorContent(
-    message: String,
+    error: ExchangeRatesError,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val message = when (error) {
+        ExchangeRatesError.LoadFailed -> stringResource(Res.string.rates_error_load)
+    }
+
     Column(
         modifier = modifier.padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -198,7 +210,7 @@ private fun ErrorContent(
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onRetry) { Text("Try again") }
+        Button(onClick = onRetry) { Text(stringResource(Res.string.rates_retry)) }
     }
 }
 

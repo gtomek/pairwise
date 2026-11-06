@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Talary</string>
+    <string name="rates_refresh">Aktualisieren</string>
+    <string name="rates_header">1 %1$s</string>
+    <string name="rates_as_of">Kurse vom %1$s</string>
+    <string name="rates_empty">Keine Kurse verfügbar.</string>
+    <string name="rates_source">Quelle: Frankfurter API</string>
+    <string name="rates_error_load">Wechselkurse konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="rates_retry">Erneut versuchen</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Talary</string>
+    <string name="rates_refresh">Refresh</string>
+    <string name="rates_header">1 %1$s</string>
+    <string name="rates_as_of">Rates as of %1$s</string>
+    <string name="rates_empty">No rates available.</string>
+    <string name="rates_source">Source: Frankfurter API</string>
+    <string name="rates_error_load">Couldn’t load exchange rates. Check your connection and try again.</string>
+    <string name="rates_retry">Try again</string>
+</resources>

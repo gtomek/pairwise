@@ -10,9 +10,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.org.tomek.talary.domain.repository.ExchangeRatesRepository
 
-private const val LOAD_ERROR_MESSAGE =
-    "Couldn't load exchange rates. Check your connection and try again."
-
 class ExchangeRatesViewModel(
     private val repository: ExchangeRatesRepository,
 ) : ViewModel() {
@@ -41,7 +38,7 @@ class ExchangeRatesViewModel(
         // A new selection supersedes an in-flight request.
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, errorMessage = null) }
+            _state.update { it.copy(isLoading = true, error = null) }
 
             if (currencyNames.isEmpty()) {
                 repository.getCurrencies()
@@ -69,12 +66,12 @@ class ExchangeRatesViewModel(
                                     )
                                 }
                                 .sortedBy { rate -> rate.code },
-                            errorMessage = null,
+                            error = null,
                         )
                     }
                 }
                 .onFailure {
-                    _state.update { it.copy(isLoading = false, errorMessage = LOAD_ERROR_MESSAGE) }
+                    _state.update { it.copy(isLoading = false, error = ExchangeRatesError.LoadFailed) }
                 }
         }
     }

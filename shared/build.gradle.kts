@@ -79,6 +79,12 @@ kotlin {
     }
 }
 
+compose.resources {
+    // Give the generated accessors an app-owned package instead of the default
+    // `talary.shared.generated.resources`.
+    packageOfResClass = "uk.org.tomek.talary.resources"
+}
+
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
