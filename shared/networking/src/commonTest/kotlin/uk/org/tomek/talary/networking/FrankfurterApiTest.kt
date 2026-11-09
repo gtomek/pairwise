@@ -1,104 +1,89 @@
 package uk.org.tomek.talary.networking
 
 import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import uk.org.tomek.talary.networking.api.remote.FrankfurterApiImpl
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FrankfurterApiTest {
 
     @Test
-    fun testGetCurrencies() = runTest {
-        val jsonResponse = """{"EUR":"Euro","USD":"United States Dollar","GBP":"British Pound"}"""
-        val client = createHttpClient(MockEngine {
-            respond(
-                content = jsonResponse,
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json"),
-            )
+    fun getCurrenciesReadsTheV2ArrayShape() = runTest {
+        val json = """
+            [
+              {"iso_code":"EUR","name":"Euro","symbol":"€","type":"currency"},
+              {"iso_code":"USD","name":"United States Dollar","symbol":"$","type":"currency"}
+            ]
+        """.trimIndent()
+        val client = createHttpClient(MockEngine { request ->
+            assertTrue(request.url.encodedPath.endsWith("/v2/currencies"))
+            respondJson(json)
         })
         val api = FrankfurterApiImpl(client)
 
         val currencies = api.getCurrencies()
 
-        assertEquals(3, currencies.size)
-        assertEquals("Euro", currencies["EUR"])
-        assertEquals("United States Dollar", currencies["USD"])
+        assertEquals(listOf("EUR", "USD"), currencies.map { it.isoCode })
+        assertEquals("Euro", currencies.first().name)
+        assertEquals("€", currencies.first().symbol)
     }
 
     @Test
-    fun testGetLatestRates() = runTest {
-        val jsonResponse = """
-            {
-              "amount": 1.0,
-              "base": "EUR",
-              "date": "2026-03-27",
-              "rates": {
-                "USD": 1.0825,
-                "GBP": 0.854
-              }
-            }
-        """.trimIndent()
-
+    fun getRateUsesThePairPath() = runTest {
         val client = createHttpClient(MockEngine { request ->
-            assertTrue(request.url.encodedPath.endsWith("/latest"))
+            assertTrue(request.url.encodedPath.endsWith("/v2/rate/EUR/USD"))
+            respondJson("""{"date":"2026-11-06","base":"EUR","quote":"USD","rate":1.122}""")
+        })
+        val api = FrankfurterApiImpl(client)
+
+        val rate = api.getRate("EUR", "USD")
+
+        assertEquals("EUR", rate.base)
+        assertEquals("USD", rate.quote)
+        assertEquals(1.122, rate.rate)
+    }
+
+    @Test
+    fun getRatesSendsWindowBaseQuotesAndGroup() = runTest {
+        val client = createHttpClient(MockEngine { request ->
+            assertTrue(request.url.encodedPath.endsWith("/v2/rates"))
+            assertEquals("2025-11-06", request.url.parameters["from"])
+            assertEquals("2026-11-06", request.url.parameters["to"])
             assertEquals("EUR", request.url.parameters["base"])
-            assertEquals("USD,GBP", request.url.parameters["symbols"])
-
-            respond(
-                content = jsonResponse,
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            assertEquals("USD", request.url.parameters["quotes"])
+            assertEquals("week", request.url.parameters["group"])
+            respondJson(
+                """[{"date":"2025-11-05","base":"EUR","quote":"USD","rate":1.1523}]""",
             )
         })
         val api = FrankfurterApiImpl(client)
 
-        val response = api.getLatestRates(base = "EUR", symbols = listOf("USD", "GBP"))
+        val rows = api.getRates(
+            from = "2025-11-06",
+            to = "2026-11-06",
+            base = "EUR",
+            quotes = listOf("USD"),
+            group = "week",
+        )
 
-        assertEquals("EUR", response.base)
-        assertEquals("2026-03-27", response.date)
-        assertEquals(1.0825, response.rates["USD"])
-        assertEquals(0.854, response.rates["GBP"])
+        assertEquals(1, rows.size)
+        assertEquals(1.1523, rows.single().rate)
     }
 
     @Test
-    fun testGetTimeseriesRates() = runTest {
-        val jsonResponse = """
-            {
-              "amount": 1.0,
-              "base": "EUR",
-              "start_date": "2026-01-01",
-              "end_date": "2026-01-05",
-              "rates": {
-                "2026-01-02": { "USD": 1.09 },
-                "2026-01-05": { "USD": 1.085 }
-              }
-            }
-        """.trimIndent()
-
+    fun getRatesOmitsOptionalParametersWhenAbsent() = runTest {
         val client = createHttpClient(MockEngine { request ->
-            assertTrue(request.url.encodedPath.endsWith("/2026-01-01..2026-01-05"))
-
-            respond(
-                content = jsonResponse,
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json"),
-            )
+            assertNull(request.url.parameters["from"])
+            assertNull(request.url.parameters["to"])
+            assertEquals("EUR", request.url.parameters["base"])
+            assertNull(request.url.parameters["quotes"])
+            assertNull(request.url.parameters["group"])
+            respondJson("[]")
         })
-        val api = FrankfurterApiImpl(client)
 
-        val response = api.getTimeseriesRates(startDate = "2026-01-01", endDate = "2026-01-05")
-
-        assertEquals("EUR", response.base)
-        assertEquals("2026-01-01", response.startDate)
-        assertEquals("2026-01-05", response.endDate)
-        assertEquals(2, response.rates.size)
-        assertEquals(1.09, response.rates["2026-01-02"]?.get("USD"))
+        FrankfurterApiImpl(client).getRates(base = "EUR")
     }
 }

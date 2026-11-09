@@ -6,6 +6,16 @@ import uk.org.tomek.talary.domain.model.ExchangeRates
 import uk.org.tomek.talary.domain.model.TimeseriesRates
 import uk.org.tomek.talary.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.talary.networking.api.remote.FrankfurterApi
+import uk.org.tomek.talary.networking.model.FrankfurterRateResponse
+
+/** Frankfurter's default base currency when the caller does not pick one. */
+private const val DEFAULT_BASE_CURRENCY = "EUR"
+
+/**
+ * How far back to look when the requested date has no observation. Providers can skip
+ * weekends and holidays, so the newest earlier rate is the closest useful answer.
+ */
+private const val HISTORY_LOOKBACK_DAYS = 7
 
 class ExchangeRatesRepositoryImpl(
     private val api: FrankfurterApi,
@@ -13,8 +23,11 @@ class ExchangeRatesRepositoryImpl(
 
     override suspend fun getCurrencies(): Result<List<Currency>> =
         runCatchingCancelable {
-            api.getCurrencies().map { (code, name) ->
-                Currency(code = code, name = name)
+            api.getCurrencies().map { currency ->
+                Currency(
+                    code = currency.isoCode,
+                    name = currency.name.ifBlank { currency.isoCode },
+                )
             }
         }
 
@@ -23,13 +36,8 @@ class ExchangeRatesRepositoryImpl(
         symbols: List<String>?,
     ): Result<ExchangeRates> =
         runCatchingCancelable {
-            val response = api.getLatestRates(base = baseCurrency, symbols = symbols)
-            ExchangeRates(
-                amount = response.amount,
-                baseCurrency = response.base,
-                date = response.date,
-                rates = response.rates,
-            )
+            val base = baseCurrency ?: DEFAULT_BASE_CURRENCY
+            api.getRates(base = base, quotes = symbols).toExchangeRates(base)
         }
 
     override suspend fun getHistoricalRates(
@@ -38,13 +46,21 @@ class ExchangeRatesRepositoryImpl(
         symbols: List<String>?,
     ): Result<ExchangeRates> =
         runCatchingCancelable {
-            val response = api.getHistoricalRates(date = date, base = baseCurrency, symbols = symbols)
-            ExchangeRates(
-                amount = response.amount,
-                baseCurrency = response.base,
-                date = response.date,
-                rates = response.rates,
-            )
+            val base = baseCurrency ?: DEFAULT_BASE_CURRENCY
+            val exact = api.getRates(from = date, to = date, base = base, quotes = symbols)
+            val rows = exact.ifEmpty {
+                // The requested date may be a weekend or holiday for every provider.
+                // Widen the window backwards and keep the newest observation on or
+                // before the requested date.
+                val windowStart = isoDateMinusDays(date, HISTORY_LOOKBACK_DAYS)
+                if (windowStart == null) {
+                    emptyList()
+                } else {
+                    api.getRates(from = windowStart, to = date, base = base, quotes = symbols)
+                        .filter { it.date <= date }
+                }
+            }
+            rows.toExchangeRates(base)
         }
 
     override suspend fun getTimeseriesRates(
@@ -54,21 +70,83 @@ class ExchangeRatesRepositoryImpl(
         symbols: List<String>?,
     ): Result<TimeseriesRates> =
         runCatchingCancelable {
-            val response = api.getTimeseriesRates(
-                startDate = startDate,
-                endDate = endDate,
-                base = baseCurrency,
-                symbols = symbols,
+            val base = baseCurrency ?: DEFAULT_BASE_CURRENCY
+            val rows = api.getRates(
+                from = startDate,
+                to = endDate,
+                base = base,
+                quotes = symbols,
             )
             TimeseriesRates(
-                amount = response.amount,
-                baseCurrency = response.base,
-                startDate = response.startDate,
-                endDate = response.endDate,
-                ratesByDate = response.rates,
+                baseCurrency = base,
+                startDate = startDate,
+                endDate = endDate ?: rows.maxOfOrNull { it.date } ?: startDate,
+                ratesByDate = rows
+                    .filter { it.rate.isFinite() }
+                    .groupBy { it.date }
+                    .mapValues { (_, dayRows) -> dayRows.associate { it.quote to it.rate } },
             )
         }
 }
+
+/**
+ * Collapses v2's flat rows into the latest observation per quote, keeping the newest date.
+ */
+private fun List<FrankfurterRateResponse>.toExchangeRates(base: String): ExchangeRates {
+    val latestByQuote = filter { it.rate.isFinite() }
+        .groupBy { it.quote }
+        .mapValues { (_, rows) -> rows.maxBy { it.date } }
+    return ExchangeRates(
+        baseCurrency = base,
+        date = latestByQuote.values.maxOfOrNull { it.date }.orEmpty(),
+        rates = latestByQuote.mapValues { (_, row) -> row.rate },
+    )
+}
+
+/**
+ * Subtracts [days] from an ISO `yyyy-MM-dd` [date], returning null when it cannot be parsed.
+ *
+ * Only used to widen a historical lookup; the API itself accepts ISO dates.
+ */
+private fun isoDateMinusDays(date: String, days: Int): String? {
+    val parts = date.split('-')
+    if (parts.size != 3) return null
+
+    var year = parts[0].toIntOrNull() ?: return null
+    var month = parts[1].toIntOrNull() ?: return null
+    var day = parts[2].toIntOrNull() ?: return null
+    if (month !in 1..12 || day !in 1..daysInMonth(year, month)) return null
+
+    repeat(days) {
+        day -= 1
+        if (day == 0) {
+            month -= 1
+            if (month == 0) {
+                month = 12
+                year -= 1
+            }
+            day = daysInMonth(year, month)
+        }
+    }
+
+    return buildString {
+        append(year.toString().padStart(4, '0'))
+        append('-')
+        append(month.toString().padStart(2, '0'))
+        append('-')
+        append(day.toString().padStart(2, '0'))
+    }
+}
+
+private fun daysInMonth(year: Int, month: Int): Int = when (month) {
+    1, 3, 5, 7, 8, 10, 12 -> 31
+    4, 6, 9, 11 -> 30
+    2 -> if (isLeapYear(year)) 29 else 28
+    else -> 0
+}
+
+private fun isLeapYear(year: Int): Boolean =
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 
 private inline fun <T> runCatchingCancelable(block: () -> T): Result<T> {
     return try {

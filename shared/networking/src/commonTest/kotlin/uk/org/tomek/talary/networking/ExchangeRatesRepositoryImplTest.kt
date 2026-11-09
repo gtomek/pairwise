@@ -2,32 +2,33 @@ package uk.org.tomek.talary.networking
 
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import uk.org.tomek.talary.networking.api.remote.FrankfurterApi
 import uk.org.tomek.talary.networking.api.remote.FrankfurterApiImpl
-import uk.org.tomek.talary.networking.dto.FrankfurterRatesResponse
-import uk.org.tomek.talary.networking.dto.FrankfurterTimeseriesResponse
+import uk.org.tomek.talary.networking.model.FrankfurterCurrencyResponse
+import uk.org.tomek.talary.networking.model.FrankfurterRateResponse
 import uk.org.tomek.talary.networking.repository.ExchangeRatesRepositoryImpl
+import kotlin.getOrThrow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ExchangeRatesRepositoryImplTest {
 
     @Test
     fun testGetCurrenciesSuccess() = runTest {
-        val jsonResponse = """{"EUR":"Euro","USD":"United States Dollar"}"""
+        val jsonResponse = """
+            [
+              {"iso_code":"EUR","name":"Euro","symbol":"€","type":"currency"},
+              {"iso_code":"USD","name":"United States Dollar","symbol":"$","type":"currency"}
+            ]
+        """.trimIndent()
         val client = createHttpClient(MockEngine {
-            respond(
-                content = jsonResponse,
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json"),
-            )
+            respondJson(jsonResponse)
         })
         val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
 
@@ -43,19 +44,17 @@ class ExchangeRatesRepositoryImplTest {
     @Test
     fun testGetLatestRatesSuccess() = runTest {
         val jsonResponse = """
-            {
-              "amount": 1.0,
-              "base": "EUR",
-              "date": "2026-03-27",
-              "rates": { "PLN": 4.31 }
-            }
+            [
+              {"date":"2026-03-26","base":"EUR","quote":"PLN","rate":4.29},
+              {"date":"2026-03-27","base":"EUR","quote":"PLN","rate":4.31}
+            ]
         """.trimIndent()
-        val client = createHttpClient(MockEngine {
-            respond(
-                content = jsonResponse,
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json"),
-            )
+        val client = createHttpClient(MockEngine { request ->
+            assertEquals("EUR", request.url.parameters["base"])
+            assertEquals("PLN", request.url.parameters["quotes"])
+            assertNull(request.url.parameters["from"])
+            assertNull(request.url.parameters["to"])
+            respondJson(jsonResponse)
         })
         val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
 
@@ -66,6 +65,146 @@ class ExchangeRatesRepositoryImplTest {
         assertEquals("EUR", rates.baseCurrency)
         assertEquals("2026-03-27", rates.date)
         assertEquals(4.31, rates.rates["PLN"])
+    }
+
+    @Test
+    fun testGetHistoricalRatesSuccess() = runTest {
+        val jsonResponse = """
+            [
+              {"date":"2026-03-27","base":"EUR","quote":"PLN","rate":4.31}
+            ]
+        """.trimIndent()
+        val client = createHttpClient(MockEngine { request ->
+            assertEquals("2026-03-27", request.url.parameters["from"])
+            assertEquals("2026-03-27", request.url.parameters["to"])
+            respondJson(jsonResponse)
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val result = repository.getHistoricalRates(
+            date = "2026-03-27",
+            baseCurrency = "EUR",
+            symbols = listOf("PLN"),
+        )
+
+        assertTrue(result.isSuccess)
+        val rates = result.getOrThrow()
+        assertEquals("2026-03-27", rates.date)
+        assertEquals(4.31, rates.rates["PLN"])
+    }
+
+    @Test
+    fun testGetHistoricalRatesFallsBackToNewestEarlierObservation() = runTest {
+        var calls = 0
+        val client = createHttpClient(MockEngine { request ->
+            calls += 1
+            when (calls) {
+                1 -> {
+                    assertEquals("2026-03-28", request.url.parameters["from"])
+                    assertEquals("2026-03-28", request.url.parameters["to"])
+                    respondJson("[]")
+                }
+
+                else -> {
+                    assertEquals("2026-03-21", request.url.parameters["from"])
+                    assertEquals("2026-03-28", request.url.parameters["to"])
+                    respondJson(
+                        """
+                        [
+                          {"date":"2026-03-25","base":"EUR","quote":"PLN","rate":4.28},
+                          {"date":"2026-03-27","base":"EUR","quote":"PLN","rate":4.31},
+                          {"date":"2026-03-29","base":"EUR","quote":"PLN","rate":4.40}
+                        ]
+                        """.trimIndent(),
+                    )
+                }
+            }
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val result = repository.getHistoricalRates(
+            date = "2026-03-28",
+            baseCurrency = "EUR",
+            symbols = listOf("PLN"),
+        )
+
+        assertTrue(result.isSuccess)
+        val rates = result.getOrThrow()
+        assertEquals(2, calls)
+        // The row after the requested date must be ignored.
+        assertEquals("2026-03-27", rates.date)
+        assertEquals(4.31, rates.rates["PLN"])
+    }
+
+    @Test
+    fun testGetTimeseriesRatesSkipsNonFiniteRates() = runTest {
+        val repository = ExchangeRatesRepositoryImpl(
+            RatesStubApi(
+                listOf(
+                    FrankfurterRateResponse("2026-01-02", "EUR", "USD", 1.09),
+                    FrankfurterRateResponse("2026-01-02", "EUR", "GBP", Double.POSITIVE_INFINITY),
+                ),
+            ),
+        )
+
+        val series = repository.getTimeseriesRates(
+            startDate = "2026-01-01",
+            endDate = "2026-01-05",
+            baseCurrency = "EUR",
+        ).getOrThrow()
+
+        assertEquals(setOf("USD"), series.ratesByDate["2026-01-02"]?.keys)
+    }
+
+    @Test
+    fun testGetLatestRatesSkipsNonFiniteRates() = runTest {
+        val repository = ExchangeRatesRepositoryImpl(
+            RatesStubApi(
+                listOf(
+                    FrankfurterRateResponse("2026-01-02", "EUR", "USD", 1.09),
+                    FrankfurterRateResponse("2026-01-02", "EUR", "GBP", Double.POSITIVE_INFINITY),
+                ),
+            ),
+        )
+
+        val rates = repository.getLatestRates(
+            baseCurrency = "EUR",
+            symbols = listOf("USD", "GBP"),
+        ).getOrThrow()
+
+        assertEquals(setOf("USD"), rates.rates.keys)
+    }
+
+    @Test
+    fun testGetTimeseriesRatesGroupsRowsByDate() = runTest {
+        val jsonResponse = """
+            [
+              {"date":"2026-01-02","base":"EUR","quote":"USD","rate":1.09},
+              {"date":"2026-01-02","base":"EUR","quote":"GBP","rate":0.85},
+              {"date":"2026-01-05","base":"EUR","quote":"USD","rate":1.085}
+            ]
+        """.trimIndent()
+        val client = createHttpClient(MockEngine { request ->
+            assertEquals("2026-01-01", request.url.parameters["from"])
+            assertEquals("2026-01-05", request.url.parameters["to"])
+            respondJson(jsonResponse)
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val result = repository.getTimeseriesRates(
+            startDate = "2026-01-01",
+            endDate = "2026-01-05",
+            baseCurrency = "EUR",
+        )
+
+        assertTrue(result.isSuccess)
+        val series = result.getOrThrow()
+        assertEquals("EUR", series.baseCurrency)
+        assertEquals("2026-01-01", series.startDate)
+        assertEquals("2026-01-05", series.endDate)
+        assertEquals(2, series.ratesByDate.size)
+        assertEquals(1.09, series.ratesByDate["2026-01-02"]?.get("USD"))
+        assertEquals(0.85, series.ratesByDate["2026-01-02"]?.get("GBP"))
     }
 
     @Test
@@ -86,16 +225,21 @@ class ExchangeRatesRepositoryImplTest {
     @Test
     fun testCancellationExceptionIsRethrown() = runTest {
         val failingApi = object : FrankfurterApi {
-            override suspend fun getCurrencies(): Map<String, String> {
+            override suspend fun getCurrencies(): List<FrankfurterCurrencyResponse> {
                 throw CancellationException("Coroutine cancelled")
             }
-            override suspend fun getLatestRates(base: String?, symbols: List<String>?): FrankfurterRatesResponse {
+
+            override suspend fun getRate(base: String, quote: String): FrankfurterRateResponse {
                 throw CancellationException("Coroutine cancelled")
             }
-            override suspend fun getHistoricalRates(date: String, base: String?, symbols: List<String>?): FrankfurterRatesResponse {
-                throw CancellationException("Coroutine cancelled")
-            }
-            override suspend fun getTimeseriesRates(startDate: String, endDate: String?, base: String?, symbols: List<String>?): FrankfurterTimeseriesResponse {
+
+            override suspend fun getRates(
+                from: String?,
+                to: String?,
+                base: String,
+                quotes: List<String>?,
+                group: String?,
+            ): List<FrankfurterRateResponse> {
                 throw CancellationException("Coroutine cancelled")
             }
         }
@@ -105,4 +249,23 @@ class ExchangeRatesRepositoryImplTest {
             repository.getCurrencies()
         }
     }
+}
+
+/** Serves a fixed set of v2 rows so tests can exercise mapping without HTTP. */
+private class RatesStubApi(
+    private val rows: List<FrankfurterRateResponse>,
+) : FrankfurterApi {
+
+    override suspend fun getCurrencies(): List<FrankfurterCurrencyResponse> = emptyList()
+
+    override suspend fun getRate(base: String, quote: String): FrankfurterRateResponse =
+        error("getRate is not used by these tests")
+
+    override suspend fun getRates(
+        from: String?,
+        to: String?,
+        base: String,
+        quotes: List<String>?,
+        group: String?,
+    ): List<FrankfurterRateResponse> = rows
 }
