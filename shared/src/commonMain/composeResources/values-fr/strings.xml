@@ -7,5 +7,10 @@
     <string name="rates_empty">Aucun taux disponible.</string>
     <string name="rates_source">Source&#160;: API Frankfurter</string>
     <string name="rates_error_load">Impossible de charger les taux de change. Vérifiez votre connexion et réessayez.</string>
+    <string name="rates_error_refresh">Impossible d’actualiser les taux. Dernière mise à jour affichée.</string>
     <string name="rates_retry">Réessayer</string>
+    <string name="rates_change">Modifier</string>
+    <string name="rates_picker_title">Devise de référence</string>
+    <string name="rates_picker_search">Rechercher une devise</string>
+    <string name="rates_picker_empty">Aucune devise trouvée.</string>
 </resources>

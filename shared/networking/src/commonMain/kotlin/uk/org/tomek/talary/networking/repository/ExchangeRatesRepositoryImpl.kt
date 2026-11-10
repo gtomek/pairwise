@@ -9,7 +9,7 @@ import uk.org.tomek.talary.networking.api.remote.FrankfurterApi
 import uk.org.tomek.talary.networking.model.FrankfurterRateResponse
 
 /** Frankfurter's default base currency when the caller does not pick one. */
-private const val DEFAULT_BASE_CURRENCY = "EUR"
+private const val FRANKFURTER_DEFAULT_BASE_CURRENCY = "EUR"
 
 /**
  * How far back to look when the requested date has no observation. Providers can skip
@@ -36,7 +36,7 @@ class ExchangeRatesRepositoryImpl(
         symbols: List<String>?,
     ): Result<ExchangeRates> =
         runCatchingCancelable {
-            val base = baseCurrency ?: DEFAULT_BASE_CURRENCY
+            val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
             api.getRates(base = base, quotes = symbols).toExchangeRates(base)
         }
 
@@ -46,8 +46,8 @@ class ExchangeRatesRepositoryImpl(
         symbols: List<String>?,
     ): Result<ExchangeRates> =
         runCatchingCancelable {
-            val base = baseCurrency ?: DEFAULT_BASE_CURRENCY
-            val exact = api.getRates(from = date, to = date, base = base, quotes = symbols)
+            val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
+            val exact = api.getRates(date = date, base = base, quotes = symbols)
             val rows = exact.ifEmpty {
                 // The requested date may be a weekend or holiday for every provider.
                 // Widen the window backwards and keep the newest observation on or
@@ -70,7 +70,7 @@ class ExchangeRatesRepositoryImpl(
         symbols: List<String>?,
     ): Result<TimeseriesRates> =
         runCatchingCancelable {
-            val base = baseCurrency ?: DEFAULT_BASE_CURRENCY
+            val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
             val rows = api.getRates(
                 from = startDate,
                 to = endDate,
@@ -108,7 +108,7 @@ private fun List<FrankfurterRateResponse>.toExchangeRates(base: String): Exchang
  *
  * Only used to widen a historical lookup; the API itself accepts ISO dates.
  */
-private fun isoDateMinusDays(date: String, days: Int): String? {
+internal fun isoDateMinusDays(date: String, days: Int): String? {
     val parts = date.split('-')
     if (parts.size != 3) return null
 
@@ -153,7 +153,7 @@ private inline fun <T> runCatchingCancelable(block: () -> T): Result<T> {
         Result.success(block())
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Throwable) {
+    } catch (e: Exception) {
         Result.failure(e)
     }
 }

@@ -50,6 +50,7 @@ class FrankfurterApiTest {
     fun getRatesSendsWindowBaseQuotesAndGroup() = runTest {
         val client = createHttpClient(MockEngine { request ->
             assertTrue(request.url.encodedPath.endsWith("/v2/rates"))
+            assertNull(request.url.parameters["date"])
             assertEquals("2025-11-06", request.url.parameters["from"])
             assertEquals("2026-11-06", request.url.parameters["to"])
             assertEquals("EUR", request.url.parameters["base"])
@@ -74,8 +75,33 @@ class FrankfurterApiTest {
     }
 
     @Test
+    fun getRatesSendsDateForASingleDay() = runTest {
+        val client = createHttpClient(MockEngine { request ->
+            assertTrue(request.url.encodedPath.endsWith("/v2/rates"))
+            assertEquals("2026-03-27", request.url.parameters["date"])
+            assertNull(request.url.parameters["from"])
+            assertNull(request.url.parameters["to"])
+            assertEquals("EUR", request.url.parameters["base"])
+            respondJson("[]")
+        })
+
+        FrankfurterApiImpl(client).getRates(date = "2026-03-27", base = "EUR")
+    }
+
+    @Test
+    fun getRatesJoinsMultipleQuotesWithCommas() = runTest {
+        val client = createHttpClient(MockEngine { request ->
+            assertEquals("USD,GBP", request.url.parameters["quotes"])
+            respondJson("[]")
+        })
+
+        FrankfurterApiImpl(client).getRates(base = "EUR", quotes = listOf("USD", "GBP"))
+    }
+
+    @Test
     fun getRatesOmitsOptionalParametersWhenAbsent() = runTest {
         val client = createHttpClient(MockEngine { request ->
+            assertNull(request.url.parameters["date"])
             assertNull(request.url.parameters["from"])
             assertNull(request.url.parameters["to"])
             assertEquals("EUR", request.url.parameters["base"])

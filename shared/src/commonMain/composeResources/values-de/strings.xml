@@ -7,5 +7,10 @@
     <string name="rates_empty">Keine Kurse verfügbar.</string>
     <string name="rates_source">Quelle: Frankfurter API</string>
     <string name="rates_error_load">Wechselkurse konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="rates_error_refresh">Kurse konnten nicht aktualisiert werden. Letzter Stand wird angezeigt.</string>
     <string name="rates_retry">Erneut versuchen</string>
+    <string name="rates_change">Ändern</string>
+    <string name="rates_picker_title">Basiswährung</string>
+    <string name="rates_picker_search">Währungen suchen</string>
+    <string name="rates_picker_empty">Keine Währungen gefunden.</string>
 </resources>

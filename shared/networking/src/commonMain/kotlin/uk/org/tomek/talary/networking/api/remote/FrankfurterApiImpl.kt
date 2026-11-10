@@ -19,6 +19,7 @@ class FrankfurterApiImpl(
         client.get("$baseUrl/rate/$base/$quote").body()
 
     override suspend fun getRates(
+        date: String?,
         from: String?,
         to: String?,
         base: String,
@@ -26,6 +27,7 @@ class FrankfurterApiImpl(
         group: String?,
     ): List<FrankfurterRateResponse> =
         client.get("$baseUrl/rates") {
+            date?.let { parameter("date", it) }
             from?.let { parameter("from", it) }
             to?.let { parameter("to", it) }
             parameter("base", base)

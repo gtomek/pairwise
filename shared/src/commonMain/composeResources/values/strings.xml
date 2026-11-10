@@ -7,5 +7,10 @@
     <string name="rates_empty">No rates available.</string>
     <string name="rates_source">Source: Frankfurter API</string>
     <string name="rates_error_load">Couldn’t load exchange rates. Check your connection and try again.</string>
+    <string name="rates_error_refresh">Couldn’t refresh rates. Showing the last update.</string>
     <string name="rates_retry">Try again</string>
+    <string name="rates_change">Change</string>
+    <string name="rates_picker_title">Base currency</string>
+    <string name="rates_picker_search">Search currencies</string>
+    <string name="rates_picker_empty">No currencies found.</string>
 </resources>

@@ -10,6 +10,7 @@ import uk.org.tomek.talary.networking.api.remote.FrankfurterApiImpl
 import uk.org.tomek.talary.networking.model.FrankfurterCurrencyResponse
 import uk.org.tomek.talary.networking.model.FrankfurterRateResponse
 import uk.org.tomek.talary.networking.repository.ExchangeRatesRepositoryImpl
+import uk.org.tomek.talary.networking.repository.isoDateMinusDays
 import kotlin.getOrThrow
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -75,8 +76,9 @@ class ExchangeRatesRepositoryImplTest {
             ]
         """.trimIndent()
         val client = createHttpClient(MockEngine { request ->
-            assertEquals("2026-03-27", request.url.parameters["from"])
-            assertEquals("2026-03-27", request.url.parameters["to"])
+            assertEquals("2026-03-27", request.url.parameters["date"])
+            assertNull(request.url.parameters["from"])
+            assertNull(request.url.parameters["to"])
             respondJson(jsonResponse)
         })
         val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
@@ -100,8 +102,9 @@ class ExchangeRatesRepositoryImplTest {
             calls += 1
             when (calls) {
                 1 -> {
-                    assertEquals("2026-03-28", request.url.parameters["from"])
-                    assertEquals("2026-03-28", request.url.parameters["to"])
+                    assertEquals("2026-03-28", request.url.parameters["date"])
+                    assertNull(request.url.parameters["from"])
+                    assertNull(request.url.parameters["to"])
                     respondJson("[]")
                 }
 
@@ -234,6 +237,7 @@ class ExchangeRatesRepositoryImplTest {
             }
 
             override suspend fun getRates(
+                date: String?,
                 from: String?,
                 to: String?,
                 base: String,
@@ -249,6 +253,25 @@ class ExchangeRatesRepositoryImplTest {
             repository.getCurrencies()
         }
     }
+
+    @Test
+    fun isoDateMinusDaysCrossesYearBoundary() {
+        assertEquals("2025-12-27", isoDateMinusDays("2026-01-03", 7))
+        assertEquals("2025-12-31", isoDateMinusDays("2026-01-01", 1))
+    }
+
+    @Test
+    fun isoDateMinusDaysHandlesLeapDay() {
+        assertEquals("2024-02-29", isoDateMinusDays("2024-03-07", 7))
+        assertEquals("2024-02-23", isoDateMinusDays("2024-03-01", 7))
+    }
+
+    @Test
+    fun isoDateMinusDaysRejectsMalformedInput() {
+        assertNull(isoDateMinusDays("not-a-date", 7))
+        assertNull(isoDateMinusDays("2026-02-30", 7))
+        assertNull(isoDateMinusDays("2026-13-01", 7))
+    }
 }
 
 /** Serves a fixed set of v2 rows so tests can exercise mapping without HTTP. */
@@ -262,6 +285,7 @@ private class RatesStubApi(
         error("getRate is not used by these tests")
 
     override suspend fun getRates(
+        date: String?,
         from: String?,
         to: String?,
         base: String,

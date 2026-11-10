@@ -11,18 +11,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -33,13 +36,18 @@ import org.jetbrains.compose.resources.stringResource
 import uk.org.tomek.talary.resources.Res
 import uk.org.tomek.talary.resources.app_name
 import uk.org.tomek.talary.resources.rates_as_of
+import uk.org.tomek.talary.resources.rates_change
 import uk.org.tomek.talary.resources.rates_empty
 import uk.org.tomek.talary.resources.rates_error_load
+import uk.org.tomek.talary.resources.rates_error_refresh
 import uk.org.tomek.talary.resources.rates_header
 import uk.org.tomek.talary.resources.rates_refresh
 import uk.org.tomek.talary.resources.rates_retry
 import uk.org.tomek.talary.resources.rates_source
 import uk.org.tomek.talary.ui.format.formatRate
+import uk.org.tomek.talary.ui.rates.model.CurrencyOption
+import uk.org.tomek.talary.ui.rates.model.ExchangeRateUi
+import uk.org.tomek.talary.ui.rates.model.ExchangeRatesUiState
 import uk.org.tomek.talary.ui.theme.TalaryTheme
 
 @Composable
@@ -49,6 +57,8 @@ fun ExchangeRatesScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showCurrencyPicker by rememberSaveable { mutableStateOf(false) }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -67,11 +77,16 @@ fun ExchangeRatesScreen(
                 .fillMaxSize()
                 .padding(contentPadding),
         ) {
-            BaseCurrencySelector(
-                bases = state.availableBases,
-                selected = state.baseCurrency,
-                onSelected = onBaseCurrencySelected,
+            BaseCurrencyHeader(
+                code = state.baseCurrency,
+                name = state.baseCurrencyName,
+                canChange = state.availableCurrencies.size > 1,
+                onChangeClick = { showCurrencyPicker = true },
             )
+
+            if (state.isLoading && state.rates.isNotEmpty()) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
 
             Box(modifier = Modifier.fillMaxSize()) {
                 when {
@@ -80,58 +95,88 @@ fun ExchangeRatesScreen(
 
                     state.error != null && state.rates.isEmpty() ->
                         ErrorContent(
-                            error = state.error,
                             onRetry = onRetry,
                             modifier = Modifier.align(Alignment.Center),
                         )
 
-                    else -> RatesContent(state = state)
+                    else -> RatesContent(state = state, onRetry = onRetry)
                 }
+            }
+        }
+    }
+
+    if (showCurrencyPicker) {
+        CurrencyPickerSheet(
+            currencies = state.availableCurrencies,
+            selectedCode = state.baseCurrency,
+            onSelected = { code ->
+                showCurrencyPicker = false
+                onBaseCurrencySelected(code)
+            },
+            onDismiss = { showCurrencyPicker = false },
+        )
+    }
+}
+
+@Composable
+private fun BaseCurrencyHeader(
+    code: String,
+    name: String,
+    canChange: Boolean,
+    onChangeClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.rates_header, code),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            if (name != code) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (canChange) {
+            TextButton(onClick = onChangeClick) {
+                Text(stringResource(Res.string.rates_change))
             }
         }
     }
 }
 
 @Composable
-private fun BaseCurrencySelector(
-    bases: List<String>,
-    selected: String,
-    onSelected: (String) -> Unit,
+private fun RatesContent(
+    state: ExchangeRatesUiState,
+    onRetry: () -> Unit,
 ) {
-    LazyRow(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(bases, key = { it }) { code ->
-            FilterChip(
-                selected = code == selected,
-                onClick = { onSelected(code) },
-                label = { Text(code) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun RatesContent(state: ExchangeRatesUiState) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        item {
-            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+        state.error?.let {
+            item {
+                RefreshErrorBanner(onRetry = onRetry)
+            }
+        }
+
+        state.date?.let { date ->
+            item {
                 Text(
-                    text = stringResource(Res.string.rates_header, state.baseCurrency),
-                    style = MaterialTheme.typography.headlineMedium,
+                    text = stringResource(Res.string.rates_as_of, date),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 8.dp),
                 )
-                state.date?.let { date ->
-                    Text(
-                        text = stringResource(Res.string.rates_as_of, date),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
         }
 
@@ -159,6 +204,25 @@ private fun RatesContent(state: ExchangeRatesUiState) {
                 modifier = Modifier.padding(vertical = 16.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun RefreshErrorBanner(onRetry: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.rates_error_refresh),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onRetry) { Text(stringResource(Res.string.rates_retry)) }
     }
 }
 
@@ -192,20 +256,15 @@ private fun RateRow(rate: ExchangeRateUi) {
 
 @Composable
 private fun ErrorContent(
-    error: ExchangeRatesError,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val message = when (error) {
-        ExchangeRatesError.LoadFailed -> stringResource(Res.string.rates_error_load)
-    }
-
     Column(
         modifier = modifier.padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = message,
+            text = stringResource(Res.string.rates_error_load),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
@@ -221,13 +280,19 @@ private fun ExchangeRatesScreenPreview() {
         ExchangeRatesScreen(
             state = ExchangeRatesUiState(
                 baseCurrency = "PLN",
-                availableBases = listOf("PLN", "EUR", "GBP", "USD"),
+                availableCurrencies = listOf(
+                    CurrencyOption("PLN", "Polish Złoty"),
+                    CurrencyOption("EUR", "Euro"),
+                    CurrencyOption("GBP", "British Pound"),
+                    CurrencyOption("USD", "United States Dollar"),
+                ),
                 date = "2026-11-06",
                 rates = listOf(
                     ExchangeRateUi(code = "EUR", name = "Euro", rate = 0.2321),
                     ExchangeRateUi(code = "GBP", name = "British Pound", rate = 0.1973),
                     ExchangeRateUi(code = "USD", name = "United States Dollar", rate = 0.2718),
                 ),
+                ratesBaseCurrency = "PLN",
                 isLoading = false,
             ),
             onBaseCurrencySelected = {},
