@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -48,10 +49,22 @@ internal fun ExchangeRatesErrorScreen(
     }
 }
 
-@Preview
+@Preview(name = "Light Mode")
 @Composable
 private fun ExchangeRatesErrorScreenPreview() {
-    TalaryTheme {
-        ExchangeRatesErrorScreen(onRetry = {})
+    TalaryTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ExchangeRatesErrorScreen(onRetry = {})
+        }
+    }
+}
+
+@Preview(name = "Dark Mode")
+@Composable
+private fun ExchangeRatesErrorScreenDarkPreview() {
+    TalaryTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ExchangeRatesErrorScreen(onRetry = {})
+        }
     }
 }

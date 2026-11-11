@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,19 +29,18 @@ import uk.org.tomek.talary.resources.rates_retry
 import uk.org.tomek.talary.resources.rates_source
 import uk.org.tomek.talary.ui.format.formatRate
 import uk.org.tomek.talary.ui.rates.model.ExchangeRateUi
-import uk.org.tomek.talary.ui.rates.model.ExchangeRatesError
 import uk.org.tomek.talary.ui.rates.model.ExchangeRatesUiState
 import uk.org.tomek.talary.ui.theme.TalaryTheme
 
 /**
  * Rates for the selected base, plus any inline refresh error and the data source note.
  *
- * The orchestrating [ExchangeRatesScreen] only routes here when there is something to show,
- * so an empty [ExchangeRatesUiState.rates] list means "no rates published", not "loading".
+ * Only [ExchangeRatesUiState.Data] reaches this screen, so an empty [ExchangeRatesUiState.Data.rates]
+ * list means "no rates published", not "loading".
  */
 @Composable
 internal fun ExchangeRatesContentScreen(
-    state: ExchangeRatesUiState,
+    state: ExchangeRatesUiState.Data,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -48,7 +48,7 @@ internal fun ExchangeRatesContentScreen(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        state.error?.let {
+        if (state.refreshFailed) {
             item {
                 RefreshErrorBanner(onRetry = onRetry)
             }
@@ -139,32 +139,48 @@ private fun RateRow(rate: ExchangeRateUi) {
     }
 }
 
-@Preview
+@Preview(name = "Light Mode")
 @Composable
 private fun ExchangeRatesContentScreenPreview() {
-    TalaryTheme {
-        ExchangeRatesContentScreen(state = previewExchangeRatesState(), onRetry = {})
+    TalaryTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ExchangeRatesContentScreen(state = previewExchangeRatesData(), onRetry = {})
+        }
     }
 }
 
-@Preview
+@Preview(name = "Dark Mode")
+@Composable
+private fun ExchangeRatesContentScreenDarkPreview() {
+    TalaryTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ExchangeRatesContentScreen(state = previewExchangeRatesData(), onRetry = {})
+        }
+    }
+}
+
+@Preview(name = "Refresh error")
 @Composable
 private fun ExchangeRatesContentScreenRefreshErrorPreview() {
-    TalaryTheme {
-        ExchangeRatesContentScreen(
-            state = previewExchangeRatesState(error = ExchangeRatesError.LoadFailed),
-            onRetry = {},
-        )
+    TalaryTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ExchangeRatesContentScreen(
+                state = previewExchangeRatesData(refreshFailed = true),
+                onRetry = {},
+            )
+        }
     }
 }
 
-@Preview
+@Preview(name = "Empty")
 @Composable
 private fun ExchangeRatesContentScreenEmptyPreview() {
-    TalaryTheme {
-        ExchangeRatesContentScreen(
-            state = previewExchangeRatesState(rates = emptyList()),
-            onRetry = {},
-        )
+    TalaryTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ExchangeRatesContentScreen(
+                state = previewExchangeRatesData(rates = emptyList()),
+                onRetry = {},
+            )
+        }
     }
 }

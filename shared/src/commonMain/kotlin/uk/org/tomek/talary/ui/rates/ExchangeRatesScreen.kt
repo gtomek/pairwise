@@ -52,7 +52,7 @@ fun ExchangeRatesScreen(
             TopAppBar(
                 title = { Text(stringResource(Res.string.app_name)) },
                 actions = {
-                    if (!state.isLoading) {
+                    if (!state.isBusy) {
                         TextButton(onClick = onRetry) { Text(stringResource(Res.string.rates_refresh)) }
                     }
                 },
@@ -71,7 +71,7 @@ fun ExchangeRatesScreen(
                 onChangeClick = { showCurrencyPicker = true },
             )
 
-            if (state.isLoading && state.rates.isNotEmpty()) {
+            if (state is ExchangeRatesUiState.Data && state.isRefreshing) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
 
@@ -80,14 +80,14 @@ fun ExchangeRatesScreen(
                     .fillMaxWidth()
                     .weight(1f),
             ) {
-                when {
-                    state.isLoading && state.rates.isEmpty() ->
+                when (state) {
+                    is ExchangeRatesUiState.Loading ->
                         ExchangeRatesLoadingScreen()
 
-                    state.error != null && state.rates.isEmpty() ->
+                    is ExchangeRatesUiState.Error ->
                         ExchangeRatesErrorScreen(onRetry = onRetry)
 
-                    else ->
+                    is ExchangeRatesUiState.Data ->
                         ExchangeRatesContentScreen(state = state, onRetry = onRetry)
                 }
             }
@@ -148,7 +148,7 @@ private fun BaseCurrencyHeader(
 private fun ExchangeRatesScreenPreview() {
     TalaryTheme {
         ExchangeRatesScreen(
-            state = previewExchangeRatesState(),
+            state = previewExchangeRatesData(),
             onBaseCurrencySelected = {},
             onRetry = {},
         )

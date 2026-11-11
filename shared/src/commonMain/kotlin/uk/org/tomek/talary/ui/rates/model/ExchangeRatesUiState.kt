@@ -5,38 +5,62 @@ import androidx.compose.runtime.Immutable
 const val DEFAULT_BASE_CURRENCY: String = "EUR"
 
 /**
- * Everything the exchange rates screen needs to render.
+ * Everything the exchange rates screen needs to render, as three mutually exclusive states.
  *
- * [rates] is kept while a manual refresh is in flight, so the list does not flash empty
- * every time the user taps Refresh. Switching the base currency clears [rates] first,
- * because rates computed against the old base must never be shown under the new one.
- * [ratesBaseCurrency] records which base the current [rates] belong to.
+ * The state type is the source of truth: rates exist only in [Data], so they can never outlive
+ * the base currency they were fetched for, and there is no legal "loading plus error plus stale
+ * rates" combination for the screen to guard against.
  */
 @Immutable
-data class ExchangeRatesUiState(
-    val baseCurrency: String = DEFAULT_BASE_CURRENCY,
-    val availableCurrencies: List<CurrencyOption> = listOf(
-        CurrencyOption(code = DEFAULT_BASE_CURRENCY, name = DEFAULT_BASE_CURRENCY),
-    ),
-    val date: String? = null,
-    val rates: List<ExchangeRateUi> = emptyList(),
-    val ratesBaseCurrency: String? = null,
-    val isLoading: Boolean = true,
-    val error: ExchangeRatesError? = null,
-) {
+sealed interface ExchangeRatesUiState {
+    val baseCurrency: String
+    val availableCurrencies: List<CurrencyOption>
+
     /** Name of the selected base currency, used by the picker button. */
     val baseCurrencyName: String
         get() = availableCurrencies.firstOrNull { it.code == baseCurrency }?.name ?: baseCurrency
-}
 
-/**
- * Why the last load produced no rates.
- *
- * The view model reports a typed cause rather than display text, so the message can be
- * resolved against the current locale by the UI instead of being frozen at load time.
- */
-enum class ExchangeRatesError {
-    LoadFailed,
+    /** True while a request is in flight, including a refresh that still shows [Data]. */
+    val isBusy: Boolean
+
+    /** First load, or a base switch, with nothing to show yet. */
+    @Immutable
+    data class Loading(
+        override val baseCurrency: String = DEFAULT_BASE_CURRENCY,
+        override val availableCurrencies: List<CurrencyOption> = listOf(
+            CurrencyOption(code = DEFAULT_BASE_CURRENCY, name = DEFAULT_BASE_CURRENCY),
+        ),
+    ) : ExchangeRatesUiState {
+        override val isBusy: Boolean get() = true
+    }
+
+    /** The last load failed and there are no rates for the selected base. */
+    @Immutable
+    data class Error(
+        override val baseCurrency: String,
+        override val availableCurrencies: List<CurrencyOption>,
+    ) : ExchangeRatesUiState {
+        override val isBusy: Boolean get() = false
+    }
+
+    /**
+     * Rates for the selected base.
+     *
+     * [rates] is kept while a manual refresh is in flight, so the list does not flash empty
+     * every time the user taps Refresh. A failed refresh sets [refreshFailed] instead of
+     * discarding the last good rates.
+     */
+    @Immutable
+    data class Data(
+        override val baseCurrency: String,
+        override val availableCurrencies: List<CurrencyOption>,
+        val date: String?,
+        val rates: List<ExchangeRateUi>,
+        val isRefreshing: Boolean = false,
+        val refreshFailed: Boolean = false,
+    ) : ExchangeRatesUiState {
+        override val isBusy: Boolean get() = isRefreshing
+    }
 }
 
 @Immutable
