@@ -113,6 +113,10 @@ class ExchangeRatesViewModel(
             repository.getBoard(baseCurrency)
                 .onSuccess { board ->
                     _state.update { current ->
+                        // A response for a base the user has already left must not overwrite
+                        // the rates on screen.
+                        if (current.baseCurrency != baseCurrency) return@update current
+
                         val names = current.availableCurrencies.associate { option ->
                             option.code to option.name
                         }
@@ -136,15 +140,13 @@ class ExchangeRatesViewModel(
                 }
                 .onFailure {
                     _state.update { current ->
+                        if (current.baseCurrency != baseCurrency) return@update current
+
                         when (current) {
                             // Same base by construction, so the last good rates stay visible
                             // with an inline error instead of flashing the full error screen.
                             is ExchangeRatesUiState.Data ->
-                                if (current.baseCurrency == baseCurrency) {
-                                    current.copy(isRefreshing = false, refreshFailed = true)
-                                } else {
-                                    current
-                                }
+                                current.copy(isRefreshing = false, refreshFailed = true)
 
                             is ExchangeRatesUiState.Loading,
                             is ExchangeRatesUiState.Error ->

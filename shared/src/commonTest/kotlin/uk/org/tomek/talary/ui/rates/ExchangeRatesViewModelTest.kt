@@ -351,6 +351,33 @@ class ExchangeRatesViewModelTest {
         assertEquals(0.0, state.summaryDeltaPct)
         assertNull(state.rates.firstOrNull { it.code == DEFAULT_BASE_CURRENCY })
     }
+
+    @Test
+    fun aLateResponseForAnOldBaseDoesNotOverwriteTheCurrentRates() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository()
+        val viewModel = ExchangeRatesViewModel(repository)
+        advanceUntilIdle()
+
+        // Hold the first response open, then move to another base while it is in flight.
+        val gate = CompletableDeferred<Unit>()
+        repository.boardGate = gate
+        viewModel.refresh()
+        runCurrent()
+
+        repository.boardGate = null
+        viewModel.selectBaseCurrency("PLN")
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals("PLN", state.baseCurrency)
+
+        // The held response lands late; it must not replace the rates on screen.
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        val afterLateResponse = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals("PLN", afterLateResponse.baseCurrency)
+    }
 }
 
 /** A board for [base] with one row per quote, including the base itself. */
