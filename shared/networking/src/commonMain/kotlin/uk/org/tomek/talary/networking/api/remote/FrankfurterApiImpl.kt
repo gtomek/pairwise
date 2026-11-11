@@ -1,5 +1,9 @@
 package uk.org.tomek.talary.networking.api.remote
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -7,6 +11,9 @@ import io.ktor.client.request.parameter
 import uk.org.tomek.talary.networking.model.FrankfurterCurrencyResponse
 import uk.org.tomek.talary.networking.model.FrankfurterRateResponse
 
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
 class FrankfurterApiImpl(
     private val client: HttpClient,
     private val baseUrl: String = "https://api.frankfurter.dev/v2",

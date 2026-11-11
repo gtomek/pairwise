@@ -1,5 +1,9 @@
 package uk.org.tomek.talary.networking.repository
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.coroutines.cancellation.CancellationException
 import uk.org.tomek.talary.domain.model.Currency
 import uk.org.tomek.talary.domain.model.ExchangeRates
@@ -17,6 +21,9 @@ private const val FRANKFURTER_DEFAULT_BASE_CURRENCY = "EUR"
  */
 private const val HISTORY_LOOKBACK_DAYS = 7
 
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
 class ExchangeRatesRepositoryImpl(
     private val api: FrankfurterApi,
 ) : ExchangeRatesRepository {

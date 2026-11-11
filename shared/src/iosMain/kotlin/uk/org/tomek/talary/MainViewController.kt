@@ -1,11 +1,12 @@
 package uk.org.tomek.talary
 
 import androidx.compose.ui.window.ComposeUIViewController
+import dev.zacsweers.metro.createGraph
 import platform.UIKit.UIViewController
-import uk.org.tomek.talary.di.initKoin
+import uk.org.tomek.talary.di.AppGraph
 
-fun MainViewController(): UIViewController {
-    initKoin()
+private val appGraph: AppGraph by lazy { createGraph<AppGraph>() }
 
-    return ComposeUIViewController { App() }
+fun MainViewController(): UIViewController = ComposeUIViewController {
+    App(appGraph)
 }

@@ -12,8 +12,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Logger.d { "MainActivity created" }
 
+        val appGraph = (application as TalaryApplication).appGraph
         setContent {
-            App()
+            App(appGraph)
         }
     }
 }

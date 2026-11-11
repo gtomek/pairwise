@@ -2,13 +2,14 @@ package uk.org.tomek.talary
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
-import uk.org.tomek.talary.di.initKoin
+import dev.zacsweers.metro.createGraph
+import uk.org.tomek.talary.di.AppGraph
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
-    initKoin()
+    val appGraph = createGraph<AppGraph>()
 
     ComposeViewport {
-        App()
+        App(appGraph)
     }
 }

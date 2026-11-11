@@ -23,8 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 import uk.org.tomek.talary.resources.Res
 import uk.org.tomek.talary.resources.app_name
 import uk.org.tomek.talary.resources.rates_change
@@ -37,12 +37,12 @@ import uk.org.tomek.talary.ui.theme.TalaryTheme
  * Stateful entry point: resolves the view model and hands its state to the stateless screen below.
  *
  * The view model is a parameter so callers, previews and tests can supply their own instance; the
- * default resolves it from Koin.
+ * default resolves it from the app's Metro graph.
  */
 @Composable
 fun ExchangeRatesScreen(
     modifier: Modifier = Modifier,
-    viewModel: ExchangeRatesViewModel = koinViewModel(),
+    viewModel: ExchangeRatesViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

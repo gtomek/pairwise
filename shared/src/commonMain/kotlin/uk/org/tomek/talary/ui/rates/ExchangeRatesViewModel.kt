@@ -2,6 +2,10 @@ package uk.org.tomek.talary.ui.rates
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,6 +17,9 @@ import uk.org.tomek.talary.ui.rates.model.CurrencyOption
 import uk.org.tomek.talary.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.talary.ui.rates.model.ExchangeRatesUiState
 
+@Inject
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
 class ExchangeRatesViewModel(
     private val repository: ExchangeRatesRepository,
 ) : ViewModel() {

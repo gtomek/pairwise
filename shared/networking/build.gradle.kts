@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.metro)
 }
 
 kotlin {
@@ -48,11 +49,11 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shared.domain)
-            api(libs.koin.core)
             api(libs.kotlinx.serialization.json)
             api(libs.ktor.client.core)
             api(libs.ktor.client.contentNegotiation)
             api(libs.ktor.serialization.kotlinxJson)
+            implementation(libs.metro.runtime)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

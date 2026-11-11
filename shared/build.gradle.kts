@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.metro)
 }
 
 kotlin {
@@ -65,7 +66,9 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            implementation(libs.koin.compose.viewmodel)
+            api(libs.metro.runtime)
+            api(libs.metro.viewmodel)
+            implementation(libs.metro.viewmodel.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
