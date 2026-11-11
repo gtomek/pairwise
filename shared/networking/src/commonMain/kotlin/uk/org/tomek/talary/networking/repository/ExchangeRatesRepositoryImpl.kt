@@ -5,15 +5,22 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.datetime.LocalDate
+import uk.org.tomek.talary.domain.model.BoardRate
 import uk.org.tomek.talary.domain.model.Currency
 import uk.org.tomek.talary.domain.model.ExchangeRates
+import uk.org.tomek.talary.domain.model.PairRate
 import uk.org.tomek.talary.domain.model.TimeseriesRates
+import uk.org.tomek.talary.domain.rates.BoardBuilder
 import uk.org.tomek.talary.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.talary.networking.api.remote.FrankfurterApi
 import uk.org.tomek.talary.networking.model.FrankfurterRateResponse
 
 /** Frankfurter's default base currency when the caller does not pick one. */
 private const val FRANKFURTER_DEFAULT_BASE_CURRENCY = "EUR"
+
+/** Nine calendar days is enough to observe a seven-day change over a trading week. */
+private const val BOARD_WINDOW_DAYS = 9
 
 /**
  * How far back to look when the requested date has no observation. Providers can skip
@@ -45,6 +52,25 @@ class ExchangeRatesRepositoryImpl(
         runCatchingCancelable {
             val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
             api.getRates(base = base, quotes = symbols).toExchangeRates(base)
+        }
+
+    /**
+     * Builds the rates board for [base] from a nine-day window ending at the service's
+     * latest published date.
+     *
+     * The latest date is read from the service rather than the device clock, so the window
+     * stays correct regardless of time zone and the repository stays deterministic in tests.
+     */
+    override suspend fun getBoard(base: String): Result<List<BoardRate>> =
+        runCatchingCancelable {
+            val latestRates = api.getRates(base = base)
+            val end = latestRates.maxOfOrNull { it.date }
+                ?: return@runCatchingCancelable emptyList()
+            val start = isoDateMinusDays(end, BOARD_WINDOW_DAYS - 1)
+                ?: return@runCatchingCancelable emptyList()
+
+            val rows = api.getRates(from = start, to = end, base = base)
+            BoardBuilder.build(rows.mapNotNull { it.toPairRate(base) })
         }
 
     override suspend fun getHistoricalRates(
@@ -94,6 +120,16 @@ class ExchangeRatesRepositoryImpl(
                     .mapValues { (_, dayRows) -> dayRows.associate { it.quote to it.rate } },
             )
         }
+}
+
+private fun FrankfurterRateResponse.toPairRate(base: String): PairRate? {
+    val parsed = runCatching { LocalDate.parse(date) }.getOrNull() ?: return null
+    return PairRate(
+        base = base,
+        quote = quote,
+        date = parsed,
+        rate = rate,
+    )
 }
 
 /**

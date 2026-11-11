@@ -5,6 +5,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import uk.org.tomek.talary.networking.api.remote.FrankfurterApi
 import uk.org.tomek.talary.networking.api.remote.FrankfurterApiImpl
 import uk.org.tomek.talary.networking.model.FrankfurterCurrencyResponse
@@ -137,6 +138,96 @@ class ExchangeRatesRepositoryImplTest {
         // The row after the requested date must be ignored.
         assertEquals("2026-03-27", rates.date)
         assertEquals(4.31, rates.rates["PLN"])
+    }
+
+    @Test
+    fun testGetBoardBuildsOneRowPerQuoteWithTheSevenDayChange() = runTest {
+        var calls = 0
+        val client = createHttpClient(MockEngine { request ->
+            calls += 1
+            when (calls) {
+                1 -> {
+                    // The first call asks for the latest published date.
+                    assertEquals("EUR", request.url.parameters["base"])
+                    assertNull(request.url.parameters["from"])
+                    assertNull(request.url.parameters["to"])
+                    respondJson(
+                        """
+                        [
+                          {"date":"2026-11-06","base":"EUR","quote":"PLN","rate":4.31},
+                          {"date":"2026-11-06","base":"EUR","quote":"USD","rate":1.09}
+                        ]
+                        """.trimIndent(),
+                    )
+                }
+
+                else -> {
+                    // The window spans nine calendar days ending at the latest date.
+                    assertEquals("2026-10-29", request.url.parameters["from"])
+                    assertEquals("2026-11-06", request.url.parameters["to"])
+                    respondJson(
+                        """
+                        [
+                          {"date":"2026-10-29","base":"EUR","quote":"PLN","rate":4.10},
+                          {"date":"2026-11-06","base":"EUR","quote":"PLN","rate":4.31},
+                          {"date":"2026-10-29","base":"EUR","quote":"USD","rate":1.00},
+                          {"date":"2026-11-06","base":"EUR","quote":"USD","rate":1.09}
+                        ]
+                        """.trimIndent(),
+                    )
+                }
+            }
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val board = repository.getBoard(base = "EUR").getOrThrow()
+
+        assertEquals(2, calls)
+        assertEquals(listOf("USD", "PLN"), board.map { it.code })
+        assertEquals(1.09, board.first { it.code == "USD" }.rate)
+        assertEquals(9.0, board.first { it.code == "USD" }.deltaPct!!, 1e-9)
+        assertEquals(LocalDate(2026, 11, 6), board.first { it.code == "USD" }.date)
+    }
+
+    @Test
+    fun testGetBoardReturnsNothingWhenTheServiceHasNoRates() = runTest {
+        val client = createHttpClient(MockEngine { respondJson("[]") })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val board = repository.getBoard(base = "EUR").getOrThrow()
+
+        assertTrue(board.isEmpty())
+    }
+
+    @Test
+    fun testGetBoardSkipsRowsWithUnparsableDates() = runTest {
+        var calls = 0
+        val client = createHttpClient(MockEngine { request ->
+            calls += 1
+            when (calls) {
+                1 -> respondJson(
+                    """
+                    [
+                      {"date":"2026-11-06","base":"EUR","quote":"USD","rate":1.09}
+                    ]
+                    """.trimIndent(),
+                )
+
+                else -> respondJson(
+                    """
+                    [
+                      {"date":"not-a-date","base":"EUR","quote":"GBP","rate":0.85},
+                      {"date":"2026-11-06","base":"EUR","quote":"USD","rate":1.09}
+                    ]
+                    """.trimIndent(),
+                )
+            }
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val board = repository.getBoard(base = "EUR").getOrThrow()
+
+        assertEquals(listOf("USD"), board.map { it.code })
     }
 
     @Test
