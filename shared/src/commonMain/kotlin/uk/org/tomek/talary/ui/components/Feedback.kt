@@ -1,0 +1,128 @@
+package uk.org.tomek.talary.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import uk.org.tomek.talary.resources.Res
+import uk.org.tomek.talary.resources.common_retry
+import uk.org.tomek.talary.resources.rates_source_prefix
+import uk.org.tomek.talary.resources.rates_source_suffix
+import uk.org.tomek.talary.ui.theme.LocalTalaryColors
+import uk.org.tomek.talary.ui.theme.TalaryType
+
+@Composable
+fun InlineNote(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalTalaryColors.current
+    Text(
+        text = text,
+        style = TalaryType.Body,
+        color = colors.muted,
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+    )
+}
+
+@Composable
+fun InlineError(
+    title: String,
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalTalaryColors.current
+    val shape = RoundedCornerShape(12.dp)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .background(colors.down.copy(alpha = 0.055f), shape)
+            .border(1.dp, colors.down.copy(alpha = 0.24f), shape)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(text = title, style = TalaryType.Body.copy(fontWeight = FontWeight.SemiBold), color = colors.down)
+        Text(text = message, style = TalaryType.Body, color = colors.inkSecondary)
+        TextButton(onClick = onRetry, modifier = Modifier.height(44.dp)) {
+            Text(
+                text = stringResource(Res.string.common_retry),
+                style = TalaryType.Button.copy(textDecoration = TextDecoration.Underline),
+                color = colors.accent,
+            )
+        }
+    }
+}
+
+/** Six pulsing bars standing in for the rates list. */
+@Composable
+fun ListSkeleton(
+    modifier: Modifier = Modifier,
+    rows: Int = 6,
+    pulse: Float = 1f,
+) {
+    val colors = LocalTalaryColors.current
+    val shape = RoundedCornerShape(9.dp)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        repeat(rows) { index ->
+            Spacer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .alpha(if (index % 2 == 0) pulse else (pulse + 1f) / 2f)
+                    .background(colors.skeleton, shape),
+            )
+        }
+    }
+}
+
+@Composable
+fun SourceNote(modifier: Modifier = Modifier) {
+    val colors = LocalTalaryColors.current
+    val prefix = stringResource(Res.string.rates_source_prefix).trimEnd()
+    val suffix = stringResource(Res.string.rates_source_suffix)
+
+    Text(
+        text = buildAnnotatedString {
+            append(prefix)
+            append(' ')
+            withStyle(
+                SpanStyle(
+                    color = colors.inkSecondary,
+                    textDecoration = TextDecoration.Underline,
+                ),
+            ) {
+                append("Frankfurter")
+            }
+            append(suffix)
+        },
+        style = TalaryType.BodySmall,
+        color = colors.muted,
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 22.dp),
+    )
+}

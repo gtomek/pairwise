@@ -9,11 +9,14 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import uk.org.tomek.talary.domain.model.BoardRate
 import uk.org.tomek.talary.domain.model.Currency
 import uk.org.tomek.talary.domain.model.ExchangeRates
 import uk.org.tomek.talary.domain.model.TimeseriesRates
 import uk.org.tomek.talary.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.talary.ui.rates.model.DEFAULT_BASE_CURRENCY
+import uk.org.tomek.talary.ui.rates.model.DEFAULT_QUOTE_CURRENCY
 import uk.org.tomek.talary.ui.rates.model.ExchangeRatesUiState
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -21,6 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,11 +53,56 @@ class ExchangeRatesViewModelTest {
         assertFalse(state.isRefreshing)
         assertFalse(state.refreshFailed)
         assertEquals(DEFAULT_BASE_CURRENCY, state.baseCurrency)
-        assertEquals("2026-11-06", state.date)
-        assertEquals(listOf("EUR", "USD"), state.rates.map { it.code })
-        assertEquals("Euro", state.rates.first().name)
-        assertEquals(listOf("EUR", "PLN", "USD"), state.availableCurrencies.map { it.code })
+        assertEquals(DEFAULT_QUOTE_CURRENCY, state.quoteCurrency)
+        assertEquals(LocalDate(2026, 11, 6), state.date)
+        assertEquals(listOf("USD", "PLN"), state.rates.map { it.code })
+        assertEquals("United States Dollar", state.rates.first().name)
+        assertEquals(listOf("USD", "EUR", "PLN"), state.availableCurrencies.map { it.code })
         assertEquals("Euro", state.baseCurrencyName)
+    }
+
+    @Test
+    fun boardRowForTheBaseCurrencyIsNotListed() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository()
+
+        val viewModel = ExchangeRatesViewModel(repository)
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertFalse(state.rates.any { it.code == state.baseCurrency })
+    }
+
+    @Test
+    fun summaryRateFollowsTheSelectedQuote() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository()
+        val viewModel = ExchangeRatesViewModel(repository)
+        advanceUntilIdle()
+
+        assertEquals(1.0874, assertIs<ExchangeRatesUiState.Data>(viewModel.state.value).summaryRate)
+
+        // The board is quoted in the base, so changing the quote needs no request.
+        viewModel.selectQuote("PLN")
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals("PLN", state.quoteCurrency)
+        assertEquals(4.3121, state.summaryRate)
+        assertEquals(listOf(DEFAULT_BASE_CURRENCY), repository.requestedBases)
+    }
+
+    @Test
+    fun selectingQuoteCurrencyDoesNotReload() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository()
+        val viewModel = ExchangeRatesViewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.selectQuote("PLN")
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals("PLN", state.quoteCurrency)
+        assertEquals(DEFAULT_BASE_CURRENCY, state.baseCurrency)
+        assertEquals(listOf(DEFAULT_BASE_CURRENCY), repository.requestedBases)
     }
 
     @Test
@@ -62,8 +111,12 @@ class ExchangeRatesViewModelTest {
         val viewModel = ExchangeRatesViewModel(repository)
         advanceUntilIdle()
 
-        repository.latestResult = Result.success(
-            latestRates(base = "PLN", date = "2026-11-07", rates = mapOf("EUR" to 4.31, "USD" to 1.17)),
+        repository.boardResult = Result.success(
+            board(
+                base = "PLN",
+                date = LocalDate(2026, 11, 7),
+                rows = listOf("EUR" to 0.2321, "USD" to 0.2718),
+            ),
         )
 
         viewModel.selectBaseCurrency("PLN")
@@ -71,9 +124,9 @@ class ExchangeRatesViewModelTest {
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertEquals("PLN", state.baseCurrency)
-        assertEquals("2026-11-07", state.date)
+        assertEquals(LocalDate(2026, 11, 7), state.date)
         assertEquals(listOf("EUR", "USD"), state.rates.map { it.code })
-        assertEquals(listOf<String?>(DEFAULT_BASE_CURRENCY, "PLN"), repository.requestedBases)
+        assertEquals(listOf(DEFAULT_BASE_CURRENCY, "PLN"), repository.requestedBases)
     }
 
     @Test
@@ -85,7 +138,22 @@ class ExchangeRatesViewModelTest {
         viewModel.selectBaseCurrency(DEFAULT_BASE_CURRENCY)
         advanceUntilIdle()
 
-        assertEquals(listOf<String?>(DEFAULT_BASE_CURRENCY), repository.requestedBases)
+        assertEquals(listOf(DEFAULT_BASE_CURRENCY), repository.requestedBases)
+    }
+
+    @Test
+    fun swappingThePairReloadsWithTheSwappedBase() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository()
+        val viewModel = ExchangeRatesViewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.swapPair()
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals(DEFAULT_QUOTE_CURRENCY, state.baseCurrency)
+        assertEquals(DEFAULT_BASE_CURRENCY, state.quoteCurrency)
+        assertEquals(listOf(DEFAULT_BASE_CURRENCY, DEFAULT_QUOTE_CURRENCY), repository.requestedBases)
     }
 
     @Test
@@ -99,7 +167,7 @@ class ExchangeRatesViewModelTest {
         // The switch replaces the state synchronously, so rates for EUR cannot survive it.
         val state = assertIs<ExchangeRatesUiState.Loading>(viewModel.state.value)
         assertEquals("PLN", state.baseCurrency)
-        assertEquals(listOf("EUR", "PLN", "USD"), state.availableCurrencies.map { it.code })
+        assertEquals(listOf("USD", "EUR", "PLN"), state.availableCurrencies.map { it.code })
         assertTrue(state.isBusy)
     }
 
@@ -110,14 +178,14 @@ class ExchangeRatesViewModelTest {
         advanceUntilIdle()
 
         val gate = CompletableDeferred<Unit>()
-        repository.latestGate = gate
+        repository.boardGate = gate
         viewModel.retry()
         runCurrent()
 
         val refreshing = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertTrue(refreshing.isRefreshing)
         assertFalse(refreshing.refreshFailed)
-        assertEquals(listOf("EUR", "USD"), refreshing.rates.map { it.code })
+        assertEquals(listOf("USD", "PLN"), refreshing.rates.map { it.code })
 
         gate.complete(Unit)
         advanceUntilIdle()
@@ -129,7 +197,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun showsErrorWhenRatesFail() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository(
-            latestResult = Result.failure(IllegalStateException("boom")),
+            boardResult = Result.failure(IllegalStateException("boom")),
         )
 
         val viewModel = ExchangeRatesViewModel(repository)
@@ -138,7 +206,7 @@ class ExchangeRatesViewModelTest {
         val state = assertIs<ExchangeRatesUiState.Error>(viewModel.state.value)
         assertFalse(state.isBusy)
         assertEquals(DEFAULT_BASE_CURRENCY, state.baseCurrency)
-        assertEquals(listOf("EUR", "PLN", "USD"), state.availableCurrencies.map { it.code })
+        assertEquals(listOf("USD", "EUR", "PLN"), state.availableCurrencies.map { it.code })
     }
 
     @Test
@@ -147,7 +215,7 @@ class ExchangeRatesViewModelTest {
         val viewModel = ExchangeRatesViewModel(repository)
         advanceUntilIdle()
 
-        repository.latestResult = Result.failure(IllegalStateException("boom"))
+        repository.boardResult = Result.failure(IllegalStateException("boom"))
         viewModel.selectBaseCurrency("PLN")
         advanceUntilIdle()
 
@@ -155,7 +223,7 @@ class ExchangeRatesViewModelTest {
         // failure as its own state makes that impossible rather than merely tested.
         val state = assertIs<ExchangeRatesUiState.Error>(viewModel.state.value)
         assertEquals("PLN", state.baseCurrency)
-        assertEquals(listOf("EUR", "PLN", "USD"), state.availableCurrencies.map { it.code })
+        assertEquals(listOf("USD", "EUR", "PLN"), state.availableCurrencies.map { it.code })
     }
 
     @Test
@@ -164,7 +232,7 @@ class ExchangeRatesViewModelTest {
         val viewModel = ExchangeRatesViewModel(repository)
         advanceUntilIdle()
 
-        repository.latestResult = Result.failure(IllegalStateException("boom"))
+        repository.boardResult = Result.failure(IllegalStateException("boom"))
         viewModel.retry()
         advanceUntilIdle()
 
@@ -172,8 +240,8 @@ class ExchangeRatesViewModelTest {
         assertTrue(state.refreshFailed)
         assertFalse(state.isRefreshing)
         assertEquals(DEFAULT_BASE_CURRENCY, state.baseCurrency)
-        assertEquals(listOf("EUR", "USD"), state.rates.map { it.code })
-        assertEquals("2026-11-06", state.date)
+        assertEquals(listOf("USD", "PLN"), state.rates.map { it.code })
+        assertEquals(LocalDate(2026, 11, 6), state.date)
     }
 
     @Test
@@ -182,18 +250,18 @@ class ExchangeRatesViewModelTest {
         val viewModel = ExchangeRatesViewModel(repository)
         advanceUntilIdle()
 
-        repository.latestResult = Result.failure(IllegalStateException("boom"))
+        repository.boardResult = Result.failure(IllegalStateException("boom"))
         viewModel.retry()
         advanceUntilIdle()
         assertTrue(assertIs<ExchangeRatesUiState.Data>(viewModel.state.value).refreshFailed)
 
-        repository.latestResult = Result.success(latestRates())
+        repository.boardResult = Result.success(board())
         viewModel.retry()
         advanceUntilIdle()
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertFalse(state.refreshFailed)
-        assertEquals(listOf("EUR", "USD"), state.rates.map { it.code })
+        assertEquals(listOf("USD", "PLN"), state.rates.map { it.code })
     }
 
     @Test
@@ -207,9 +275,9 @@ class ExchangeRatesViewModelTest {
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertFalse(state.refreshFailed)
-        assertEquals(listOf("EUR", "USD"), state.rates.map { it.code })
+        assertEquals(listOf("USD", "PLN"), state.rates.map { it.code })
         // Without currency names we fall back to the ISO code instead of an empty label.
-        assertEquals("EUR", state.rates.first().name)
+        assertEquals("USD", state.rates.first().name)
     }
 
     @Test
@@ -237,31 +305,66 @@ class ExchangeRatesViewModelTest {
     @Test
     fun retryReloadsAfterFailure() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository(
-            latestResult = Result.failure(IllegalStateException("boom")),
+            boardResult = Result.failure(IllegalStateException("boom")),
         )
         val viewModel = ExchangeRatesViewModel(repository)
         advanceUntilIdle()
         assertIs<ExchangeRatesUiState.Error>(viewModel.state.value)
 
-        repository.latestResult = Result.success(latestRates())
+        repository.boardResult = Result.success(board())
         viewModel.retry()
         advanceUntilIdle()
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertFalse(state.refreshFailed)
-        assertEquals(listOf("EUR", "USD"), state.rates.map { it.code })
+        assertEquals(listOf("USD", "PLN"), state.rates.map { it.code })
+    }
+
+    @Test
+    fun boardRowsCarryTheirSevenDayChange() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository(
+            boardResult = Result.success(
+                board(deltas = mapOf("USD" to 1.25, "PLN" to -0.5)),
+            ),
+        )
+
+        val viewModel = ExchangeRatesViewModel(repository)
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals(1.25, state.rates.first { it.code == "USD" }.deltaPct)
+        assertEquals(-0.5, state.rates.first { it.code == "PLN" }.deltaPct)
+        assertEquals(1.25, state.summaryDeltaPct)
+    }
+
+    @Test
+    fun baseAndQuoteTheSameCurrencyHasAUnitRate() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository()
+        val viewModel = ExchangeRatesViewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.selectQuote(DEFAULT_BASE_CURRENCY)
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals(1.0, state.summaryRate)
+        assertEquals(0.0, state.summaryDeltaPct)
+        assertNull(state.rates.firstOrNull { it.code == DEFAULT_BASE_CURRENCY })
     }
 }
 
-private fun latestRates(
+/** A board for [base] with one row per quote, including the base itself. */
+private fun board(
     base: String = DEFAULT_BASE_CURRENCY,
-    date: String = "2026-11-06",
-    rates: Map<String, Double> = mapOf("EUR" to 0.2321, "USD" to 0.2718),
-) = ExchangeRates(
-    baseCurrency = base,
-    date = date,
-    rates = rates,
-)
+    date: LocalDate = LocalDate(2026, 11, 6),
+    rows: List<Pair<String, Double>> = listOf("USD" to 1.0874, "PLN" to 4.3121),
+    deltas: Map<String, Double> = emptyMap(),
+): List<BoardRate> = buildList {
+    add(BoardRate(code = base, rate = 1.0, date = date, deltaPct = null))
+    rows.forEach { (code, rate) ->
+        add(BoardRate(code = code, rate = rate, date = date, deltaPct = deltas[code]))
+    }
+}
 
 private class FakeExchangeRatesRepository(
     var currenciesResult: Result<List<Currency>> = Result.success(
@@ -271,28 +374,30 @@ private class FakeExchangeRatesRepository(
             Currency(code = "USD", name = "United States Dollar"),
         ),
     ),
-    var latestResult: Result<ExchangeRates> = Result.success(latestRates()),
+    var boardResult: Result<List<BoardRate>> = Result.success(board()),
 ) : ExchangeRatesRepository {
 
-    val requestedBases = mutableListOf<String?>()
+    val requestedBases = mutableListOf<String>()
     var currenciesRequests = 0
 
-    /** When set, `getLatestRates` suspends until completed, exposing the in-flight state. */
-    var latestGate: CompletableDeferred<Unit>? = null
+    /** When set, `getBoard` suspends until completed, exposing the in-flight state. */
+    var boardGate: CompletableDeferred<Unit>? = null
 
     override suspend fun getCurrencies(): Result<List<Currency>> {
         currenciesRequests += 1
         return currenciesResult
     }
 
+    override suspend fun getBoard(base: String): Result<List<BoardRate>> {
+        requestedBases += base
+        boardGate?.await()
+        return boardResult
+    }
+
     override suspend fun getLatestRates(
         baseCurrency: String?,
         symbols: List<String>?,
-    ): Result<ExchangeRates> {
-        requestedBases += baseCurrency
-        latestGate?.await()
-        return latestResult
-    }
+    ): Result<ExchangeRates> = error("getLatestRates is not used by this test")
 
     override suspend fun getHistoricalRates(
         date: String,

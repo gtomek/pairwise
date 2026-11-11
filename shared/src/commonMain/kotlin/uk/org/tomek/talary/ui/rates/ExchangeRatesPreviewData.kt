@@ -1,5 +1,6 @@
 package uk.org.tomek.talary.ui.rates
 
+import kotlinx.datetime.LocalDate
 import uk.org.tomek.talary.ui.rates.model.CurrencyOption
 import uk.org.tomek.talary.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.talary.ui.rates.model.ExchangeRatesUiState
@@ -22,9 +23,9 @@ internal val previewCurrencies = listOf(
 )
 
 internal val previewRates = listOf(
-    ExchangeRateUi(code = "GBP", name = "British Pound", rate = 0.8472),
-    ExchangeRateUi(code = "PLN", name = "Polish Złoty", rate = 4.3121),
-    ExchangeRateUi(code = "USD", name = "United States Dollar", rate = 1.0874),
+    ExchangeRateUi(code = "GBP", name = "British Pound", rate = 0.8472, deltaPct = -0.12),
+    ExchangeRateUi(code = "PLN", name = "Polish Złoty", rate = 4.3121, deltaPct = 1.25),
+    ExchangeRateUi(code = "USD", name = "United States Dollar", rate = 1.0874, deltaPct = 0.45),
 )
 
 internal fun previewExchangeRatesData(
@@ -33,9 +34,22 @@ internal fun previewExchangeRatesData(
     refreshFailed: Boolean = false,
 ) = ExchangeRatesUiState.Data(
     baseCurrency = "EUR",
+    quoteCurrency = "USD",
     availableCurrencies = previewCurrencies,
-    date = "2026-11-06",
+    date = LocalDate(2026, 11, 6),
     rates = rates,
     isRefreshing = isRefreshing,
     refreshFailed = refreshFailed,
+)
+
+internal fun previewExchangeRatesLoading() = ExchangeRatesUiState.Loading(
+    baseCurrency = "EUR",
+    quoteCurrency = "USD",
+    availableCurrencies = previewCurrencies,
+)
+
+internal fun previewExchangeRatesError() = ExchangeRatesUiState.Error(
+    baseCurrency = "EUR",
+    quoteCurrency = "USD",
+    availableCurrencies = previewCurrencies,
 )

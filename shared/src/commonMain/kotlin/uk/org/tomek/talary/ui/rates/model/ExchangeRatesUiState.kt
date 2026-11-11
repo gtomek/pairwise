@@ -1,32 +1,45 @@
 package uk.org.tomek.talary.ui.rates.model
 
 import androidx.compose.runtime.Immutable
+import kotlinx.datetime.LocalDate
+import uk.org.tomek.talary.ui.model.CurrencyPair
 
 const val DEFAULT_BASE_CURRENCY: String = "EUR"
+const val DEFAULT_QUOTE_CURRENCY: String = "USD"
 
 /**
  * Everything the exchange rates screen needs to render, as three mutually exclusive states.
  *
  * The state type is the source of truth: rates exist only in [Data], so they can never outlive
- * the base currency they were fetched for, and there is no legal "loading plus error plus stale
+ * the pair they were fetched for, and there is no legal "loading plus error plus stale
  * rates" combination for the screen to guard against.
  */
 @Immutable
 sealed interface ExchangeRatesUiState {
     val baseCurrency: String
+    val quoteCurrency: String
     val availableCurrencies: List<CurrencyOption>
 
-    /** Name of the selected base currency, used by the picker button. */
-    val baseCurrencyName: String
-        get() = availableCurrencies.firstOrNull { it.code == baseCurrency }?.name ?: baseCurrency
+    /** The base/quote pair the screen is currently quoting. */
+    val pair: CurrencyPair get() = CurrencyPair(baseCurrency, quoteCurrency)
+
+    /** Name of the selected base currency. */
+    val baseCurrencyName: String get() = nameOf(baseCurrency)
+
+    /** Name of the selected quote currency. */
+    val quoteCurrencyName: String get() = nameOf(quoteCurrency)
+
+    fun nameOf(code: String): String =
+        availableCurrencies.firstOrNull { it.code == code }?.name ?: code
 
     /** True while a request is in flight, including a refresh that still shows [Data]. */
     val isBusy: Boolean
 
-    /** First load, or a base switch, with nothing to show yet. */
+    /** First load, or a pair switch, with nothing to show yet. */
     @Immutable
     data class Loading(
         override val baseCurrency: String = DEFAULT_BASE_CURRENCY,
+        override val quoteCurrency: String = DEFAULT_QUOTE_CURRENCY,
         override val availableCurrencies: List<CurrencyOption> = listOf(
             CurrencyOption(code = DEFAULT_BASE_CURRENCY, name = DEFAULT_BASE_CURRENCY),
         ),
@@ -34,10 +47,11 @@ sealed interface ExchangeRatesUiState {
         override val isBusy: Boolean get() = true
     }
 
-    /** The last load failed and there are no rates for the selected base. */
+    /** The last load failed and there are no rates for the selected pair. */
     @Immutable
     data class Error(
         override val baseCurrency: String,
+        override val quoteCurrency: String = DEFAULT_QUOTE_CURRENCY,
         override val availableCurrencies: List<CurrencyOption>,
     ) : ExchangeRatesUiState {
         override val isBusy: Boolean get() = false
@@ -47,19 +61,49 @@ sealed interface ExchangeRatesUiState {
      * Rates for the selected base.
      *
      * [rates] is kept while a manual refresh is in flight, so the list does not flash empty
-     * every time the user taps Refresh. A failed refresh sets [refreshFailed] instead of
+     * every time the user pulls to refresh. A failed refresh sets [refreshFailed] instead of
      * discarding the last good rates.
      */
     @Immutable
     data class Data(
         override val baseCurrency: String,
+        override val quoteCurrency: String = DEFAULT_QUOTE_CURRENCY,
         override val availableCurrencies: List<CurrencyOption>,
-        val date: String?,
+        val date: LocalDate?,
         val rates: List<ExchangeRateUi>,
         val isRefreshing: Boolean = false,
         val refreshFailed: Boolean = false,
     ) : ExchangeRatesUiState {
         override val isBusy: Boolean get() = isRefreshing
+
+        private val quoteRate: ExchangeRateUi?
+            get() = rates.firstOrNull { it.code == quoteCurrency }
+
+        /** Latest rate for the summary, falling back to a 1:1 pair. */
+        val summaryRate: Double?
+            get() = if (baseCurrency == quoteCurrency) 1.0 else quoteRate?.rate
+
+        /** Seven-day change for the summary quote, if the board supplied one. */
+        val summaryDeltaPct: Double?
+            get() = if (baseCurrency == quoteCurrency) 0.0 else quoteRate?.deltaPct
+
+        fun matchingRates(query: String): List<ExchangeRateUi> {
+            val needle = query.trim().lowercase()
+            if (needle.isEmpty()) return rates
+
+            return rates.filter { rate ->
+                rate.code.lowercase().contains(needle) || rate.name.lowercase().contains(needle)
+            }
+        }
+
+        fun visibleRates(query: String, visibleCount: Int): List<ExchangeRateUi> {
+            val matches = matchingRates(query)
+            return if (query.isBlank()) matches.take(visibleCount) else matches
+        }
+
+        /** "Show more" is only useful outside a search, where every match is already shown. */
+        fun hasMore(query: String, visibleCount: Int): Boolean =
+            query.isBlank() && matchingRates("").size > visibleCount
     }
 }
 
@@ -74,4 +118,5 @@ data class ExchangeRateUi(
     val code: String,
     val name: String,
     val rate: Double,
+    val deltaPct: Double? = null,
 )

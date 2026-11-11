@@ -1,17 +1,32 @@
 package uk.org.tomek.talary.ui.rates
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,19 +34,59 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import uk.org.tomek.talary.resources.Res
-import uk.org.tomek.talary.resources.app_name
-import uk.org.tomek.talary.resources.rates_change
-import uk.org.tomek.talary.resources.rates_header
-import uk.org.tomek.talary.resources.rates_refresh
+import uk.org.tomek.talary.resources.common_rate_period
+import uk.org.tomek.talary.resources.common_show_more
+import uk.org.tomek.talary.resources.common_swap
+import uk.org.tomek.talary.resources.rates_currency_count
+import uk.org.tomek.talary.resources.rates_empty
+import uk.org.tomek.talary.resources.rates_empty_search
+import uk.org.tomek.talary.resources.rates_equal
+import uk.org.tomek.talary.resources.rates_error_load
+import uk.org.tomek.talary.resources.rates_error_refresh
+import uk.org.tomek.talary.resources.rates_error_title
+import uk.org.tomek.talary.resources.rates_loading_latest
+import uk.org.tomek.talary.resources.rates_match_count
+import uk.org.tomek.talary.resources.rates_row_a11y
+import uk.org.tomek.talary.resources.rates_row_delta_a11y
+import uk.org.tomek.talary.resources.rates_search_label
+import uk.org.tomek.talary.resources.rates_search_placeholder
+import uk.org.tomek.talary.resources.sheet_open_pair
+import uk.org.tomek.talary.ui.components.DeltaLabel
+import uk.org.tomek.talary.ui.components.InlineError
+import uk.org.tomek.talary.ui.components.InlineNote
+import uk.org.tomek.talary.ui.components.ListSkeleton
+import uk.org.tomek.talary.ui.components.RatesAppBar
+import uk.org.tomek.talary.ui.components.SourceNote
+import uk.org.tomek.talary.ui.components.TalarySearchField
+import uk.org.tomek.talary.ui.format.AppLocale
+import uk.org.tomek.talary.ui.format.MonthNames
+import uk.org.tomek.talary.ui.format.formatDateLong
+import uk.org.tomek.talary.ui.format.formatDelta
+import uk.org.tomek.talary.ui.format.formatRate
+import uk.org.tomek.talary.ui.format.rememberAppLocale
+import uk.org.tomek.talary.ui.format.rememberMonthNames
+import uk.org.tomek.talary.ui.model.CurrencyPair
+import uk.org.tomek.talary.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.talary.ui.rates.model.ExchangeRatesUiState
+import uk.org.tomek.talary.ui.sheet.PairSheet
+import uk.org.tomek.talary.ui.theme.LocalTalaryColors
 import uk.org.tomek.talary.ui.theme.TalaryTheme
+import uk.org.tomek.talary.ui.theme.TalaryType
+
+private const val RATES_PAGE_SIZE = 32
 
 /**
  * Stateful entry point: resolves the view model and hands its state to the stateless screen below.
@@ -48,132 +103,479 @@ fun ExchangeRatesScreen(
 
     ExchangeRatesScreen(
         state = state,
-        onBaseCurrencySelected = viewModel::selectBaseCurrency,
+        onPairChange = { pair -> viewModel.selectPair(pair.base, pair.quote) },
+        onSwap = viewModel::swapPair,
+        onRefresh = viewModel::refresh,
         onRetry = viewModel::retry,
         modifier = modifier,
     )
 }
 
 /**
- * Exchange rates screen: app bar, base currency header, and the body for the current state.
+ * Exchange rates screen: app bar, hero summary, search, and the body for the current state.
  *
- * The state-dependent bodies live in their own screens so each one can be previewed without
- * reconstructing the whole app chrome.
+ * The state-dependent bodies live in this file so the whole screen can be previewed in each
+ * state without reconstructing the app chrome.
  */
 @Composable
 internal fun ExchangeRatesScreen(
     state: ExchangeRatesUiState,
-    onBaseCurrencySelected: (String) -> Unit,
+    onPairChange: (CurrencyPair) -> Unit,
+    onSwap: () -> Unit,
+    onRefresh: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showCurrencyPicker by rememberSaveable { mutableStateOf(false) }
+    val colors = LocalTalaryColors.current
+    val locale = rememberAppLocale()
+    val months = rememberMonthNames()
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.app_name)) },
-                actions = {
-                    if (!state.isBusy) {
-                        TextButton(onClick = onRetry) { Text(stringResource(Res.string.rates_refresh)) }
-                    }
-                },
-            )
-        },
-    ) { contentPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding),
+    var showPairSheet by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var visibleCount by rememberSaveable { mutableStateOf(RATES_PAGE_SIZE) }
+
+    val data = state as? ExchangeRatesUiState.Data
+    val isRefreshing = data?.isRefreshing == true
+
+    Column(modifier = modifier.fillMaxSize()) {
+        RatesAppBar(
+            pair = state.pair,
+            onSwap = onSwap,
+            onOpenPair = { showPairSheet = true },
+            swapLabel = stringResource(Res.string.common_swap),
+            pairLabel = stringResource(Res.string.sheet_open_pair),
+        )
+
+        PullToRefresh(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            modifier = Modifier.weight(1f),
         ) {
-            BaseCurrencyHeader(
-                code = state.baseCurrency,
-                name = state.baseCurrencyName,
-                canChange = state.availableCurrencies.size > 1,
-                onChangeClick = { showCurrencyPicker = true },
-            )
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                item {
+                    RateSummary(
+                        pair = state.pair,
+                        rate = data?.summaryRate,
+                        deltaPct = data?.summaryDeltaPct,
+                        dateText = heroDateText(state, data, months, locale),
+                        locale = locale,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 3.dp),
+                    )
+                }
 
-            if (state is ExchangeRatesUiState.Data && state.isRefreshing) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
+                item {
+                    Column {
+                        Spacer(Modifier.height(14.dp))
+                        TalarySearchField(
+                            value = query,
+                            onValueChange = { query = it },
+                            label = stringResource(Res.string.rates_search_label),
+                            placeholder = stringResource(Res.string.rates_search_placeholder),
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) {
+                item {
+                    ListMeta(
+                        state = state,
+                        query = query,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 2.dp),
+                    )
+                }
+
                 when (state) {
-                    is ExchangeRatesUiState.Loading ->
-                        ExchangeRatesLoadingScreen()
+                    is ExchangeRatesUiState.Loading -> {
+                        item {
+                            val transition = rememberInfiniteTransition(label = "rates-skeleton")
+                            val pulse by transition.animateFloat(
+                                initialValue = 0.55f,
+                                targetValue = 1f,
+                                animationSpec = infiniteRepeatable(
+                                    animation = tween(800, easing = LinearEasing),
+                                    repeatMode = RepeatMode.Reverse,
+                                ),
+                                label = "rates-skeleton-pulse",
+                            )
+                            ListSkeleton(pulse = pulse)
+                        }
+                    }
 
-                    is ExchangeRatesUiState.Error ->
-                        ExchangeRatesErrorScreen(onRetry = onRetry)
+                    is ExchangeRatesUiState.Error -> {
+                        item {
+                            InlineError(
+                                title = stringResource(Res.string.rates_error_title),
+                                message = stringResource(Res.string.rates_error_load),
+                                onRetry = onRetry,
+                            )
+                        }
+                    }
 
-                    is ExchangeRatesUiState.Data ->
-                        ExchangeRatesContentScreen(state = state, onRetry = onRetry)
+                    is ExchangeRatesUiState.Data -> {
+                        if (state.refreshFailed) {
+                            item {
+                                InlineError(
+                                    title = stringResource(Res.string.rates_error_title),
+                                    message = stringResource(Res.string.rates_error_refresh),
+                                    onRetry = onRetry,
+                                )
+                            }
+                        }
+
+                        val rows = state.visibleRates(query, visibleCount)
+                        if (rows.isEmpty()) {
+                            item {
+                                InlineNote(
+                                    text = if (query.isBlank()) {
+                                        stringResource(Res.string.rates_empty)
+                                    } else {
+                                        stringResource(Res.string.rates_empty_search)
+                                    },
+                                )
+                            }
+                        } else {
+                            items(rows, key = { it.code }) { row ->
+                                Column {
+                                    HorizontalDivider(color = colors.line)
+                                    CurrencyRow(
+                                        row = row,
+                                        base = state.baseCurrency,
+                                        name = state.nameOf(row.code),
+                                        selected = row.code == state.quoteCurrency,
+                                        locale = locale,
+                                    )
+                                }
+                            }
+                        }
+
+                        if (state.hasMore(query, visibleCount)) {
+                            item {
+                                ShowMoreButton(onClick = { visibleCount += RATES_PAGE_SIZE })
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    if (state is ExchangeRatesUiState.Data) {
+                        SourceNote()
+                    } else {
+                        Spacer(Modifier.height(22.dp))
+                    }
                 }
             }
         }
     }
 
-    if (showCurrencyPicker) {
-        CurrencyPickerSheet(
+    if (showPairSheet) {
+        PairSheet(
+            visible = true,
+            pair = state.pair,
             currencies = state.availableCurrencies,
-            selectedCode = state.baseCurrency,
-            onSelected = { code ->
-                showCurrencyPicker = false
-                onBaseCurrencySelected(code)
-            },
-            onDismiss = { showCurrencyPicker = false },
+            onDismiss = { showPairSheet = false },
+            onSwap = onSwap,
+            onPairChange = onPairChange,
         )
     }
 }
 
 @Composable
-private fun BaseCurrencyHeader(
-    code: String,
-    name: String,
-    canChange: Boolean,
-    onChangeClick: () -> Unit,
+private fun heroDateText(
+    state: ExchangeRatesUiState,
+    data: ExchangeRatesUiState.Data?,
+    months: MonthNames,
+    locale: AppLocale,
+): String {
+    val date = data?.date
+    return when {
+        date != null -> formatDateLong(date, months, locale)
+        state is ExchangeRatesUiState.Error -> stringResource(Res.string.rates_error_title)
+        state is ExchangeRatesUiState.Loading -> stringResource(Res.string.rates_loading_latest)
+        else -> "—"
+    }
+}
+
+@Composable
+private fun RateSummary(
+    pair: CurrencyPair,
+    rate: Double?,
+    deltaPct: Double?,
+    dateText: String,
+    locale: AppLocale,
+    modifier: Modifier = Modifier,
 ) {
+    val colors = LocalTalaryColors.current
+    val rateText = rate?.let { formatRate(it, locale) } ?: "—"
+    val compact = rateText.length >= 9
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(colors.hero)
+            .padding(start = 18.dp, end = 18.dp, top = 15.dp, bottom = 17.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.rates_equal, pair.base).uppercase(),
+            style = TalaryType.Eyebrow,
+            color = colors.heroMuted,
+            maxLines = 1,
+        )
+        Spacer(Modifier.height(3.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = rateText,
+                style = if (compact) TalaryType.HeroValueCompact else TalaryType.HeroValue,
+                color = colors.heroText,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = pair.quote,
+                style = TalaryType.HeroUnit,
+                color = colors.heroMuted,
+                maxLines = 1,
+            )
+        }
+        Spacer(Modifier.height(9.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DeltaLabel(
+                pct = deltaPct,
+                locale = locale,
+                style = TalaryType.Meta,
+                onHero = true,
+            )
+            Text(text = "·", style = TalaryType.Meta, color = colors.heroLine)
+            Text(
+                text = dateText,
+                style = TalaryType.Meta,
+                color = colors.heroMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ListMeta(
+    state: ExchangeRatesUiState,
+    query: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalTalaryColors.current
+    val data = state as? ExchangeRatesUiState.Data
+    val countText = if (query.isBlank()) {
+        val count = data?.rates?.size ?: 0
+        pluralStringResource(Res.plurals.rates_currency_count, count, count)
+    } else {
+        val count = data?.matchingRates(query)?.size ?: 0
+        pluralStringResource(Res.plurals.rates_match_count, count, count)
+    }
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = countText.uppercase(),
+            style = TalaryType.ListMeta,
+            color = colors.faint,
+            maxLines = 1,
+        )
+        Text(
+            text = stringResource(Res.string.common_rate_period).uppercase(),
+            style = TalaryType.ListMeta,
+            color = colors.faint,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun CurrencyRow(
+    row: ExchangeRateUi,
+    base: String,
+    name: String,
+    selected: Boolean,
+    locale: AppLocale,
+) {
+    val colors = LocalTalaryColors.current
+    val rateText = formatRate(row.rate, locale)
+    val deltaText = formatDelta(row.deltaPct, locale)
+
+    val rowDescription = stringResource(
+        Res.string.rates_row_a11y,
+        row.code,
+        name,
+        base,
+        rateText,
+    )
+    val deltaDescription = if (row.deltaPct != null) {
+        stringResource(Res.string.rates_row_delta_a11y, deltaText)
+    } else {
+        null
+    }
+    val description = if (deltaDescription != null) {
+        "$rowDescription $deltaDescription"
+    } else {
+        rowDescription
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .background(if (selected) colors.accentSoft else colors.background)
+            .semantics(mergeDescendants = true) { contentDescription = description }
+            .heightIn(min = 62.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(Res.string.rates_header, code),
-                style = MaterialTheme.typography.headlineMedium,
+                text = row.code,
+                style = TalaryType.Code,
+                color = if (selected) colors.accentStrong else colors.ink,
+                maxLines = 1,
             )
-            if (name != code) {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = name,
+                style = TalaryType.CurrencyName,
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        if (canChange) {
-            TextButton(onClick = onChangeClick) {
-                Text(stringResource(Res.string.rates_change))
-            }
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
+            Text(text = rateText, style = TalaryType.Rate, color = colors.ink, maxLines = 1)
+            DeltaLabel(
+                pct = row.deltaPct,
+                locale = locale,
+                style = TalaryType.Delta,
+            )
         }
     }
 }
 
-@Preview
+@Composable
+private fun ShowMoreButton(onClick: () -> Unit) {
+    val colors = LocalTalaryColors.current
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.background)
+            .clickable(onClick = onClick)
+            .padding(vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HorizontalDivider(color = colors.line)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(Res.string.common_show_more),
+                    style = TalaryType.BodySmall.copy(fontSize = 11.5.sp),
+                    color = colors.muted,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            HorizontalDivider(color = colors.line)
+        }
+    }
+}
+
+/** Thin wrapper so the experimental pull-to-refresh opt-in stays in one place. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PullToRefresh(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
+) {
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = modifier,
+        content = content,
+    )
+}
+
+@Preview(name = "Light Mode")
 @Composable
 private fun ExchangeRatesScreenPreview() {
+    TalaryTheme(darkTheme = false) {
+        Surface(color = LocalTalaryColors.current.background) {
+            ExchangeRatesScreen(
+                state = previewExchangeRatesData(),
+                onPairChange = {},
+                onSwap = {},
+                onRefresh = {},
+                onRetry = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Dark Mode")
+@Composable
+private fun ExchangeRatesScreenDarkPreview() {
+    TalaryTheme(darkTheme = true) {
+        Surface(color = LocalTalaryColors.current.background) {
+            ExchangeRatesScreen(
+                state = previewExchangeRatesData(),
+                onPairChange = {},
+                onSwap = {},
+                onRefresh = {},
+                onRetry = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Loading")
+@Composable
+private fun ExchangeRatesScreenLoadingPreview() {
     TalaryTheme {
-        ExchangeRatesScreen(
-            state = previewExchangeRatesData(),
-            onBaseCurrencySelected = {},
-            onRetry = {},
-        )
+        Surface(color = LocalTalaryColors.current.background) {
+            ExchangeRatesScreen(
+                state = previewExchangeRatesLoading(),
+                onPairChange = {},
+                onSwap = {},
+                onRefresh = {},
+                onRetry = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Error")
+@Composable
+private fun ExchangeRatesScreenErrorPreview() {
+    TalaryTheme {
+        Surface(color = LocalTalaryColors.current.background) {
+            ExchangeRatesScreen(
+                state = previewExchangeRatesError(),
+                onPairChange = {},
+                onSwap = {},
+                onRefresh = {},
+                onRetry = {},
+            )
+        }
     }
 }
