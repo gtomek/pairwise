@@ -57,6 +57,7 @@ kotlin {
             implementation(projects.shared.networking)
 
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.kermit)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
