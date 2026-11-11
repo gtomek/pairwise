@@ -22,7 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import uk.org.tomek.talary.resources.Res
 import uk.org.tomek.talary.resources.app_name
 import uk.org.tomek.talary.resources.rates_change
@@ -32,13 +34,34 @@ import uk.org.tomek.talary.ui.rates.model.ExchangeRatesUiState
 import uk.org.tomek.talary.ui.theme.TalaryTheme
 
 /**
+ * Stateful entry point: resolves the view model and hands its state to the stateless screen below.
+ *
+ * The view model is a parameter so callers, previews and tests can supply their own instance; the
+ * default resolves it from Koin.
+ */
+@Composable
+fun ExchangeRatesScreen(
+    modifier: Modifier = Modifier,
+    viewModel: ExchangeRatesViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    ExchangeRatesScreen(
+        state = state,
+        onBaseCurrencySelected = viewModel::selectBaseCurrency,
+        onRetry = viewModel::retry,
+        modifier = modifier,
+    )
+}
+
+/**
  * Exchange rates screen: app bar, base currency header, and the body for the current state.
  *
  * The state-dependent bodies live in their own screens so each one can be previewed without
  * reconstructing the whole app chrome.
  */
 @Composable
-fun ExchangeRatesScreen(
+internal fun ExchangeRatesScreen(
     state: ExchangeRatesUiState,
     onBaseCurrencySelected: (String) -> Unit,
     onRetry: () -> Unit,
