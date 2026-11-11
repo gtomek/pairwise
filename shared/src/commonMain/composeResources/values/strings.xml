@@ -1,16 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Talary</string>
-    <string name="rates_refresh">Refresh</string>
-    <string name="rates_header">1 %1$s</string>
-    <string name="rates_as_of">Rates as of %1$s</string>
-    <string name="rates_empty">No rates available.</string>
-    <string name="rates_source">Source: Frankfurter API</string>
+    <string name="app_subtitle">Exchange rates</string>
+
+    <string name="common_swap">Swap from and to currencies</string>
+    <string name="common_close">Close</string>
+    <string name="common_back">Back</string>
+    <string name="common_retry">Try again</string>
+    <string name="common_show_more">Show more currencies</string>
+    <string name="common_show_all">Show all currencies</string>
+    <string name="common_rate_period">Rate · 7D</string>
+
+    <string name="rates_equal">1 %1$s equals</string>
+    <string name="rates_loading_latest">Loading latest rates…</string>
+    <string name="rates_search_label">Search currencies</string>
+    <string name="rates_search_placeholder">Code or currency</string>
+    <plurals name="rates_currency_count">
+        <item quantity="one">%1$d currency</item>
+        <item quantity="other">%1$d currencies</item>
+    </plurals>
+    <plurals name="rates_match_count">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+    <string name="rates_empty">No rates available for this base.</string>
+    <string name="rates_empty_search">No currencies match.</string>
+    <string name="rates_error_title">Rates unavailable</string>
     <string name="rates_error_load">Couldn’t load exchange rates. Check your connection and try again.</string>
     <string name="rates_error_refresh">Couldn’t refresh rates. Showing the last update.</string>
-    <string name="rates_retry">Try again</string>
-    <string name="rates_change">Change</string>
-    <string name="rates_picker_title">Base currency</string>
-    <string name="rates_picker_search">Search currencies</string>
-    <string name="rates_picker_empty">No currencies found.</string>
+    <string name="rates_source_prefix">Rates by </string>
+    <string name="rates_source_suffix">. Reference rates published on working days around 16:00 CET; weekend values repeat the previous close.</string>
+    <string name="rates_row_a11y">%1$s, %2$s. 1 %3$s equals %4$s %1$s.</string>
+    <string name="rates_row_delta_a11y">%1$s over 7 days.</string>
+
+    <string name="sheet_title">Currency pair</string>
+    <string name="sheet_note">Rates are quoted from the first currency to the second.</string>
+    <string name="sheet_from">From</string>
+    <string name="sheet_to">To</string>
+    <string name="sheet_done">Done</string>
+    <string name="sheet_open_pair">Open currency pair</string>
+    <string name="sheet_choose_from">Choose from currency</string>
+    <string name="sheet_choose_to">Choose to currency</string>
+    <string name="sheet_selected">%1$s, %2$s, selected</string>
+
+    <string name="month_1">Jan</string>
+    <string name="month_2">Feb</string>
+    <string name="month_3">Mar</string>
+    <string name="month_4">Apr</string>
+    <string name="month_5">May</string>
+    <string name="month_6">Jun</string>
+    <string name="month_7">Jul</string>
+    <string name="month_8">Aug</string>
+    <string name="month_9">Sep</string>
+    <string name="month_10">Oct</string>
+    <string name="month_11">Nov</string>
+    <string name="month_12">Dec</string>
 </resources>

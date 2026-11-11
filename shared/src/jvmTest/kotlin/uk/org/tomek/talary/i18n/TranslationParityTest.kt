@@ -59,15 +59,67 @@ class TranslationParityTest {
             }
         }
     }
+
+    @Test
+    fun everyLocaleDefinesTheSamePlurals() {
+        val root = composeResourcesDir()
+        val defaultPlurals = pluralsOf(root.resolve("values/strings.xml"))
+
+        assertTrue(defaultPlurals.isNotEmpty(), "values/strings.xml must define at least one plural")
+
+        localeFiles(root).forEach { file ->
+            assertEquals(
+                defaultPlurals.mapValues { (_, quantities) -> quantities.keys }.keys,
+                pluralsOf(file).mapValues { (_, quantities) -> quantities.keys }.keys,
+                "${file.parentFile.name}/strings.xml does not define the same plurals as values/strings.xml",
+            )
+        }
+    }
+
+    @Test
+    fun everyLocaleDefinesTheSamePluralQuantities() {
+        val root = composeResourcesDir()
+        val defaultPlurals = pluralsOf(root.resolve("values/strings.xml"))
+
+        for (file in localeFiles(root)) {
+            val translated = pluralsOf(file)
+            for ((key, quantities) in defaultPlurals) {
+                assertEquals(
+                    quantities.keys,
+                    translated[key]?.keys,
+                    "${file.parentFile.name}/strings.xml drops a quantity in \"$key\"",
+                )
+                for ((quantity, value) in quantities) {
+                    assertEquals(
+                        placeholdersOf(value),
+                        placeholdersOf(translated[key]?.get(quantity).orEmpty()),
+                        "${file.parentFile.name}/strings.xml drops or renames a placeholder in \"$key\"",
+                    )
+                }
+            }
+        }
+    }
 }
 
 private val StringEntryRegex = Regex("""<string\s+name="([^"]+)"\s*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
+private val PluralBlockRegex = Regex("""<plurals\s+name="([^"]+)"\s*>(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL)
+private val PluralItemRegex = Regex("""<item\s+quantity="([^"]+)"\s*>(.*?)</item>""", RegexOption.DOT_MATCHES_ALL)
 private val PlaceholderRegex = Regex("""%(\d+)\$[sd]""")
 
 private fun stringsOf(file: File): Map<String, String> {
     assertTrue(file.isFile, "Missing resource file: $file")
     return StringEntryRegex.findAll(file.readText())
         .associate { match -> match.groupValues[1] to match.groupValues[2] }
+}
+
+/** Maps each plural name to its quantity-to-text map. */
+private fun pluralsOf(file: File): Map<String, Map<String, String>> {
+    assertTrue(file.isFile, "Missing resource file: $file")
+    return PluralBlockRegex.findAll(file.readText())
+        .associate { match ->
+            match.groupValues[1] to PluralItemRegex.findAll(match.groupValues[2])
+                .associate { item -> item.groupValues[1] to item.groupValues[2] }
+        }
 }
 
 private fun placeholdersOf(value: String): Set<String> =

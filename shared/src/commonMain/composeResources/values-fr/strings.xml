@@ -1,16 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Talary</string>
-    <string name="rates_refresh">Actualiser</string>
-    <string name="rates_header">1 %1$s</string>
-    <string name="rates_as_of">Taux au %1$s</string>
-    <string name="rates_empty">Aucun taux disponible.</string>
-    <string name="rates_source">Source&#160;: API Frankfurter</string>
+    <string name="app_subtitle">Taux de change</string>
+
+    <string name="common_swap">Inverser les devises source et cible</string>
+    <string name="common_close">Fermer</string>
+    <string name="common_back">Retour</string>
+    <string name="common_retry">Réessayer</string>
+    <string name="common_show_more">Afficher plus de devises</string>
+    <string name="common_show_all">Afficher toutes les devises</string>
+    <string name="common_rate_period">Taux · 7 j</string>
+
+    <string name="rates_equal">1 %1$s vaut</string>
+    <string name="rates_loading_latest">Chargement des taux…</string>
+    <string name="rates_search_label">Rechercher une devise</string>
+    <string name="rates_search_placeholder">Code ou devise</string>
+    <plurals name="rates_currency_count">
+        <item quantity="one">%1$d devise</item>
+        <item quantity="other">%1$d devises</item>
+    </plurals>
+    <plurals name="rates_match_count">
+        <item quantity="one">%1$d résultat</item>
+        <item quantity="other">%1$d résultats</item>
+    </plurals>
+    <string name="rates_empty">Aucun taux disponible pour cette devise de référence.</string>
+    <string name="rates_empty_search">Aucune devise ne correspond.</string>
+    <string name="rates_error_title">Taux indisponibles</string>
     <string name="rates_error_load">Impossible de charger les taux de change. Vérifiez votre connexion et réessayez.</string>
     <string name="rates_error_refresh">Impossible d’actualiser les taux. Dernière mise à jour affichée.</string>
-    <string name="rates_retry">Réessayer</string>
-    <string name="rates_change">Modifier</string>
-    <string name="rates_picker_title">Devise de référence</string>
-    <string name="rates_picker_search">Rechercher une devise</string>
-    <string name="rates_picker_empty">Aucune devise trouvée.</string>
+    <string name="rates_source_prefix">Taux fournis par </string>
+    <string name="rates_source_suffix">. Taux de référence publiés les jours ouvrables vers 16 h CET ; les valeurs du week-end reprennent la clôture précédente.</string>
+    <string name="rates_row_a11y">%1$s, %2$s. 1 %3$s vaut %4$s %1$s.</string>
+    <string name="rates_row_delta_a11y">%1$s sur 7 jours.</string>
+
+    <string name="sheet_title">Paire de devises</string>
+    <string name="sheet_note">Les taux sont cotés de la première devise vers la seconde.</string>
+    <string name="sheet_from">Source</string>
+    <string name="sheet_to">Cible</string>
+    <string name="sheet_done">Terminé</string>
+    <string name="sheet_open_pair">Ouvrir la paire de devises</string>
+    <string name="sheet_choose_from">Choisir la devise source</string>
+    <string name="sheet_choose_to">Choisir la devise cible</string>
+    <string name="sheet_selected">%1$s, %2$s, sélectionnée</string>
+
+    <string name="month_1">janv.</string>
+    <string name="month_2">févr.</string>
+    <string name="month_3">mars</string>
+    <string name="month_4">avr.</string>
+    <string name="month_5">mai</string>
+    <string name="month_6">juin</string>
+    <string name="month_7">juil.</string>
+    <string name="month_8">août</string>
+    <string name="month_9">sept.</string>
+    <string name="month_10">oct.</string>
+    <string name="month_11">nov.</string>
+    <string name="month_12">déc.</string>
 </resources>
