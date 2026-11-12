@@ -12,7 +12,7 @@ data class PairRate(
 
 /**
  * A row on the rates board: the latest known rate for [code] in the current base,
- * plus the change over the board window.
+ * plus the change since the previous observation.
  */
 data class BoardRate(
     val code: String,

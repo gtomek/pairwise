@@ -9,8 +9,8 @@ interface ExchangeRatesRepository {
     suspend fun getCurrencies(): Result<List<Currency>>
 
     /**
-     * One row per quote for [base], using the last nine calendar days so a seven-day
-     * change can be calculated without a second user-visible request.
+     * One row per quote for [base], using the last seven calendar days so the previous
+     * trading day is included even around a weekend or a two-day holiday.
      */
     suspend fun getBoard(base: String): Result<List<BoardRate>>
 

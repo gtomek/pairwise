@@ -9,7 +9,7 @@
     <string name="common_retry">Réessayer</string>
     <string name="common_show_more">Afficher plus de devises</string>
     <string name="common_show_all">Afficher toutes les devises</string>
-    <string name="common_rate_period">Taux · 7 j</string>
+    <string name="common_rate_period">Taux · 1 j</string>
 
     <string name="rates_equal">1 %1$s vaut</string>
     <string name="rates_loading_latest">Chargement des taux…</string>
@@ -31,7 +31,7 @@
     <string name="rates_source_prefix">Taux fournis par </string>
     <string name="rates_source_suffix">. Taux de référence publiés les jours ouvrables vers 16 h CET ; les valeurs du week-end reprennent la clôture précédente.</string>
     <string name="rates_row_a11y">%1$s, %2$s. 1 %3$s vaut %4$s %1$s.</string>
-    <string name="rates_row_delta_a11y">%1$s sur 7 jours.</string>
+    <string name="rates_row_delta_a11y">%1$s par rapport au jour précédent.</string>
 
     <string name="sheet_title">Paire de devises</string>
     <string name="sheet_note">Les taux sont cotés de la première devise vers la seconde.</string>

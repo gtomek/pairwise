@@ -9,7 +9,7 @@
     <string name="common_retry">Erneut versuchen</string>
     <string name="common_show_more">Weitere Währungen anzeigen</string>
     <string name="common_show_all">Alle Währungen anzeigen</string>
-    <string name="common_rate_period">Kurs · 7 T</string>
+    <string name="common_rate_period">Kurs · 1 T</string>
 
     <string name="rates_equal">1 %1$s entspricht</string>
     <string name="rates_loading_latest">Aktuelle Kurse werden geladen…</string>
@@ -31,7 +31,7 @@
     <string name="rates_source_prefix">Kurse von </string>
     <string name="rates_source_suffix">. Referenzkurse werden an Werktagen gegen 16:00 MEZ veröffentlicht; am Wochenende gilt der vorherige Schlusskurs.</string>
     <string name="rates_row_a11y">%1$s, %2$s. 1 %3$s entspricht %4$s %1$s.</string>
-    <string name="rates_row_delta_a11y">%1$s über 7 Tage.</string>
+    <string name="rates_row_delta_a11y">%1$s gegenüber dem Vortag.</string>
 
     <string name="sheet_title">Währungspaar</string>
     <string name="sheet_note">Kurse werden von der ersten zur zweiten Währung notiert.</string>

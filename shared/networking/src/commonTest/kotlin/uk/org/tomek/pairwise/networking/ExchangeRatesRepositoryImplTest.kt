@@ -141,7 +141,7 @@ class ExchangeRatesRepositoryImplTest {
     }
 
     @Test
-    fun testGetBoardBuildsOneRowPerQuoteWithTheSevenDayChange() = runTest {
+    fun testGetBoardBuildsOneRowPerQuoteWithTheDailyChange() = runTest {
         var calls = 0
         val client = createHttpClient(MockEngine { request ->
             calls += 1
@@ -162,15 +162,17 @@ class ExchangeRatesRepositoryImplTest {
                 }
 
                 else -> {
-                    // The window spans nine calendar days ending at the latest date.
-                    assertEquals("2026-10-29", request.url.parameters["from"])
+                    // The window spans seven calendar days ending at the latest date.
+                    assertEquals("2026-10-31", request.url.parameters["from"])
                     assertEquals("2026-11-06", request.url.parameters["to"])
                     respondJson(
                         """
                         [
-                          {"date":"2026-10-29","base":"EUR","quote":"PLN","rate":4.10},
+                          {"date":"2026-10-31","base":"EUR","quote":"PLN","rate":4.10},
+                          {"date":"2026-11-04","base":"EUR","quote":"PLN","rate":4.20},
                           {"date":"2026-11-06","base":"EUR","quote":"PLN","rate":4.31},
-                          {"date":"2026-10-29","base":"EUR","quote":"USD","rate":1.00},
+                          {"date":"2026-10-31","base":"EUR","quote":"USD","rate":1.00},
+                          {"date":"2026-11-04","base":"EUR","quote":"USD","rate":1.05},
                           {"date":"2026-11-06","base":"EUR","quote":"USD","rate":1.09}
                         ]
                         """.trimIndent(),
@@ -185,7 +187,8 @@ class ExchangeRatesRepositoryImplTest {
         assertEquals(2, calls)
         assertEquals(listOf("USD", "PLN"), board.map { it.code })
         assertEquals(1.09, board.first { it.code == "USD" }.rate)
-        assertEquals(9.0, board.first { it.code == "USD" }.deltaPct!!, 1e-9)
+        // (1.09 - 1.05) / 1.05: the previous observation, not the first rate in the window.
+        assertEquals(3.8095238095, board.first { it.code == "USD" }.deltaPct!!, 1e-9)
         assertEquals(LocalDate(2026, 11, 6), board.first { it.code == "USD" }.date)
     }
 

@@ -328,7 +328,7 @@ class ExchangeRatesViewModelTest {
     }
 
     @Test
-    fun boardRowsCarryTheirSevenDayChange() = runTest(dispatcher) {
+    fun boardRowsCarryTheirDailyChange() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository(
             boardResult = Result.success(
                 board(deltas = mapOf("USD" to 1.25, "CHF" to 0.75, "PLN" to -0.5)),

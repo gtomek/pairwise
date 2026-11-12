@@ -19,8 +19,8 @@ import uk.org.tomek.pairwise.networking.model.FrankfurterRateResponse
 /** Frankfurter's default base currency when the caller does not pick one. */
 private const val FRANKFURTER_DEFAULT_BASE_CURRENCY = "EUR"
 
-/** Nine calendar days is enough to observe a seven-day change over a trading week. */
-private const val BOARD_WINDOW_DAYS = 9
+/** Seven calendar days are enough to include the previous trading day around a weekend. */
+private const val BOARD_WINDOW_DAYS = 7
 
 /**
  * How far back to look when the requested date has no observation. Providers can skip
@@ -55,7 +55,7 @@ class ExchangeRatesRepositoryImpl(
         }
 
     /**
-     * Builds the rates board for [base] from a nine-day window ending at the service's
+     * Builds the rates board for [base] from a seven-day window ending at the service's
      * latest published date.
      *
      * The latest date is read from the service rather than the device clock, so the window

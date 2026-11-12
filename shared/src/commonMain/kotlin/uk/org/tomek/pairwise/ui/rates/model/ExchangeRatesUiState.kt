@@ -82,7 +82,7 @@ sealed interface ExchangeRatesUiState {
         val summaryRate: Double?
             get() = if (baseCurrency == quoteCurrency) 1.0 else quoteRate?.rate
 
-        /** Seven-day change for the summary quote, if the board supplied one. */
+        /** Change since the previous observation for the summary quote, if the board supplied one. */
         val summaryDeltaPct: Double?
             get() = if (baseCurrency == quoteCurrency) 0.0 else quoteRate?.deltaPct
 

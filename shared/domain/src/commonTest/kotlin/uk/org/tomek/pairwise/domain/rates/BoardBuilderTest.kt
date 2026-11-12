@@ -24,39 +24,76 @@ class BoardBuilderTest {
     }
 
     @Test
-    fun computesTheSevenDayChangeFromTheWindowEdges() {
+    fun computesTheChangeAgainstThePreviousObservation() {
         val board = BoardBuilder.build(
             listOf(
                 rate("USD", LocalDate(2026, 10, 30), 1.00),
+                rate("USD", LocalDate(2026, 11, 4), 1.50),
                 rate("USD", LocalDate(2026, 11, 6), 1.10),
             ),
         )
 
-        // (1.10 - 1.00) / 1.00 is a ten percent gain.
+        // The change is measured against the observation before the latest one, not the
+        // first rate in the window: (1.10 - 1.50) / 1.50.
+        assertEquals(-26.6666666666, board.single().deltaPct!!, 1e-9)
+    }
+
+    @Test
+    fun reportsTheChangeAsPositiveWhenTheRateRose() {
+        val board = BoardBuilder.build(
+            listOf(
+                rate("USD", LocalDate(2026, 11, 5), 1.20),
+                rate("USD", LocalDate(2026, 11, 6), 1.32),
+            ),
+        )
+
         assertEquals(10.0, board.single().deltaPct!!, 1e-9)
     }
 
     @Test
-    fun reportsTheChangeAsNegativeWhenTheRateFell() {
+    fun usesThePreviousTradingDayAcrossAWeekendGap() {
         val board = BoardBuilder.build(
             listOf(
-                rate("USD", LocalDate(2026, 10, 30), 1.20),
-                rate("USD", LocalDate(2026, 11, 6), 1.08),
+                rate("USD", LocalDate(2026, 11, 6), 1.00), // Friday
+                rate("USD", LocalDate(2026, 11, 9), 1.10), // Monday
             ),
         )
 
-        assertEquals(-10.0, board.single().deltaPct!!, 1e-9)
+        // The provider publishes on working days, so the previous observation is Friday.
+        assertEquals(10.0, board.single().deltaPct!!, 1e-9)
     }
 
     @Test
-    fun leavesTheChangeEmptyWhenTheFirstRateIsZero() {
+    fun leavesTheChangeEmptyWithASingleObservation() {
+        val board = BoardBuilder.build(listOf(rate("USD", LocalDate(2026, 11, 6), 1.09)))
+
+        assertNull(board.single().deltaPct)
+    }
+
+    @Test
+    fun leavesTheChangeEmptyWhenThePreviousRateIsZero() {
         val board = BoardBuilder.build(
             listOf(
-                rate("USD", LocalDate(2026, 10, 30), 0.0),
+                rate("USD", LocalDate(2026, 11, 5), 0.0),
                 rate("USD", LocalDate(2026, 11, 6), 1.10),
             ),
         )
 
+        assertNull(board.single().deltaPct)
+    }
+
+    @Test
+    fun treatsDuplicateDatesAsASingleObservation() {
+        val board = BoardBuilder.build(
+            listOf(
+                rate("USD", LocalDate(2026, 11, 6), 1.09),
+                rate("USD", LocalDate(2026, 11, 6), 1.10),
+            ),
+        )
+
+        // Two rows for the same day are one observation, so there is no previous day to
+        // compare against.
+        assertEquals(LocalDate(2026, 11, 6), board.single().date)
         assertNull(board.single().deltaPct)
     }
 

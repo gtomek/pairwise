@@ -4,23 +4,26 @@ import uk.org.tomek.pairwise.domain.model.BoardRate
 import uk.org.tomek.pairwise.domain.model.PairRate
 
 /**
- * Turns the raw nine-day rate window into one row per quote.
+ * Turns the raw rate window into one row per quote.
  *
- * The first and last observations of the window give the seven-day change; the latest
- * observation is what the list displays as the current rate.
+ * The latest observation is what the list displays as the current rate, and the change is
+ * measured against the previous observation in the window: the previous trading day, or the
+ * last close before a weekend or holiday. A quote with a single observation has no change.
  */
 object BoardBuilder {
 
     fun build(rows: List<PairRate>): List<BoardRate> =
         rows.filter { it.quote.isNotBlank() && it.rate.isFinite() }
             .groupBy { it.quote }
-            .mapNotNull { (code, points) ->
-                val sorted = points.sortedBy { it.date }
-                val first = sorted.first()
-                val last = sorted.last()
-                if (!last.rate.isFinite()) return@mapNotNull null
+            .map { (code, points) ->
+                // One observation per date, oldest first. A duplicated date keeps the last
+                // value, so a repeated day cannot masquerade as the previous observation.
+                val observations = points.associateBy { it.date }.values.sortedBy { it.date }
+                val last = observations.last()
+                val previous = observations.getOrNull(observations.lastIndex - 1)
 
-                val delta = first.rate.takeIf { it.isFinite() && it != 0.0 }
+                val delta = previous?.rate
+                    ?.takeIf { it.isFinite() && it != 0.0 }
                     ?.let { ((last.rate - it) / it) * 100.0 }
 
                 BoardRate(
