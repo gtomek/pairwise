@@ -69,11 +69,7 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.ktor.client.cio)
         }
-        jsMain.dependencies {
-            implementation(libs.ktor.client.js)
-        }
-        wasmJsMain.dependencies {
-            implementation(libs.ktor.client.cio)
-        }
+        // Both web targets use the Js (fetch) engine, which ships with ktor-client-core.
+        // CIO must not leak in here: it is a socket engine, so it cannot work in a browser.
     }
 }
