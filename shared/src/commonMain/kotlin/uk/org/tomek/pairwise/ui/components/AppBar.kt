@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.resources.Res
 import uk.org.tomek.pairwise.resources.app_name
 import uk.org.tomek.pairwise.resources.app_subtitle
-import uk.org.tomek.pairwise.ui.model.CurrencyPair
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme

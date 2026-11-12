@@ -1,9 +1,9 @@
 package uk.org.tomek.pairwise.ui.rates
 
 import kotlinx.datetime.LocalDate
+import uk.org.tomek.pairwise.domain.model.DEFAULT_BASE_CURRENCY
+import uk.org.tomek.pairwise.domain.model.DEFAULT_QUOTE_CURRENCY
 import uk.org.tomek.pairwise.ui.rates.model.CurrencyOption
-import uk.org.tomek.pairwise.ui.rates.model.DEFAULT_BASE_CURRENCY
-import uk.org.tomek.pairwise.ui.rates.model.DEFAULT_QUOTE_CURRENCY
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
 

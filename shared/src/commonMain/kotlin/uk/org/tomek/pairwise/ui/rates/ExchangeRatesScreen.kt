@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.resources.Res
 import uk.org.tomek.pairwise.resources.common_rate_period
 import uk.org.tomek.pairwise.resources.common_show_more
@@ -87,7 +88,6 @@ import uk.org.tomek.pairwise.ui.format.formatDelta
 import uk.org.tomek.pairwise.ui.format.formatRate
 import uk.org.tomek.pairwise.ui.format.rememberAppLocale
 import uk.org.tomek.pairwise.ui.format.rememberMonthNames
-import uk.org.tomek.pairwise.ui.model.CurrencyPair
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
 import uk.org.tomek.pairwise.ui.sheet.PairSheet

@@ -22,8 +22,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.ui.tooling.preview.Preview
+import uk.org.tomek.pairwise.ui.rates.previewCurrencies
+import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.resources.Res
 import uk.org.tomek.pairwise.resources.common_back
 import uk.org.tomek.pairwise.resources.common_close
@@ -60,7 +65,6 @@ import uk.org.tomek.pairwise.resources.sheet_title
 import uk.org.tomek.pairwise.resources.sheet_to
 import uk.org.tomek.pairwise.ui.components.BarIconButton
 import uk.org.tomek.pairwise.ui.components.PairwiseSearchField
-import uk.org.tomek.pairwise.ui.model.CurrencyPair
 import uk.org.tomek.pairwise.ui.rates.model.CurrencyOption
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
@@ -428,6 +432,206 @@ private fun PickerRow(
                 contentDescription = description,
                 tint = colors.accent,
                 modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Renders sheet content against the scrim background, shaped like the sheet itself.
+ *
+ * [ModalBottomSheet] lives in its own window, which previews do not render, so the previews
+ * below exercise the content composables directly instead of the dialog wrapper.
+ */
+@Composable
+private fun SheetContentPreview(
+    darkTheme: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    PairwiseTheme(darkTheme = darkTheme) {
+        Surface(color = LocalPairwiseColors.current.background) {
+            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp)) {
+                Surface(
+                    color = LocalPairwiseColors.current.surface,
+                    shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+                ) {
+                    Column(modifier = Modifier.padding(top = 12.dp)) {
+                        content()
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val previewNameOf: (String) -> String = { code ->
+    previewCurrencies.firstOrNull { it.code == code }?.name ?: code
+}
+
+/** The picker with every callback stubbed, so each preview only states what it exercises. */
+@Composable
+private fun PreviewCurrencyPicker(
+    title: String,
+    selectedCode: String = "EUR",
+    query: String = "",
+    visibleCount: Int = PICKER_PAGE_SIZE,
+) {
+    CurrencyPicker(
+        title = title,
+        currencies = previewCurrencies,
+        selectedCode = selectedCode,
+        query = query,
+        onQueryChange = {},
+        visibleCount = visibleCount,
+        onShowAll = {},
+        onBack = {},
+        onPick = {},
+    )
+}
+
+@Preview(name = "Pair Overview")
+@Composable
+private fun PairOverviewPreview() {
+    SheetContentPreview {
+        PairOverview(
+            pair = CurrencyPair("EUR", "CHF"),
+            nameOf = previewNameOf,
+            onSwap = {},
+            onClose = {},
+            onChooseRole = {},
+            onDone = {},
+        )
+    }
+}
+
+@Preview(name = "Pair Overview (Dark)")
+@Composable
+private fun PairOverviewDarkPreview() {
+    SheetContentPreview(darkTheme = true) {
+        PairOverview(
+            pair = CurrencyPair("GBP", "USD"),
+            nameOf = previewNameOf,
+            onSwap = {},
+            onClose = {},
+            onChooseRole = {},
+            onDone = {},
+        )
+    }
+}
+
+@Preview(name = "Currency Picker")
+@Composable
+private fun CurrencyPickerPreview() {
+    SheetContentPreview {
+        PreviewCurrencyPicker(title = stringResource(Res.string.sheet_choose_from))
+    }
+}
+
+@Preview(name = "Currency Picker (Dark)")
+@Composable
+private fun CurrencyPickerDarkPreview() {
+    SheetContentPreview(darkTheme = true) {
+        PreviewCurrencyPicker(
+            title = stringResource(Res.string.sheet_choose_from),
+            selectedCode = "CHF",
+        )
+    }
+}
+
+@Preview(name = "Currency Picker – Filtered")
+@Composable
+private fun CurrencyPickerFilteredPreview() {
+    SheetContentPreview {
+        PreviewCurrencyPicker(
+            title = stringResource(Res.string.sheet_choose_to),
+            selectedCode = "CHF",
+            query = "p",
+        )
+    }
+}
+
+@Preview(name = "Currency Picker – Show All")
+@Composable
+private fun CurrencyPickerShowAllPreview() {
+    SheetContentPreview {
+        PreviewCurrencyPicker(
+            title = stringResource(Res.string.sheet_choose_from),
+            // A short page makes the "show all" affordance visible without loading 48 rows.
+            visibleCount = 2,
+        )
+    }
+}
+
+@Preview(name = "Currency Picker – No Matches")
+@Composable
+private fun CurrencyPickerNoMatchesPreview() {
+    SheetContentPreview {
+        PreviewCurrencyPicker(
+            title = stringResource(Res.string.sheet_choose_from),
+            query = "zzz",
+        )
+    }
+}
+
+@Preview(name = "Role Row")
+@Composable
+private fun RoleRowPreview() {
+    SheetContentPreview {
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            RoleRow(
+                label = "From",
+                code = "EUR",
+                name = "Euro",
+                onClick = {},
+                shape = RoundedCornerShape(12.dp),
+            )
+            RoleRow(
+                label = "To",
+                code = "CHF",
+                name = "Swiss Franc",
+                onClick = {},
+                shape = RoundedCornerShape(12.dp),
+            )
+        }
+    }
+}
+
+@Preview(name = "Picker Row")
+@Composable
+private fun PickerRowPreview() {
+    SheetContentPreview {
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+            PickerRow(
+                currency = CurrencyOption(code = "EUR", name = "Euro"),
+                selected = false,
+                onClick = {},
+            )
+            PickerRow(
+                currency = CurrencyOption(code = "CHF", name = "Swiss Franc"),
+                selected = true,
+                onClick = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Picker Row (Dark)")
+@Composable
+private fun PickerRowDarkPreview() {
+    SheetContentPreview(darkTheme = true) {
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+            PickerRow(
+                currency = CurrencyOption(code = "EUR", name = "Euro"),
+                selected = false,
+                onClick = {},
+            )
+            PickerRow(
+                currency = CurrencyOption(code = "CHF", name = "Swiss Franc"),
+                selected = true,
+                onClick = {},
             )
         }
     }

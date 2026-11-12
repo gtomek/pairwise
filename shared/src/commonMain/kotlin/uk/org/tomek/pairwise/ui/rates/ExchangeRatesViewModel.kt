@@ -12,8 +12,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.rates.CurrencyPriority
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
+import uk.org.tomek.pairwise.persistence.PairPreferences
 import uk.org.tomek.pairwise.ui.rates.model.CurrencyOption
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
@@ -23,16 +25,25 @@ import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
 @ViewModelKey
 class ExchangeRatesViewModel(
     private val repository: ExchangeRatesRepository,
+    private val preferences: PairPreferences,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow<ExchangeRatesUiState>(ExchangeRatesUiState.Loading())
+    /** The pair to start on, taken from storage so the first request already quotes it. */
+    private val restoredPair: CurrencyPair = preferences.load() ?: CurrencyPair.Default
+
+    private val _state = MutableStateFlow<ExchangeRatesUiState>(
+        ExchangeRatesUiState.Loading(
+            baseCurrency = restoredPair.base,
+            quoteCurrency = restoredPair.quote,
+        ),
+    )
     val state: StateFlow<ExchangeRatesUiState> = _state.asStateFlow()
 
     private var currenciesLoaded = false
     private var loadJob: Job? = null
 
     init {
-        loadBoard(_state.value.baseCurrency)
+        loadBoard(restoredPair.base)
     }
 
     /** Chooses only the base side of the pair; the quote stays where it is. */
@@ -54,6 +65,12 @@ class ExchangeRatesViewModel(
     fun selectPair(base: String, quote: String) {
         val current = _state.value
         if (base == current.baseCurrency && quote == current.quoteCurrency) return
+
+        // Remember the choice even if the fetch that follows fails: the user picked this pair,
+        // and restoring it is about the choice rather than the request.
+        viewModelScope.launch {
+            preferences.save(CurrencyPair(base = base, quote = quote))
+        }
 
         if (base == current.baseCurrency) {
             _state.value = current.withPair(base = base, quote = quote)

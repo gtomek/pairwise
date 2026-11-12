@@ -2,10 +2,9 @@ package uk.org.tomek.pairwise.ui.rates.model
 
 import androidx.compose.runtime.Immutable
 import kotlinx.datetime.LocalDate
-import uk.org.tomek.pairwise.ui.model.CurrencyPair
-
-const val DEFAULT_BASE_CURRENCY: String = "EUR"
-const val DEFAULT_QUOTE_CURRENCY: String = "CHF"
+import uk.org.tomek.pairwise.domain.model.CurrencyPair
+import uk.org.tomek.pairwise.domain.model.DEFAULT_BASE_CURRENCY
+import uk.org.tomek.pairwise.domain.model.DEFAULT_QUOTE_CURRENCY
 
 /**
  * Everything the exchange rates screen needs to render, as three mutually exclusive states.

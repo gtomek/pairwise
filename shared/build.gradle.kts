@@ -55,6 +55,9 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.shared.domain)
             implementation(projects.shared.networking)
+            // `AppGraph.Factory` exposes `KeyValueStore`, so entry points need this on their
+            // compile classpath to hand the graph its platform store.
+            api(projects.shared.persistence)
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
