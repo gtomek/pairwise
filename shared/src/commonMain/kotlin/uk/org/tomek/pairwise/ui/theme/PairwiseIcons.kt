@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
-import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
 /** The prototype's icon set, redrawn as vectors so no icon library is needed. */
@@ -54,12 +53,13 @@ private fun icon(name: String, block: ImageVector.Builder.() -> Unit): ImageVect
     ).apply(block).build()
 
 private fun ImageVector.Builder.stroke(pathData: String, width: Float) {
-    path(
+    // `addPathNodes(String)` returns the parsed nodes; it is not a PathBuilder extension,
+    // so calling it inside `path { }` would build an empty path.
+    addPath(
+        pathData = addPathNodes(pathData),
         stroke = SolidColor(Color.Black),
         strokeLineWidth = width,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
-    ) {
-        addPathNodes(pathData)
-    }
+    )
 }

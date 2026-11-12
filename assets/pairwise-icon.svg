@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"
+     role="img" aria-label="Pairwise">
+  <!-- Master artwork for the launcher icons: Pairwise blue with the swap glyph in white.
+       The glyph is the same 24-unit path pair the app draws in PairwiseIcons, scaled 32x. -->
+  <rect width="1024" height="1024" fill="#2B41D8"/>
+  <g transform="translate(512 512) scale(32) translate(-12 -12)"
+     fill="none" stroke="#FFFFFF" stroke-width="1.7"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8h13l-3.2-3.2"/>
+    <path d="M20 16H7l3.2 3.2"/>
+  </g>
+</svg>

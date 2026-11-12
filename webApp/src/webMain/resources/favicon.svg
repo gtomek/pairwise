@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 1024 1024"
+     role="img" aria-label="Pairwise">
+  <!-- Browser-tab version of assets/pairwise-icon.svg: same mark, with the tile corners rounded. -->
+  <rect width="1024" height="1024" rx="224" fill="#2B41D8"/>
+  <g transform="translate(512 512) scale(32) translate(-12 -12)"
+     fill="none" stroke="#FFFFFF" stroke-width="1.7"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8h13l-3.2-3.2"/>
+    <path d="M20 16H7l3.2 3.2"/>
+  </g>
+</svg>
