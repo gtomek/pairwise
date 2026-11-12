@@ -78,6 +78,12 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        jvmTest.dependencies {
+            // The sheet's commit wiring is only observable by composing it; these bring the
+            // desktop test scene and its native renderer.
+            implementation(libs.compose.uiTest)
+            implementation(compose.desktop.currentOs)
+        }
         jsMain.dependencies {
             implementation(libs.wrappers.browser)
         }

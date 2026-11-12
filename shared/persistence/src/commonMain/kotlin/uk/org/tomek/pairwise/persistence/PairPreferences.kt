@@ -5,8 +5,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 
 /** The exchange-rate pair the user picked last, as it survives process death. */
@@ -15,13 +13,19 @@ interface PairPreferences {
     /**
      * The pair the user picked last, or `null` when they never picked one.
      *
-     * Reads are served from a snapshot taken when this object was created, so calling this
-     * while composing the first frame cannot hit the disk.
+     * Every backend serves this from memory, so it is safe to call while composing the first
+     * frame, and a value written by [save] is visible immediately.
      */
     fun load(): CurrencyPair?
 
-    /** Remembers [pair] as the pair to restore on the next launch. */
-    suspend fun save(pair: CurrencyPair)
+    /**
+     * Remembers [pair] as the pair to restore on the next launch.
+     *
+     * Deliberately synchronous: the write is a few characters, and the platform stores are
+     * either in-memory or already write to disk in the background. Callers can therefore treat
+     * the preference as updated as soon as this returns.
+     */
+    fun save(pair: CurrencyPair)
 }
 
 private const val KEY_SCHEMA = "schema"
@@ -44,20 +48,14 @@ class StoredPairPreferences(
     private val store: KeyValueStore,
 ) : PairPreferences {
 
-    private val restored: CurrencyPair? = readStoredPair()
+    override fun load(): CurrencyPair? = readStoredPair()
 
-    override fun load(): CurrencyPair? = restored
-
-    override suspend fun save(pair: CurrencyPair) {
-        // Every backend but the browser touches the disk, and a dropped frame is a high price
-        // for persisting seven characters.
-        withContext(Dispatchers.Default) {
-            runCatching {
-                store.putString(KEY_SCHEMA, SCHEMA_VERSION)
-                store.putString(KEY_PAIR, "${pair.base}$SEPARATOR${pair.quote}")
-            }.onFailure { error ->
-                Logger.w(error) { "Could not persist the selected pair" }
-            }
+    override fun save(pair: CurrencyPair) {
+        runCatching {
+            store.putString(KEY_SCHEMA, SCHEMA_VERSION)
+            store.putString(KEY_PAIR, "${pair.base}$SEPARATOR${pair.quote}")
+        }.onFailure { error ->
+            Logger.w(error) { "Could not persist the selected pair" }
         }
     }
 

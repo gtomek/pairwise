@@ -18,7 +18,9 @@ import uk.org.tomek.pairwise.domain.model.DEFAULT_QUOTE_CURRENCY
 import uk.org.tomek.pairwise.domain.model.ExchangeRates
 import uk.org.tomek.pairwise.domain.model.TimeseriesRates
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
+import uk.org.tomek.pairwise.persistence.InMemoryKeyValueStore
 import uk.org.tomek.pairwise.persistence.PairPreferences
+import uk.org.tomek.pairwise.persistence.StoredPairPreferences
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -471,6 +473,35 @@ class ExchangeRatesViewModelTest {
     }
 
     @Test
+    fun aNewViewModelRestoresThePairAPreviousOneSaved() = runTest(dispatcher) {
+        val store = InMemoryKeyValueStore()
+        val first = ExchangeRatesViewModel(
+            repository = FakeExchangeRatesRepository(),
+            preferences = StoredPairPreferences(store),
+        )
+        advanceUntilIdle()
+
+        first.selectPair(base = "GBP", quote = "JPY")
+
+        // The save is synchronous, so a fresh instance (the next launch) sees it immediately.
+        val repository = FakeExchangeRatesRepository(
+            boardResult = Result.success(
+                board(base = "GBP", rows = listOf("JPY" to 188.4, "USD" to 1.27)),
+            ),
+        )
+        val second = ExchangeRatesViewModel(
+            repository = repository,
+            preferences = StoredPairPreferences(store),
+        )
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Data>(second.state.value)
+        assertEquals("GBP", state.baseCurrency)
+        assertEquals("JPY", state.quoteCurrency)
+        assertEquals(listOf("GBP"), repository.requestedBases)
+    }
+
+    @Test
     fun pickingTheCurrentPairDoesNotPersist() = runTest(dispatcher) {
         val preferences = FakePairPreferences()
         val viewModel = ExchangeRatesViewModel(FakeExchangeRatesRepository(), preferences)
@@ -497,7 +528,7 @@ private class FakePairPreferences(
 
     override fun load(): CurrencyPair? = stored
 
-    override suspend fun save(pair: CurrencyPair) {
+    override fun save(pair: CurrencyPair) {
         saved = pair
     }
 }

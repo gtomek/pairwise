@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,11 +75,19 @@ private enum class SheetRole { From, To }
 
 private const val PICKER_PAGE_SIZE = 48
 
+/** Keeps the half-finished selection across configuration changes. */
+private val CurrencyPairSaver = listSaver<CurrencyPair, String>(
+    save = { pair -> listOf(pair.base, pair.quote) },
+    restore = { stored -> CurrencyPair(base = stored[0], quote = stored[1]) },
+)
+
 /**
  * Bottom sheet for changing the pair.
  *
- * The sheet has two views: the pair overview and the currency picker. Choosing a
- * currency returns to the overview so the user can see both sides before closing.
+ * The sheet is a small editor: the picker and the swap button change a local draft pair, and
+ * [onPairChange] is called once, when the user presses Done. Dismissing the sheet any other
+ * way (close button, scrim, back) discards the draft and leaves the app's pair untouched.
+ *
  * Compose it only when it should be on screen; visibility is the caller's state.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,7 +96,6 @@ fun PairSheet(
     pair: CurrencyPair,
     currencies: List<CurrencyOption>,
     onDismiss: () -> Unit,
-    onSwap: () -> Unit,
     onPairChange: (CurrencyPair) -> Unit,
 ) {
     val colors = LocalPairwiseColors.current
@@ -95,14 +103,6 @@ fun PairSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    var role by rememberSaveable { mutableStateOf<SheetRole?>(null) }
-    var query by rememberSaveable { mutableStateOf("") }
-    var visibleCount by rememberSaveable { mutableIntStateOf(PICKER_PAGE_SIZE) }
-
-    LaunchedEffect(pair) {
-        // A pair change from outside the sheet returns it to the overview.
-        role = null
-    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -121,47 +121,80 @@ fun PairSheet(
             )
         },
     ) {
-        if (role == null) {
-            PairOverview(
-                pair = pair,
-                nameOf = { code -> currencies.firstOrNull { it.code == code }?.name ?: code },
-                onSwap = onSwap,
-                onClose = onDismiss,
-                onChooseRole = { chosen ->
-                    query = ""
-                    visibleCount = PICKER_PAGE_SIZE
-                    role = chosen
-                },
-                onDone = onDismiss,
-            )
-        } else {
-            val activeRole = role ?: SheetRole.From
-            val selectedCode = if (activeRole == SheetRole.From) pair.base else pair.quote
+        PairSheetContent(
+            pair = pair,
+            currencies = currencies,
+            onDismiss = onDismiss,
+            onPairChange = onPairChange,
+        )
+    }
+}
 
-            CurrencyPicker(
-                title = stringResource(
-                    if (activeRole == SheetRole.From) Res.string.sheet_choose_from
-                    else Res.string.sheet_choose_to,
-                ),
-                currencies = currencies,
-                selectedCode = selectedCode,
-                query = query,
-                onQueryChange = {
-                    query = it
-                    visibleCount = PICKER_PAGE_SIZE
-                },
-                visibleCount = visibleCount,
-                onShowAll = { visibleCount = Int.MAX_VALUE },
-                onBack = { role = null },
-                onPick = { code ->
-                    onPairChange(
-                        if (activeRole == SheetRole.From) pair.copy(base = code)
-                        else pair.copy(quote = code),
-                    )
-                    role = null
-                },
-            )
-        }
+/**
+ * The sheet's contents, split out from [PairSheet] so the editor can be rendered without the
+ * dialog chrome (and exercised by tests).
+ */
+@Composable
+internal fun PairSheetContent(
+    pair: CurrencyPair,
+    currencies: List<CurrencyOption>,
+    onDismiss: () -> Unit,
+    onPairChange: (CurrencyPair) -> Unit,
+) {
+    var draft by rememberSaveable(pair, stateSaver = CurrencyPairSaver) { mutableStateOf(pair) }
+    var role by rememberSaveable { mutableStateOf<SheetRole?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var visibleCount by rememberSaveable { mutableIntStateOf(PICKER_PAGE_SIZE) }
+
+    LaunchedEffect(pair) {
+        // A pair change from outside the sheet returns it to the overview and abandons the
+        // draft, which the caller has just superseded.
+        draft = pair
+        role = null
+    }
+
+    if (role == null) {
+        PairOverview(
+            pair = draft,
+            nameOf = { code -> currencies.firstOrNull { it.code == code }?.name ?: code },
+            onSwap = { draft = draft.copy(base = draft.quote, quote = draft.base) },
+            onClose = onDismiss,
+            onChooseRole = { chosen ->
+                query = ""
+                visibleCount = PICKER_PAGE_SIZE
+                role = chosen
+            },
+            onDone = {
+                // Done is the commit point; every other way out of the sheet discards.
+                if (draft != pair) onPairChange(draft)
+                onDismiss()
+            },
+        )
+    } else {
+        val activeRole = role ?: SheetRole.From
+        val selectedCode = if (activeRole == SheetRole.From) draft.base else draft.quote
+
+        CurrencyPicker(
+            title = stringResource(
+                if (activeRole == SheetRole.From) Res.string.sheet_choose_from
+                else Res.string.sheet_choose_to,
+            ),
+            currencies = currencies,
+            selectedCode = selectedCode,
+            query = query,
+            onQueryChange = {
+                query = it
+                visibleCount = PICKER_PAGE_SIZE
+            },
+            visibleCount = visibleCount,
+            onShowAll = { visibleCount = Int.MAX_VALUE },
+            onBack = { role = null },
+            onPick = { code ->
+                draft = if (activeRole == SheetRole.From) draft.copy(base = code)
+                else draft.copy(quote = code)
+                role = null
+            },
+        )
     }
 }
 

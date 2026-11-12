@@ -67,10 +67,9 @@ class ExchangeRatesViewModel(
         if (base == current.baseCurrency && quote == current.quoteCurrency) return
 
         // Remember the choice even if the fetch that follows fails: the user picked this pair,
-        // and restoring it is about the choice rather than the request.
-        viewModelScope.launch {
-            preferences.save(CurrencyPair(base = base, quote = quote))
-        }
+        // and restoring it is about the choice rather than the request. The write is
+        // synchronous, so callers observe it as soon as this returns.
+        preferences.save(CurrencyPair(base = base, quote = quote))
 
         if (base == current.baseCurrency) {
             _state.value = current.withPair(base = base, quote = quote)

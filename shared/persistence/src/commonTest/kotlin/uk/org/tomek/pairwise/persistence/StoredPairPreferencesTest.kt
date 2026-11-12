@@ -1,6 +1,5 @@
 package uk.org.tomek.pairwise.persistence
 
-import kotlinx.coroutines.test.runTest
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +13,7 @@ class StoredPairPreferencesTest {
     }
 
     @Test
-    fun savedPairIsRestoredByANewInstance() = runTest {
+    fun savedPairIsRestoredByANewInstance() {
         val store = InMemoryKeyValueStore()
 
         StoredPairPreferences(store).save(CurrencyPair(base = "GBP", quote = "JPY"))
@@ -26,7 +25,18 @@ class StoredPairPreferencesTest {
     }
 
     @Test
-    fun savingOverwritesThePreviousPair() = runTest {
+    fun aSavedPairIsVisibleThroughTheSameInstance() {
+        val preferences = StoredPairPreferences(InMemoryKeyValueStore())
+
+        preferences.save(CurrencyPair(base = "GBP", quote = "JPY"))
+
+        // Writing and reading go through the same instance when the ViewModel persists a
+        // choice, so the read must not be a snapshot taken at construction.
+        assertEquals(CurrencyPair(base = "GBP", quote = "JPY"), preferences.load())
+    }
+
+    @Test
+    fun savingOverwritesThePreviousPair() {
         val store = InMemoryKeyValueStore()
         val preferences = StoredPairPreferences(store)
 
@@ -40,7 +50,7 @@ class StoredPairPreferencesTest {
     }
 
     @Test
-    fun theSameCurrencyOnBothSidesIsRestoredAsIs() = runTest {
+    fun theSameCurrencyOnBothSidesIsRestoredAsIs() {
         val store = InMemoryKeyValueStore()
 
         StoredPairPreferences(store).save(CurrencyPair(base = "EUR", quote = "EUR"))
@@ -102,7 +112,7 @@ class StoredPairPreferencesTest {
     }
 
     @Test
-    fun writeFailuresDoNotEscape() = runTest {
+    fun writeFailuresDoNotEscape() {
         val preferences = StoredPairPreferences(FailingKeyValueStore())
 
         preferences.save(CurrencyPair(base = "GBP", quote = "JPY"))

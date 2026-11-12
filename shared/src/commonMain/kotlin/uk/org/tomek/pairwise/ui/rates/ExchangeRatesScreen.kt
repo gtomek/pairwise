@@ -244,7 +244,6 @@ internal fun ExchangeRatesScreen(
             pair = state.pair,
             currencies = state.availableCurrencies,
             onDismiss = { showPairSheet = false },
-            onSwap = onSwap,
             onPairChange = onPairChange,
         )
     }
