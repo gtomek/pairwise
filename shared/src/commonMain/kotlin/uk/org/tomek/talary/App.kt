@@ -11,7 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import uk.org.tomek.talary.di.AppGraph
-import uk.org.tomek.talary.ui.components.TalaryPhoneColumn
+import uk.org.tomek.talary.ui.components.TalaryAppFrame
 import uk.org.tomek.talary.ui.rates.ExchangeRatesScreen
 import uk.org.tomek.talary.ui.theme.LocalTalaryColors
 import uk.org.tomek.talary.ui.theme.TalaryTheme
@@ -21,7 +21,7 @@ import uk.org.tomek.talary.ui.theme.TalaryTheme
  *
  * The graph is created once by the platform and passed down; feature screens own their view
  * models, so this only supplies the graph-backed view model factory, the app theme, the
- * system-bar insets and the centred phone column used by desktop and web.
+ * system-bar insets and the width-capped, centred app frame.
  */
 @Composable
 fun App(appGraph: AppGraph) {
@@ -36,7 +36,7 @@ fun App(appGraph: AppGraph) {
                     .background(colors.background)
                     .windowInsetsPadding(WindowInsets.safeDrawing),
             ) {
-                TalaryPhoneColumn {
+                TalaryAppFrame {
                     ExchangeRatesScreen()
                 }
             }

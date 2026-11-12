@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,27 +75,25 @@ private const val PICKER_PAGE_SIZE = 48
  *
  * The sheet has two views: the pair overview and the currency picker. Choosing a
  * currency returns to the overview so the user can see both sides before closing.
+ * Compose it only when it should be on screen; visibility is the caller's state.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PairSheet(
-    visible: Boolean,
     pair: CurrencyPair,
     currencies: List<CurrencyOption>,
     onDismiss: () -> Unit,
     onSwap: () -> Unit,
     onPairChange: (CurrencyPair) -> Unit,
 ) {
-    if (!visible) return
-
     val colors = LocalTalaryColors.current
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    var role by remember { mutableStateOf<SheetRole?>(null) }
-    var query by remember { mutableStateOf("") }
-    var visibleCount by remember { mutableIntStateOf(PICKER_PAGE_SIZE) }
+    var role by rememberSaveable { mutableStateOf<SheetRole?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var visibleCount by rememberSaveable { mutableIntStateOf(PICKER_PAGE_SIZE) }
 
     LaunchedEffect(pair) {
         // A pair change from outside the sheet returns it to the overview.
@@ -235,7 +235,7 @@ private fun PairOverview(
             Text(
                 text = stringResource(Res.string.sheet_done),
                 style = TalaryType.Button,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimary,
             )
         }
     }

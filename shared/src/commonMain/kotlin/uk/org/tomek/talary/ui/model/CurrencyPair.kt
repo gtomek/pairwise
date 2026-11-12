@@ -6,9 +6,7 @@ import androidx.compose.runtime.Immutable
 @Immutable
 data class CurrencyPair(
     val base: String = "EUR",
-    val quote: String = "USD",
+    val quote: String = "CHF",
 ) {
-    val swapped: CurrencyPair get() = CurrencyPair(quote, base)
-
     override fun toString(): String = "$base/$quote"
 }

@@ -5,7 +5,7 @@ import kotlinx.datetime.LocalDate
 import uk.org.tomek.talary.ui.model.CurrencyPair
 
 const val DEFAULT_BASE_CURRENCY: String = "EUR"
-const val DEFAULT_QUOTE_CURRENCY: String = "USD"
+const val DEFAULT_QUOTE_CURRENCY: String = "CHF"
 
 /**
  * Everything the exchange rates screen needs to render, as three mutually exclusive states.

@@ -13,7 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -78,7 +78,7 @@ fun InlineError(
 fun ListSkeleton(
     modifier: Modifier = Modifier,
     rows: Int = 6,
-    pulse: Float = 1f,
+    pulse: () -> Float = { 1f },
 ) {
     val colors = LocalTalaryColors.current
     val shape = RoundedCornerShape(9.dp)
@@ -94,7 +94,11 @@ fun ListSkeleton(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
-                    .alpha(if (index % 2 == 0) pulse else (pulse + 1f) / 2f)
+                    // Read inside graphicsLayer so an animating pulse redraws without
+                    // recomposing the skeleton.
+                    .graphicsLayer {
+                        alpha = if (index % 2 == 0) pulse() else (pulse() + 1f) / 2f
+                    }
                     .background(colors.skeleton, shape),
             )
         }

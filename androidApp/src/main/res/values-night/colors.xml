@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Matches the Compose Material 3 dark surface so the window does not flash white. -->
-    <color name="window_background">#141218</color>
+    <!-- Matches DarkTalaryColors.background (the hero ink) so the strip behind the system
+         bars blends into the app instead of flashing the old M3 surface. -->
+    <color name="window_background">#0C1113</color>
 </resources>

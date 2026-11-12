@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,15 +21,20 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -36,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,9 +75,11 @@ import uk.org.tomek.talary.ui.components.DeltaLabel
 import uk.org.tomek.talary.ui.components.InlineError
 import uk.org.tomek.talary.ui.components.InlineNote
 import uk.org.tomek.talary.ui.components.ListSkeleton
+import uk.org.tomek.talary.ui.components.LocalTalaryWidthClass
 import uk.org.tomek.talary.ui.components.RatesAppBar
 import uk.org.tomek.talary.ui.components.SourceNote
 import uk.org.tomek.talary.ui.components.TalarySearchField
+import uk.org.tomek.talary.ui.components.TalaryWidthClass
 import uk.org.tomek.talary.ui.format.AppLocale
 import uk.org.tomek.talary.ui.format.MonthNames
 import uk.org.tomek.talary.ui.format.formatDateLong
@@ -87,6 +96,9 @@ import uk.org.tomek.talary.ui.theme.TalaryTheme
 import uk.org.tomek.talary.ui.theme.TalaryType
 
 private const val RATES_PAGE_SIZE = 32
+
+/** Share of a wide window taken by the summary and search pane. */
+private const val SUMMARY_PANE_WEIGHT = 0.42f
 
 /**
  * Stateful entry point: resolves the view model and hands its state to the stateless screen below.
@@ -126,16 +138,18 @@ internal fun ExchangeRatesScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LocalTalaryColors.current
     val locale = rememberAppLocale()
     val months = rememberMonthNames()
+    val widthClass = LocalTalaryWidthClass.current
 
     var showPairSheet by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
-    var visibleCount by rememberSaveable { mutableStateOf(RATES_PAGE_SIZE) }
+    var visibleCount by rememberSaveable { mutableIntStateOf(RATES_PAGE_SIZE) }
 
     val data = state as? ExchangeRatesUiState.Data
     val isRefreshing = data?.isRefreshing == true
+    val onQueryChange = { value: String -> query = value }
+    val onShowMore = { visibleCount += RATES_PAGE_SIZE }
 
     Column(modifier = modifier.fillMaxSize()) {
         RatesAppBar(
@@ -146,121 +160,79 @@ internal fun ExchangeRatesScreen(
             pairLabel = stringResource(Res.string.sheet_open_pair),
         )
 
-        PullToRefresh(
-            isRefreshing = isRefreshing,
-            onRefresh = onRefresh,
-            modifier = Modifier.weight(1f),
-        ) {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                item {
+        if (widthClass != TalaryWidthClass.Expanded) {
+            PullToRefresh(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.weight(1f),
+            ) {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    headerItems(
+                        state = state,
+                        data = data,
+                        months = months,
+                        locale = locale,
+                        query = query,
+                        onQueryChange = onQueryChange,
+                    )
+                    bodyItems(
+                        state = state,
+                        query = query,
+                        visibleCount = visibleCount,
+                        locale = locale,
+                        onRetry = onRetry,
+                        onShowMore = onShowMore,
+                    )
+                }
+            }
+        } else {
+            // Wide windows get two panes: the pair summary and search stay put on the
+            // left while the rates list scrolls on its own on the right.
+            Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .weight(SUMMARY_PANE_WEIGHT)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                ) {
                     RateSummary(
                         pair = state.pair,
                         rate = data?.summaryRate,
                         deltaPct = data?.summaryDeltaPct,
                         dateText = heroDateText(state, data, months, locale),
                         locale = locale,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 3.dp),
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 3.dp),
                     )
-                }
-
-                item {
-                    Column {
-                        Spacer(Modifier.height(14.dp))
-                        TalarySearchField(
-                            value = query,
-                            onValueChange = { query = it },
-                            label = stringResource(Res.string.rates_search_label),
-                            placeholder = stringResource(Res.string.rates_search_placeholder),
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    }
-                }
-
-                item {
+                    Spacer(Modifier.height(14.dp))
+                    TalarySearchField(
+                        value = query,
+                        onValueChange = onQueryChange,
+                        label = stringResource(Res.string.rates_search_label),
+                        placeholder = stringResource(Res.string.rates_search_placeholder),
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
                     ListMeta(
                         state = state,
                         query = query,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 2.dp),
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 2.dp),
                     )
+                    Spacer(Modifier.height(10.dp))
                 }
 
-                when (state) {
-                    is ExchangeRatesUiState.Loading -> {
-                        item {
-                            val transition = rememberInfiniteTransition(label = "rates-skeleton")
-                            val pulse by transition.animateFloat(
-                                initialValue = 0.55f,
-                                targetValue = 1f,
-                                animationSpec = infiniteRepeatable(
-                                    animation = tween(800, easing = LinearEasing),
-                                    repeatMode = RepeatMode.Reverse,
-                                ),
-                                label = "rates-skeleton-pulse",
-                            )
-                            ListSkeleton(pulse = pulse)
-                        }
-                    }
-
-                    is ExchangeRatesUiState.Error -> {
-                        item {
-                            InlineError(
-                                title = stringResource(Res.string.rates_error_title),
-                                message = stringResource(Res.string.rates_error_load),
-                                onRetry = onRetry,
-                            )
-                        }
-                    }
-
-                    is ExchangeRatesUiState.Data -> {
-                        if (state.refreshFailed) {
-                            item {
-                                InlineError(
-                                    title = stringResource(Res.string.rates_error_title),
-                                    message = stringResource(Res.string.rates_error_refresh),
-                                    onRetry = onRetry,
-                                )
-                            }
-                        }
-
-                        val rows = state.visibleRates(query, visibleCount)
-                        if (rows.isEmpty()) {
-                            item {
-                                InlineNote(
-                                    text = if (query.isBlank()) {
-                                        stringResource(Res.string.rates_empty)
-                                    } else {
-                                        stringResource(Res.string.rates_empty_search)
-                                    },
-                                )
-                            }
-                        } else {
-                            items(rows, key = { it.code }) { row ->
-                                Column {
-                                    HorizontalDivider(color = colors.line)
-                                    CurrencyRow(
-                                        row = row,
-                                        base = state.baseCurrency,
-                                        name = state.nameOf(row.code),
-                                        selected = row.code == state.quoteCurrency,
-                                        locale = locale,
-                                    )
-                                }
-                            }
-                        }
-
-                        if (state.hasMore(query, visibleCount)) {
-                            item {
-                                ShowMoreButton(onClick = { visibleCount += RATES_PAGE_SIZE })
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    if (state is ExchangeRatesUiState.Data) {
-                        SourceNote()
-                    } else {
-                        Spacer(Modifier.height(22.dp))
+                PullToRefresh(
+                    isRefreshing = isRefreshing,
+                    onRefresh = onRefresh,
+                    modifier = Modifier.weight(1f - SUMMARY_PANE_WEIGHT).fillMaxHeight(),
+                ) {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        bodyItems(
+                            state = state,
+                            query = query,
+                            visibleCount = visibleCount,
+                            locale = locale,
+                            onRetry = onRetry,
+                            onShowMore = onShowMore,
+                        )
                     }
                 }
             }
@@ -269,13 +241,147 @@ internal fun ExchangeRatesScreen(
 
     if (showPairSheet) {
         PairSheet(
-            visible = true,
             pair = state.pair,
             currencies = state.availableCurrencies,
             onDismiss = { showPairSheet = false },
             onSwap = onSwap,
             onPairChange = onPairChange,
         )
+    }
+}
+
+/** Summary, search and list heading, as lazy items so they scroll with the rates. */
+private fun LazyListScope.headerItems(
+    state: ExchangeRatesUiState,
+    data: ExchangeRatesUiState.Data?,
+    months: MonthNames,
+    locale: AppLocale,
+    query: String,
+    onQueryChange: (String) -> Unit,
+) {
+    item {
+        RateSummary(
+            pair = state.pair,
+            rate = data?.summaryRate,
+            deltaPct = data?.summaryDeltaPct,
+            dateText = heroDateText(state, data, months, locale),
+            locale = locale,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 3.dp),
+        )
+    }
+
+    item {
+        Column {
+            Spacer(Modifier.height(14.dp))
+            TalarySearchField(
+                value = query,
+                onValueChange = onQueryChange,
+                label = stringResource(Res.string.rates_search_label),
+                placeholder = stringResource(Res.string.rates_search_placeholder),
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+    }
+
+    item {
+        ListMeta(
+            state = state,
+            query = query,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 2.dp),
+        )
+    }
+}
+
+/** Rates body: skeleton, error, empty note, rows, "show more" and the source note. */
+private fun LazyListScope.bodyItems(
+    state: ExchangeRatesUiState,
+    query: String,
+    visibleCount: Int,
+    locale: AppLocale,
+    onRetry: () -> Unit,
+    onShowMore: () -> Unit,
+) {
+    when (state) {
+        is ExchangeRatesUiState.Loading -> {
+            item {
+                val transition = rememberInfiniteTransition(label = "rates-skeleton")
+                // Held as a state object rather than read with `by`, so the pulse is read
+                // in the draw phase instead of recomposing the skeleton every frame.
+                val pulse = transition.animateFloat(
+                    initialValue = 0.55f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(800, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                    label = "rates-skeleton-pulse",
+                )
+                ListSkeleton(pulse = { pulse.value })
+            }
+        }
+
+        is ExchangeRatesUiState.Error -> {
+            item {
+                InlineError(
+                    title = stringResource(Res.string.rates_error_title),
+                    message = stringResource(Res.string.rates_error_load),
+                    onRetry = onRetry,
+                )
+            }
+        }
+
+        is ExchangeRatesUiState.Data -> {
+            if (state.refreshFailed) {
+                item {
+                    InlineError(
+                        title = stringResource(Res.string.rates_error_title),
+                        message = stringResource(Res.string.rates_error_refresh),
+                        onRetry = onRetry,
+                    )
+                }
+            }
+
+            val rows = state.visibleRates(query, visibleCount)
+            if (rows.isEmpty()) {
+                item {
+                    InlineNote(
+                        text = if (query.isBlank()) {
+                            stringResource(Res.string.rates_empty)
+                        } else {
+                            stringResource(Res.string.rates_empty_search)
+                        },
+                    )
+                }
+            } else {
+                items(rows, key = { it.code }) { row ->
+                    val colors = LocalTalaryColors.current
+                    Column {
+                        HorizontalDivider(color = colors.line)
+                        CurrencyRow(
+                            row = row,
+                            base = state.baseCurrency,
+                            name = state.nameOf(row.code),
+                            isSelected = row.code == state.quoteCurrency,
+                            locale = locale,
+                        )
+                    }
+                }
+            }
+
+            if (state.hasMore(query, visibleCount)) {
+                item {
+                    ShowMoreButton(onClick = onShowMore)
+                }
+            }
+        }
+    }
+
+    item {
+        if (state is ExchangeRatesUiState.Data) {
+            SourceNote()
+        } else {
+            Spacer(Modifier.height(22.dp))
+        }
     }
 }
 
@@ -329,6 +435,7 @@ private fun RateSummary(
                 color = colors.heroText,
                 maxLines = 1,
                 softWrap = false,
+                modifier = Modifier.alignByBaseline(),
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -336,6 +443,7 @@ private fun RateSummary(
                 style = TalaryType.HeroUnit,
                 color = colors.heroMuted,
                 maxLines = 1,
+                modifier = Modifier.alignByBaseline(),
             )
         }
         Spacer(Modifier.height(9.dp))
@@ -402,7 +510,7 @@ private fun CurrencyRow(
     row: ExchangeRateUi,
     base: String,
     name: String,
-    selected: Boolean,
+    isSelected: Boolean,
     locale: AppLocale,
 ) {
     val colors = LocalTalaryColors.current
@@ -430,8 +538,13 @@ private fun CurrencyRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (selected) colors.accentSoft else colors.background)
-            .semantics(mergeDescendants = true) { contentDescription = description }
+            .background(if (isSelected) colors.accentSoft else colors.background)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                // The highlight is the only visual cue for the quoted row, so it also has
+                // to reach TalkBack.
+                selected = isSelected
+            }
             .heightIn(min = 62.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -441,7 +554,7 @@ private fun CurrencyRow(
             Text(
                 text = row.code,
                 style = TalaryType.Code,
-                color = if (selected) colors.accentStrong else colors.ink,
+                color = if (isSelected) colors.accentStrong else colors.ink,
                 maxLines = 1,
             )
             Text(
@@ -544,6 +657,25 @@ private fun ExchangeRatesScreenDarkPreview() {
                 onRefresh = {},
                 onRetry = {},
             )
+        }
+    }
+}
+
+/** Two-pane layout used by tablets, foldables and desktop windows. */
+@Preview(name = "Wide", widthDp = 1000, heightDp = 780)
+@Composable
+private fun ExchangeRatesScreenWidePreview() {
+    CompositionLocalProvider(LocalTalaryWidthClass provides TalaryWidthClass.Expanded) {
+        TalaryTheme(darkTheme = false) {
+            Surface(color = LocalTalaryColors.current.background) {
+                ExchangeRatesScreen(
+                    state = previewExchangeRatesData(),
+                    onPairChange = {},
+                    onSwap = {},
+                    onRefresh = {},
+                    onRetry = {},
+                )
+            }
         }
     }
 }

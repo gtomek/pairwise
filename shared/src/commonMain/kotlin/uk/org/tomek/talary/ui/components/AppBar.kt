@@ -7,22 +7,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,9 +54,8 @@ fun TalaryBrand(modifier: Modifier = Modifier) {
             Icon(
                 imageVector = TalaryIcons.Swap,
                 contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(18.dp)
-                    .background(colors.accent),
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(18.dp),
             )
         }
         Spacer(Modifier.width(9.dp))
@@ -80,7 +78,7 @@ fun TalaryBrand(modifier: Modifier = Modifier) {
     }
 }
 
-/** Round 44dp icon action used in the app bars and sheet headers. */
+/** Round 48dp icon action used in the app bars and sheet headers. */
 @Composable
 fun BarIconButton(
     icon: ImageVector,
@@ -88,25 +86,17 @@ fun BarIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LocalTalaryColors.current
-
-    Box(
-        modifier = modifier
-            .defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
-            .clip(CircleShape)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
+    IconButton(onClick = onClick, modifier = modifier) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = colors.inkSecondary,
+            tint = LocalTalaryColors.current.inkSecondary,
             modifier = Modifier.size(18.dp),
         )
     }
 }
 
-/** Dark pill showing `EUR → USD`; opens the pair sheet. */
+/** Dark pill showing `EUR → CHF`; opens the pair sheet. */
 @Composable
 fun PairPill(
     pair: CurrencyPair,
@@ -115,29 +105,38 @@ fun PairPill(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalTalaryColors.current
+    val shape = RoundedCornerShape(999.dp)
 
-    Row(
+    Box(
+        // The design draws a 36dp pill; the tap target is the 48dp box around it.
         modifier = modifier
-            .height(36.dp)
-            .clip(RoundedCornerShape(999.dp))
-            .background(colors.ink)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+            .height(48.dp)
+            .clip(shape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = "${pair.base} \u2192 ${pair.quote}",
-            style = TalaryType.Meta.copy(fontSize = 12.sp, letterSpacing = 0.03.em),
-            color = colors.line,
-            maxLines = 1,
-        )
-        Icon(
-            imageVector = TalaryIcons.ChevronDown,
-            contentDescription = contentDescription,
-            tint = colors.heroMuted,
-            modifier = Modifier.size(14.dp),
-        )
+        Row(
+            modifier = Modifier
+                .height(36.dp)
+                .clip(shape)
+                .background(colors.ink)
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Text(
+                text = "${pair.base} \u2192 ${pair.quote}",
+                style = TalaryType.Meta.copy(fontSize = 12.sp, letterSpacing = 0.03.em),
+                color = colors.line,
+                maxLines = 1,
+            )
+            Icon(
+                imageVector = TalaryIcons.ChevronDown,
+                contentDescription = contentDescription,
+                tint = colors.heroMuted,
+                modifier = Modifier.size(14.dp),
+            )
+        }
     }
 }
 
@@ -167,7 +166,6 @@ fun RatesAppBar(
                 icon = TalaryIcons.Swap,
                 contentDescription = swapLabel,
                 onClick = onSwap,
-                modifier = Modifier.size(44.dp),
             )
             PairPill(pair = pair, onClick = onOpenPair, contentDescription = pairLabel)
         }
@@ -181,7 +179,7 @@ private fun PairPillPreview() {
         Surface(color = LocalTalaryColors.current.background) {
             Box(modifier = Modifier.padding(16.dp)) {
                 PairPill(
-                    pair = CurrencyPair("EUR", "USD"),
+                    pair = CurrencyPair("EUR", "CHF"),
                     onClick = {},
                     contentDescription = "Change currency pair",
                 )

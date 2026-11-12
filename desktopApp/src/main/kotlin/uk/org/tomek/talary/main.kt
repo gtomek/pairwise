@@ -1,8 +1,10 @@
 package uk.org.tomek.talary
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import dev.zacsweers.metro.createGraph
+import java.awt.Dimension
 import uk.org.tomek.talary.di.AppGraph
 
 fun main() {
@@ -13,6 +15,11 @@ fun main() {
             onCloseRequest = ::exitApplication,
             title = "Talary",
         ) {
+            // Keep the window at least phone-sized so the app bar and the rates rows
+            // never get squeezed below their design width.
+            LaunchedEffect(Unit) {
+                window.minimumSize = Dimension(360, 480)
+            }
             App(appGraph)
         }
     }

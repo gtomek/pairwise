@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Matches the Compose Material 3 light surface so the window does not flash white. -->
-    <color name="window_background">#FFFBFE</color>
+    <!-- Matches TalaryColors.background so the strip behind the system bars, which the
+         Compose content does not paint over, blends into the app. -->
+    <color name="window_background">#F3F5F2</color>
 </resources>
