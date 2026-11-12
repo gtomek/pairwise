@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Matches TalaryColors.background so the strip behind the system bars, which the
+    <!-- Matches PairwiseColors.background so the strip behind the system bars, which the
          Compose content does not paint over, blends into the app. -->
     <color name="window_background">#F3F5F2</color>
 </resources>

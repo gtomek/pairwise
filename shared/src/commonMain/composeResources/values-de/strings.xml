@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Talary</string>
+    <string name="app_name">Pairwise</string>
     <string name="app_subtitle">Wechselkurse</string>
 
     <string name="common_swap">Quell- und Zielwährung tauschen</string>

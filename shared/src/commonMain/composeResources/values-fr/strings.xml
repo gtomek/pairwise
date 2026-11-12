@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Talary</string>
+    <string name="app_name">Pairwise</string>
     <string name="app_subtitle">Taux de change</string>
 
     <string name="common_swap">Inverser les devises source et cible</string>

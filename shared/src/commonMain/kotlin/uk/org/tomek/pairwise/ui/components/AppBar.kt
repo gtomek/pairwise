@@ -1,0 +1,202 @@
+package uk.org.tomek.pairwise.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
+import uk.org.tomek.pairwise.resources.Res
+import uk.org.tomek.pairwise.resources.app_name
+import uk.org.tomek.pairwise.resources.app_subtitle
+import uk.org.tomek.pairwise.ui.model.CurrencyPair
+import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
+import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
+import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
+import uk.org.tomek.pairwise.ui.theme.PairwiseType
+
+/** Brand mark, wordmark and subtitle shown on the rates screen. */
+@Composable
+fun PairwiseBrand(modifier: Modifier = Modifier) {
+    val colors = LocalPairwiseColors.current
+
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(colors.accent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = PairwiseIcons.Swap,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Spacer(Modifier.width(9.dp))
+        Column(modifier = Modifier.weight(1f, fill = false)) {
+            Text(
+                text = stringResource(Res.string.app_name),
+                style = PairwiseType.BrandName,
+                color = colors.ink,
+                maxLines = 1,
+            )
+            Spacer(Modifier.height(1.dp))
+            Text(
+                text = stringResource(Res.string.app_subtitle).uppercase(),
+                style = PairwiseType.BrandSubtitle,
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Round 48dp icon action used in the app bars and sheet headers. */
+@Composable
+fun BarIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = LocalPairwiseColors.current.inkSecondary,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+/** Dark pill showing `EUR → CHF`; opens the pair sheet. */
+@Composable
+fun PairPill(
+    pair: CurrencyPair,
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalPairwiseColors.current
+    val shape = RoundedCornerShape(999.dp)
+
+    Box(
+        // The design draws a 36dp pill; the tap target is the 48dp box around it.
+        modifier = modifier
+            .height(48.dp)
+            .clip(shape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier
+                .height(36.dp)
+                .clip(shape)
+                .background(colors.ink)
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Text(
+                text = "${pair.base} \u2192 ${pair.quote}",
+                style = PairwiseType.Meta.copy(fontSize = 12.sp, letterSpacing = 0.03.em),
+                color = colors.line,
+                maxLines = 1,
+            )
+            Icon(
+                imageVector = PairwiseIcons.ChevronDown,
+                contentDescription = contentDescription,
+                tint = colors.heroMuted,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+    }
+}
+
+/** Shared app bar for the rates screen. */
+@Composable
+fun RatesAppBar(
+    pair: CurrencyPair,
+    onSwap: () -> Unit,
+    onOpenPair: () -> Unit,
+    swapLabel: String,
+    pairLabel: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(58.dp)
+            .padding(start = 16.dp, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PairwiseBrand(modifier = Modifier.weight(1f))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            BarIconButton(
+                icon = PairwiseIcons.Swap,
+                contentDescription = swapLabel,
+                onClick = onSwap,
+            )
+            PairPill(pair = pair, onClick = onOpenPair, contentDescription = pairLabel)
+        }
+    }
+}
+
+@Preview(name = "Pair Pill")
+@Composable
+private fun PairPillPreview() {
+    PairwiseTheme {
+        Surface(color = LocalPairwiseColors.current.background) {
+            Box(modifier = Modifier.padding(16.dp)) {
+                PairPill(
+                    pair = CurrencyPair("EUR", "CHF"),
+                    onClick = {},
+                    contentDescription = "Change currency pair",
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "Pairwise Brand")
+@Composable
+private fun PairwiseBrandPreview() {
+    PairwiseTheme {
+        Surface(color = LocalPairwiseColors.current.background) {
+            Box(modifier = Modifier.padding(16.dp)) {
+                PairwiseBrand()
+            }
+        }
+    }
+}
+

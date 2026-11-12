@@ -22,11 +22,11 @@ dependencies {
 }
 
 android {
-    namespace = "uk.org.tomek.talary"
+    namespace = "uk.org.tomek.pairwise"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "uk.org.tomek.talary"
+        applicationId = "uk.org.tomek.pairwise"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

@@ -1,4 +1,4 @@
-rootProject.name = "Talary"
+rootProject.name = "Pairwise"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {

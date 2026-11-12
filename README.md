@@ -48,7 +48,7 @@ User-facing text lives in Compose Multiplatform resources under
 - `values-de/strings.xml` — German.
 
 The app follows the device language. On Android 13+ users can also pick a language for
-Talary alone under *Settings → Apps → Talary → Language*, which is driven by
+Pairwise alone under *Settings → Apps → Pairwise → Language*, which is driven by
 `androidApp/src/main/res/xml/locales_config.xml`.
 
 To add a language:

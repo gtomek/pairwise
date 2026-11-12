@@ -36,7 +36,7 @@ kotlin {
     }
     
     androidLibrary {
-       namespace = "uk.org.tomek.talary.shared"
+       namespace = "uk.org.tomek.pairwise.shared"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
     
@@ -83,8 +83,8 @@ kotlin {
 
 compose.resources {
     // Give the generated accessors an app-owned package instead of the default
-    // `talary.shared.generated.resources`.
-    packageOfResClass = "uk.org.tomek.talary.resources"
+    // `pairwise.shared.generated.resources`.
+    packageOfResClass = "uk.org.tomek.pairwise.resources"
 }
 
 dependencies {

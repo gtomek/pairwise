@@ -25,11 +25,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "uk.org.tomek.talary.MainKt"
+        mainClass = "uk.org.tomek.pairwise.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "uk.org.tomek.talary"
+            packageName = "uk.org.tomek.pairwise"
             packageVersion = "0.0.1"
         }
     }

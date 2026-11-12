@@ -1,0 +1,713 @@
+package uk.org.tomek.pairwise.ui.rates
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import uk.org.tomek.pairwise.resources.Res
+import uk.org.tomek.pairwise.resources.common_rate_period
+import uk.org.tomek.pairwise.resources.common_show_more
+import uk.org.tomek.pairwise.resources.common_swap
+import uk.org.tomek.pairwise.resources.rates_currency_count
+import uk.org.tomek.pairwise.resources.rates_empty
+import uk.org.tomek.pairwise.resources.rates_empty_search
+import uk.org.tomek.pairwise.resources.rates_equal
+import uk.org.tomek.pairwise.resources.rates_error_load
+import uk.org.tomek.pairwise.resources.rates_error_refresh
+import uk.org.tomek.pairwise.resources.rates_error_title
+import uk.org.tomek.pairwise.resources.rates_loading_latest
+import uk.org.tomek.pairwise.resources.rates_match_count
+import uk.org.tomek.pairwise.resources.rates_row_a11y
+import uk.org.tomek.pairwise.resources.rates_row_delta_a11y
+import uk.org.tomek.pairwise.resources.rates_search_label
+import uk.org.tomek.pairwise.resources.rates_search_placeholder
+import uk.org.tomek.pairwise.resources.sheet_open_pair
+import uk.org.tomek.pairwise.ui.components.DeltaLabel
+import uk.org.tomek.pairwise.ui.components.InlineError
+import uk.org.tomek.pairwise.ui.components.InlineNote
+import uk.org.tomek.pairwise.ui.components.ListSkeleton
+import uk.org.tomek.pairwise.ui.components.LocalPairwiseWidthClass
+import uk.org.tomek.pairwise.ui.components.RatesAppBar
+import uk.org.tomek.pairwise.ui.components.SourceNote
+import uk.org.tomek.pairwise.ui.components.PairwiseSearchField
+import uk.org.tomek.pairwise.ui.components.PairwiseWidthClass
+import uk.org.tomek.pairwise.ui.format.AppLocale
+import uk.org.tomek.pairwise.ui.format.MonthNames
+import uk.org.tomek.pairwise.ui.format.formatDateLong
+import uk.org.tomek.pairwise.ui.format.formatDelta
+import uk.org.tomek.pairwise.ui.format.formatRate
+import uk.org.tomek.pairwise.ui.format.rememberAppLocale
+import uk.org.tomek.pairwise.ui.format.rememberMonthNames
+import uk.org.tomek.pairwise.ui.model.CurrencyPair
+import uk.org.tomek.pairwise.ui.rates.model.ExchangeRateUi
+import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
+import uk.org.tomek.pairwise.ui.sheet.PairSheet
+import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
+import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
+import uk.org.tomek.pairwise.ui.theme.PairwiseType
+
+private const val RATES_PAGE_SIZE = 32
+
+/** Share of a wide window taken by the summary and search pane. */
+private const val SUMMARY_PANE_WEIGHT = 0.42f
+
+/**
+ * Stateful entry point: resolves the view model and hands its state to the stateless screen below.
+ *
+ * The view model is a parameter so callers, previews and tests can supply their own instance; the
+ * default resolves it from the app's Metro graph.
+ */
+@Composable
+fun ExchangeRatesScreen(
+    modifier: Modifier = Modifier,
+    viewModel: ExchangeRatesViewModel = metroViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    ExchangeRatesScreen(
+        state = state,
+        onPairChange = { pair -> viewModel.selectPair(pair.base, pair.quote) },
+        onSwap = viewModel::swapPair,
+        onRefresh = viewModel::refresh,
+        onRetry = viewModel::retry,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Exchange rates screen: app bar, hero summary, search, and the body for the current state.
+ *
+ * The state-dependent bodies live in this file so the whole screen can be previewed in each
+ * state without reconstructing the app chrome.
+ */
+@Composable
+internal fun ExchangeRatesScreen(
+    state: ExchangeRatesUiState,
+    onPairChange: (CurrencyPair) -> Unit,
+    onSwap: () -> Unit,
+    onRefresh: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val locale = rememberAppLocale()
+    val months = rememberMonthNames()
+    val widthClass = LocalPairwiseWidthClass.current
+
+    var showPairSheet by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var visibleCount by rememberSaveable { mutableIntStateOf(RATES_PAGE_SIZE) }
+
+    val data = state as? ExchangeRatesUiState.Data
+    val isRefreshing = data?.isRefreshing == true
+    val onQueryChange = { value: String -> query = value }
+    val onShowMore = { visibleCount += RATES_PAGE_SIZE }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        RatesAppBar(
+            pair = state.pair,
+            onSwap = onSwap,
+            onOpenPair = { showPairSheet = true },
+            swapLabel = stringResource(Res.string.common_swap),
+            pairLabel = stringResource(Res.string.sheet_open_pair),
+        )
+
+        if (widthClass != PairwiseWidthClass.Expanded) {
+            PullToRefresh(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.weight(1f),
+            ) {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    headerItems(
+                        state = state,
+                        data = data,
+                        months = months,
+                        locale = locale,
+                        query = query,
+                        onQueryChange = onQueryChange,
+                    )
+                    bodyItems(
+                        state = state,
+                        query = query,
+                        visibleCount = visibleCount,
+                        locale = locale,
+                        onRetry = onRetry,
+                        onShowMore = onShowMore,
+                    )
+                }
+            }
+        } else {
+            // Wide windows get two panes: the pair summary and search stay put on the
+            // left while the rates list scrolls on its own on the right.
+            Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .weight(SUMMARY_PANE_WEIGHT)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    RateSummary(
+                        pair = state.pair,
+                        rate = data?.summaryRate,
+                        deltaPct = data?.summaryDeltaPct,
+                        dateText = heroDateText(state, data, months, locale),
+                        locale = locale,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 3.dp),
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    PairwiseSearchField(
+                        value = query,
+                        onValueChange = onQueryChange,
+                        label = stringResource(Res.string.rates_search_label),
+                        placeholder = stringResource(Res.string.rates_search_placeholder),
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                    ListMeta(
+                        state = state,
+                        query = query,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 2.dp),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
+
+                PullToRefresh(
+                    isRefreshing = isRefreshing,
+                    onRefresh = onRefresh,
+                    modifier = Modifier.weight(1f - SUMMARY_PANE_WEIGHT).fillMaxHeight(),
+                ) {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        bodyItems(
+                            state = state,
+                            query = query,
+                            visibleCount = visibleCount,
+                            locale = locale,
+                            onRetry = onRetry,
+                            onShowMore = onShowMore,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showPairSheet) {
+        PairSheet(
+            pair = state.pair,
+            currencies = state.availableCurrencies,
+            onDismiss = { showPairSheet = false },
+            onSwap = onSwap,
+            onPairChange = onPairChange,
+        )
+    }
+}
+
+/** Summary, search and list heading, as lazy items so they scroll with the rates. */
+private fun LazyListScope.headerItems(
+    state: ExchangeRatesUiState,
+    data: ExchangeRatesUiState.Data?,
+    months: MonthNames,
+    locale: AppLocale,
+    query: String,
+    onQueryChange: (String) -> Unit,
+) {
+    item {
+        RateSummary(
+            pair = state.pair,
+            rate = data?.summaryRate,
+            deltaPct = data?.summaryDeltaPct,
+            dateText = heroDateText(state, data, months, locale),
+            locale = locale,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 3.dp),
+        )
+    }
+
+    item {
+        Column {
+            Spacer(Modifier.height(14.dp))
+            PairwiseSearchField(
+                value = query,
+                onValueChange = onQueryChange,
+                label = stringResource(Res.string.rates_search_label),
+                placeholder = stringResource(Res.string.rates_search_placeholder),
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+    }
+
+    item {
+        ListMeta(
+            state = state,
+            query = query,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 2.dp),
+        )
+    }
+}
+
+/** Rates body: skeleton, error, empty note, rows, "show more" and the source note. */
+private fun LazyListScope.bodyItems(
+    state: ExchangeRatesUiState,
+    query: String,
+    visibleCount: Int,
+    locale: AppLocale,
+    onRetry: () -> Unit,
+    onShowMore: () -> Unit,
+) {
+    when (state) {
+        is ExchangeRatesUiState.Loading -> {
+            item {
+                val transition = rememberInfiniteTransition(label = "rates-skeleton")
+                // Held as a state object rather than read with `by`, so the pulse is read
+                // in the draw phase instead of recomposing the skeleton every frame.
+                val pulse = transition.animateFloat(
+                    initialValue = 0.55f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(800, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                    label = "rates-skeleton-pulse",
+                )
+                ListSkeleton(pulse = { pulse.value })
+            }
+        }
+
+        is ExchangeRatesUiState.Error -> {
+            item {
+                InlineError(
+                    title = stringResource(Res.string.rates_error_title),
+                    message = stringResource(Res.string.rates_error_load),
+                    onRetry = onRetry,
+                )
+            }
+        }
+
+        is ExchangeRatesUiState.Data -> {
+            if (state.refreshFailed) {
+                item {
+                    InlineError(
+                        title = stringResource(Res.string.rates_error_title),
+                        message = stringResource(Res.string.rates_error_refresh),
+                        onRetry = onRetry,
+                    )
+                }
+            }
+
+            val rows = state.visibleRates(query, visibleCount)
+            if (rows.isEmpty()) {
+                item {
+                    InlineNote(
+                        text = if (query.isBlank()) {
+                            stringResource(Res.string.rates_empty)
+                        } else {
+                            stringResource(Res.string.rates_empty_search)
+                        },
+                    )
+                }
+            } else {
+                items(rows, key = { it.code }) { row ->
+                    val colors = LocalPairwiseColors.current
+                    Column {
+                        HorizontalDivider(color = colors.line)
+                        CurrencyRow(
+                            row = row,
+                            base = state.baseCurrency,
+                            name = state.nameOf(row.code),
+                            isSelected = row.code == state.quoteCurrency,
+                            locale = locale,
+                        )
+                    }
+                }
+            }
+
+            if (state.hasMore(query, visibleCount)) {
+                item {
+                    ShowMoreButton(onClick = onShowMore)
+                }
+            }
+        }
+    }
+
+    item {
+        if (state is ExchangeRatesUiState.Data) {
+            SourceNote()
+        } else {
+            Spacer(Modifier.height(22.dp))
+        }
+    }
+}
+
+@Composable
+private fun heroDateText(
+    state: ExchangeRatesUiState,
+    data: ExchangeRatesUiState.Data?,
+    months: MonthNames,
+    locale: AppLocale,
+): String {
+    val date = data?.date
+    return when {
+        date != null -> formatDateLong(date, months, locale)
+        state is ExchangeRatesUiState.Error -> stringResource(Res.string.rates_error_title)
+        state is ExchangeRatesUiState.Loading -> stringResource(Res.string.rates_loading_latest)
+        else -> "—"
+    }
+}
+
+@Composable
+private fun RateSummary(
+    pair: CurrencyPair,
+    rate: Double?,
+    deltaPct: Double?,
+    dateText: String,
+    locale: AppLocale,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalPairwiseColors.current
+    val rateText = rate?.let { formatRate(it, locale) } ?: "—"
+    val compact = rateText.length >= 9
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(colors.hero)
+            .padding(start = 18.dp, end = 18.dp, top = 15.dp, bottom = 17.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.rates_equal, pair.base).uppercase(),
+            style = PairwiseType.Eyebrow,
+            color = colors.heroMuted,
+            maxLines = 1,
+        )
+        Spacer(Modifier.height(3.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = rateText,
+                style = if (compact) PairwiseType.HeroValueCompact else PairwiseType.HeroValue,
+                color = colors.heroText,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.alignByBaseline(),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = pair.quote,
+                style = PairwiseType.HeroUnit,
+                color = colors.heroMuted,
+                maxLines = 1,
+                modifier = Modifier.alignByBaseline(),
+            )
+        }
+        Spacer(Modifier.height(9.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DeltaLabel(
+                pct = deltaPct,
+                locale = locale,
+                style = PairwiseType.Meta,
+                onHero = true,
+            )
+            Text(text = "·", style = PairwiseType.Meta, color = colors.heroLine)
+            Text(
+                text = dateText,
+                style = PairwiseType.Meta,
+                color = colors.heroMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ListMeta(
+    state: ExchangeRatesUiState,
+    query: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalPairwiseColors.current
+    val data = state as? ExchangeRatesUiState.Data
+    val countText = if (query.isBlank()) {
+        val count = data?.rates?.size ?: 0
+        pluralStringResource(Res.plurals.rates_currency_count, count, count)
+    } else {
+        val count = data?.matchingRates(query)?.size ?: 0
+        pluralStringResource(Res.plurals.rates_match_count, count, count)
+    }
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = countText.uppercase(),
+            style = PairwiseType.ListMeta,
+            color = colors.faint,
+            maxLines = 1,
+        )
+        Text(
+            text = stringResource(Res.string.common_rate_period).uppercase(),
+            style = PairwiseType.ListMeta,
+            color = colors.faint,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun CurrencyRow(
+    row: ExchangeRateUi,
+    base: String,
+    name: String,
+    isSelected: Boolean,
+    locale: AppLocale,
+) {
+    val colors = LocalPairwiseColors.current
+    val rateText = formatRate(row.rate, locale)
+    val deltaText = formatDelta(row.deltaPct, locale)
+
+    val rowDescription = stringResource(
+        Res.string.rates_row_a11y,
+        row.code,
+        name,
+        base,
+        rateText,
+    )
+    val deltaDescription = if (row.deltaPct != null) {
+        stringResource(Res.string.rates_row_delta_a11y, deltaText)
+    } else {
+        null
+    }
+    val description = if (deltaDescription != null) {
+        "$rowDescription $deltaDescription"
+    } else {
+        rowDescription
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(if (isSelected) colors.accentSoft else colors.background)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                // The highlight is the only visual cue for the quoted row, so it also has
+                // to reach TalkBack.
+                selected = isSelected
+            }
+            .heightIn(min = 62.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = row.code,
+                style = PairwiseType.Code,
+                color = if (isSelected) colors.accentStrong else colors.ink,
+                maxLines = 1,
+            )
+            Text(
+                text = name,
+                style = PairwiseType.CurrencyName,
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
+            Text(text = rateText, style = PairwiseType.Rate, color = colors.ink, maxLines = 1)
+            DeltaLabel(
+                pct = row.deltaPct,
+                locale = locale,
+                style = PairwiseType.Delta,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShowMoreButton(onClick: () -> Unit) {
+    val colors = LocalPairwiseColors.current
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.background)
+            .clickable(onClick = onClick)
+            .padding(vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HorizontalDivider(color = colors.line)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(Res.string.common_show_more),
+                    style = PairwiseType.BodySmall.copy(fontSize = 11.5.sp),
+                    color = colors.muted,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            HorizontalDivider(color = colors.line)
+        }
+    }
+}
+
+/** Thin wrapper so the experimental pull-to-refresh opt-in stays in one place. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PullToRefresh(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
+) {
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = modifier,
+        content = content,
+    )
+}
+
+@Preview(name = "Light Mode")
+@Composable
+private fun ExchangeRatesScreenPreview() {
+    PairwiseTheme(darkTheme = false) {
+        Surface(color = LocalPairwiseColors.current.background) {
+            ExchangeRatesScreen(
+                state = previewExchangeRatesData(),
+                onPairChange = {},
+                onSwap = {},
+                onRefresh = {},
+                onRetry = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Dark Mode")
+@Composable
+private fun ExchangeRatesScreenDarkPreview() {
+    PairwiseTheme(darkTheme = true) {
+        Surface(color = LocalPairwiseColors.current.background) {
+            ExchangeRatesScreen(
+                state = previewExchangeRatesData(),
+                onPairChange = {},
+                onSwap = {},
+                onRefresh = {},
+                onRetry = {},
+            )
+        }
+    }
+}
+
+/** Two-pane layout used by tablets, foldables and desktop windows. */
+@Preview(name = "Wide", widthDp = 1000, heightDp = 780)
+@Composable
+private fun ExchangeRatesScreenWidePreview() {
+    CompositionLocalProvider(LocalPairwiseWidthClass provides PairwiseWidthClass.Expanded) {
+        PairwiseTheme(darkTheme = false) {
+            Surface(color = LocalPairwiseColors.current.background) {
+                ExchangeRatesScreen(
+                    state = previewExchangeRatesData(),
+                    onPairChange = {},
+                    onSwap = {},
+                    onRefresh = {},
+                    onRetry = {},
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "Loading")
+@Composable
+private fun ExchangeRatesScreenLoadingPreview() {
+    PairwiseTheme {
+        Surface(color = LocalPairwiseColors.current.background) {
+            ExchangeRatesScreen(
+                state = previewExchangeRatesLoading(),
+                onPairChange = {},
+                onSwap = {},
+                onRefresh = {},
+                onRetry = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Error")
+@Composable
+private fun ExchangeRatesScreenErrorPreview() {
+    PairwiseTheme {
+        Surface(color = LocalPairwiseColors.current.background) {
+            ExchangeRatesScreen(
+                state = previewExchangeRatesError(),
+                onPairChange = {},
+                onSwap = {},
+                onRefresh = {},
+                onRetry = {},
+            )
+        }
+    }
+}
