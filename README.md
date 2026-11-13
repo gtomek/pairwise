@@ -38,20 +38,25 @@ and its change since the previous observation.
 - iOS uses a WidgetKit extension with an AppIntent configuration. Set your Apple development
   team on both the `iosApp` and `PairwiseWidget` targets before running on a device; the
   simulator works without one. Each widget stores its own pair, so no App Group is required.
+- Tapping a widget opens Pairwise on that widget's configured pair.
 - Both platforms use the same shared rate snapshot (`WidgetRates` in `shared/networking`). The
   flag images come from [flagcdn.com](https://flagcdn.com) and are attributed in
   [assets/flag-attribution.md](./assets/flag-attribution.md).
+- Widget configuration offers a curated set of common currencies, while the main rates board
+  continues to show the full service catalogue.
 
 ### Running tests
 
 Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
 - Android tests: `./gradlew :shared:testAndroidHostTest`
+- Android widget tests: `./gradlew :androidWidget:testDebugUnitTest`
 - Desktop tests: `./gradlew :shared:jvmTest`
 - Web tests:
   - Wasm target: `./gradlew :shared:wasmJsTest`
   - JS target: `./gradlew :shared:jsTest`
 - iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+- iOS widget formatter tests: run the `PairwiseWidgetTests` scheme in Xcode
 
 ---
 

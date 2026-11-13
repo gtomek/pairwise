@@ -35,11 +35,19 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2308D08630A739A10044148E /* PairwiseWidgetTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PairwiseWidgetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2393BEEE30A707500055F013 /* PairwiseWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PairwiseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1A5066D71F715DA2FF54410 /* Pairwise.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pairwise.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		230CCAB430A739A400B2FAF5 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidgetTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				WidgetRateFormatter.swift,
+			);
+			target = 2308D08530A739A10044148E /* PairwiseWidgetTests */;
+		};
 		23A607DF30A7078B00AB5588 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidget" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -57,10 +65,16 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		230A815A30A739A300E3F2EF /* PairwiseWidgetTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PairwiseWidgetTests;
+			sourceTree = "<group>";
+		};
 		23316E0530A70775009D9FDA /* PairwiseWidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				23A607DF30A7078B00AB5588 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidget" target */,
+				230CCAB430A739A400B2FAF5 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidgetTests" target */,
 			);
 			path = PairwiseWidget;
 			sourceTree = "<group>";
@@ -103,6 +117,7 @@
 			children = (
 				A1A5066D71F715DA2FF54410 /* Pairwise.app */,
 				2393BEEE30A707500055F013 /* PairwiseWidget.appex */,
+				2308D08630A739A10044148E /* PairwiseWidgetTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -114,12 +129,33 @@
 				47D908F6C4F9D9BAFA6AED84 /* iosApp */,
 				1FEB371FA6EDD003DA12C2AE /* Products */,
 				23316E0530A70775009D9FDA /* PairwiseWidget */,
+				230A815A30A739A300E3F2EF /* PairwiseWidgetTests */,
 			);
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		2308D08530A739A10044148E /* PairwiseWidgetTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2308D08930A739A10044148E /* Build configuration list for PBXNativeTarget "PairwiseWidgetTests" */;
+			buildPhases = (
+				230986E630A739A200FF57FF /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				230A815A30A739A300E3F2EF /* PairwiseWidgetTests */,
+			);
+			name = PairwiseWidgetTests;
+			packageProductDependencies = (
+			);
+			productName = PairwiseWidgetTests;
+			productReference = 2308D08630A739A10044148E /* PairwiseWidgetTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		2393BEED30A707500055F013 /* PairwiseWidget */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2393BEF130A707500055F013 /* Build configuration list for PBXNativeTarget "PairwiseWidget" */;
@@ -199,6 +235,7 @@
 			targets = (
 				ADB9FD1D5B8CEFB21FFD4CA0 /* iosApp */,
 				2393BEED30A707500055F013 /* PairwiseWidget */,
+				2308D08530A739A10044148E /* PairwiseWidgetTests */,
 			);
 		};
 /* End PBXProject section */
@@ -263,6 +300,13 @@
 
 /* Begin PBXSourcesBuildPhase section */
 		1CC337C8F1C3870B389BCACD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		230986E630A739A200FF57FF /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -351,6 +395,42 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
+		};
+		2308D08730A739A10044148E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.org.tomek.pairwise.PairwiseWidgetTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		2308D08830A739A10044148E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.org.tomek.pairwise.PairwiseWidgetTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		2393BEEF30A707500055F013 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -553,6 +633,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2308D08930A739A10044148E /* Build configuration list for PBXNativeTarget "PairwiseWidgetTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2308D08730A739A10044148E /* Debug */,
+				2308D08830A739A10044148E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		2393BEF130A707500055F013 /* Build configuration list for PBXNativeTarget "PairwiseWidget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

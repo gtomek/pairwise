@@ -23,9 +23,9 @@ data class AppLocale(
         val French = AppLocale("fr", ',', '\u202F')
         val German = AppLocale("de", ',', '.')
 
-        fun of(language: String): AppLocale = when (language.lowercase()) {
-            "fr" -> French
-            "de" -> German
+        fun of(language: String): AppLocale = when {
+            language.lowercase().startsWith("fr") -> French
+            language.lowercase().startsWith("de") -> German
             else -> English
         }
     }

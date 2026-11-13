@@ -14,6 +14,7 @@
         android:theme="@style/Theme.Pairwise">
         <activity
             android:exported="true"
+            android:launchMode="singleTop"
             android:name=".MainActivity"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

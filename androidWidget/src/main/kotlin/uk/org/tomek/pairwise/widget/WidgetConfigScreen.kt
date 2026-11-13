@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -28,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,47 +60,53 @@ internal fun WidgetConfigScreen(
     onSave: (CurrencyPair) -> Unit,
 ) {
     val colors = LocalPairwiseColors.current
-    var base by remember { mutableStateOf(initialPair.base) }
-    var quote by remember { mutableStateOf(initialPair.quote) }
+    var base by rememberSaveable { mutableStateOf(initialPair.base) }
+    var quote by rememberSaveable { mutableStateOf(initialPair.quote) }
 
     Surface(color = colors.background, modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+                .fillMaxSize(),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(
-                    text = stringResource(R.string.widget_config_title),
-                    style = PairwiseType.SheetTitle,
-                    color = colors.ink,
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        text = stringResource(R.string.widget_config_title),
+                        style = PairwiseType.SheetTitle,
+                        color = colors.ink,
+                    )
+                    Text(
+                        text = stringResource(R.string.widget_config_note),
+                        style = PairwiseType.Body,
+                        color = colors.muted,
+                    )
+                }
+
+                CurrencyPicker(
+                    label = stringResource(R.string.widget_config_from),
+                    selected = base,
+                    currencies = currencies,
+                    onSelect = { base = it },
                 )
-                Text(
-                    text = stringResource(R.string.widget_config_note),
-                    style = PairwiseType.Body,
-                    color = colors.muted,
+                CurrencyPicker(
+                    label = stringResource(R.string.widget_config_to),
+                    selected = quote,
+                    currencies = currencies,
+                    onSelect = { quote = it },
                 )
             }
 
-            CurrencyPicker(
-                label = stringResource(R.string.widget_config_from),
-                selected = base,
-                currencies = currencies,
-                onSelect = { base = it },
-            )
-            CurrencyPicker(
-                label = stringResource(R.string.widget_config_to),
-                selected = quote,
-                currencies = currencies,
-                onSelect = { quote = it },
-            )
-
-            Spacer(Modifier.weight(1f))
-
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

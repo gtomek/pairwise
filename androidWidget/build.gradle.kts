@@ -34,8 +34,11 @@ dependencies {
     implementation(projects.shared)
     implementation(projects.shared.networking)
     implementation(libs.kermit)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime)
     implementation(libs.compose.material3)
+
+    testImplementation(libs.junit4)
 }

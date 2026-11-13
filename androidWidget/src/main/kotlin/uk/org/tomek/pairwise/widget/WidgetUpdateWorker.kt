@@ -16,8 +16,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import co.touchlab.kermit.Logger
 import java.util.concurrent.TimeUnit
+import kotlin.time.Clock
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
-import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.networking.widget.WidgetRates
 
 /**
@@ -44,19 +44,29 @@ class WidgetUpdateWorker(
             WidgetPreferences.load(context, appWidgetId)
         }.distinct()
 
-        var missingData = false
-        val snapshots = mutableMapOf<CurrencyPair, PairSnapshot>()
+        val nowMillis = Clock.System.now().toEpochMilliseconds()
+        var retryableFailure = false
+        val snapshots = mutableMapOf<CurrencyPair, CachedSnapshot>()
         for (pair in pairs) {
-            val fetched = WidgetRates.snapshot(pair.base, pair.quote)
+            val cached = WidgetSnapshotCache.loadCached(context, pair)
+            if (cached != null &&
+                WidgetSnapshotCache.isFresh(cached, nowMillis, FRESH_WINDOW_MILLIS)
+            ) {
+                snapshots[pair] = cached
+                continue
+            }
+
+            val result = WidgetRates.snapshotResult(pair.base, pair.quote)
+            val fetched = result.snapshot
             if (fetched != null) {
-                WidgetSnapshotCache.store(context, fetched)
-                snapshots[pair] = fetched
+                snapshots[pair] = WidgetSnapshotCache.store(context, fetched, nowMillis)
             } else {
-                val cached = WidgetSnapshotCache.load(context, pair)
+                // A cached value is still worth showing, but a retryable network failure should
+                // be retried. A permanent NotFound must not keep WorkManager spinning.
+                retryableFailure = retryableFailure || result.retryable
                 if (cached != null) {
                     snapshots[pair] = cached
                 } else {
-                    missingData = true
                     Logger.w { "No widget rate available for $pair" }
                 }
             }
@@ -68,16 +78,22 @@ class WidgetUpdateWorker(
             val appWidgetId = runCatching { manager.getAppWidgetId(glanceId) }.getOrNull()
                 ?: continue
             val pair = WidgetPreferences.load(context, appWidgetId)
-            val snapshot = snapshots[pair] ?: continue
+            val cached = snapshots[pair]
             updateAppWidgetState(context, glanceId) { preferences ->
-                preferences[WIDGET_SNAPSHOT_KEY] = WidgetSnapshotCache.encode(snapshot)
+                preferences[WIDGET_PAIR_KEY] = WidgetPreferences.encodePair(pair)
+                if (cached != null) {
+                    preferences[WIDGET_SNAPSHOT_KEY] = WidgetSnapshotCache.encode(
+                        cached.snapshot,
+                        cached.storedAtMillis,
+                    )
+                }
             }
         }
 
         // Recompose every instance even when one pair failed: the others can still advance.
         PairwiseWidget().updateAll(context)
 
-        return if (missingData) Result.retry() else Result.success()
+        return if (retryableFailure) Result.retry() else Result.success()
     }
 
     companion object {
@@ -85,6 +101,12 @@ class WidgetUpdateWorker(
         private const val ONE_TIME_WORK = "pairwise-widget-refresh"
         private const val PERIODIC_WORK = "pairwise-widget-periodic"
         private const val REFRESH_INTERVAL_HOURS = 3L
+
+        /**
+         * Opening the app repeatedly should not hammer the rate service. Daily reference rates
+         * do not change in this window; a later foreground pass will refresh normally.
+         */
+        private const val FRESH_WINDOW_MILLIS = 30 * 60 * 1000L
 
         private val networkConstraint = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)

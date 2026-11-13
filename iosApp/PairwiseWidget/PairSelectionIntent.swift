@@ -28,12 +28,12 @@ struct CurrencyQuery: EntityQuery {
 
 /// Lets each widget instance choose its own base and quote currency.
 struct PairSelectionIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Currency pair"
-    static var description = IntentDescription("Choose the currencies shown in the widget.")
+    static var title: LocalizedStringResource = "widget.intent.title"
+    static var description = IntentDescription("widget.intent.description")
 
-    @Parameter(title: "From")
+    @Parameter(title: "widget.intent.from")
     var base: CurrencyEntity?
 
-    @Parameter(title: "To")
+    @Parameter(title: "widget.intent.to")
     var quote: CurrencyEntity?
 }

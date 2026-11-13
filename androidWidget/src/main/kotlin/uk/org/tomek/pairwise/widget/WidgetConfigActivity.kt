@@ -6,10 +6,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.lifecycle.lifecycleScope
-import co.touchlab.kermit.Logger
-import kotlinx.coroutines.launch
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 
@@ -52,23 +48,16 @@ class WidgetConfigActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Saving is intentionally synchronous. The widget module updates Glance state and the
+     * widget itself in a process-scoped coroutine, while WorkManager owns the network refresh.
+     */
     private fun savePair(pair: CurrencyPair) {
         WidgetPreferences.save(this, appWidgetId, pair)
+        WidgetRefreshScheduler.onWidgetConfigured(this, appWidgetId, pair)
 
-        lifecycleScope.launch {
-            runCatching {
-                val glanceId = GlanceAppWidgetManager(this@WidgetConfigActivity)
-                    .getGlanceIdBy(appWidgetId)
-                PairwiseWidget().update(this@WidgetConfigActivity, glanceId)
-            }.onFailure { error ->
-                Logger.w(error) { "Could not update the configured widget" }
-            }
-
-            WidgetRefreshScheduler.onWidgetConfigured(this@WidgetConfigActivity)
-
-            setResult(Activity.RESULT_OK, resultIntent())
-            finish()
-        }
+        setResult(Activity.RESULT_OK, resultIntent())
+        finish()
     }
 
     private fun resultIntent(): Intent = Intent().putExtra(

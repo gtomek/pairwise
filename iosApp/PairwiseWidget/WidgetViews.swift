@@ -36,13 +36,17 @@ struct WidgetRateEntry: TimelineEntry {
     static func empty(base: String, quote: String) -> WidgetRateEntry {
         WidgetRateEntry(base: base, quote: quote, rate: nil, deltaPct: nil)
     }
+
+    var deepLinkURL: URL? {
+        URL(string: "pairwise://pair/\(base)/\(quote)")
+    }
 }
 
 struct PairwiseWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
     let entry: WidgetRateEntry
 
-    private var locale: Locale { .current }
+    private var locale: Locale { WidgetRateFormatter.displayLocale }
     private var rateText: String {
         entry.rate.map { WidgetRateFormatter.formatRate($0, locale: locale) } ?? "—"
     }
@@ -105,7 +109,11 @@ struct PairwiseWidgetEntryView: View {
     private var accessibilityText: String {
         let rate = entry.rate.map { WidgetRateFormatter.formatRate($0, locale: locale) } ?? "—"
         let delta = WidgetRateFormatter.formatDelta(entry.deltaPct, locale: locale)
-        return "1 \(entry.base) equals \(rate) \(entry.quote), \(delta) compared with the previous day."
+        let format = String(
+            localized: "widget.accessibility",
+            defaultValue: "1 %@ equals %@ %@, %@ compared with the previous day."
+        )
+        return String(format: format, entry.base, rate, entry.quote, delta)
     }
 }
 

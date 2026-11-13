@@ -19,20 +19,24 @@ internal object WidgetPreferences {
 
     fun load(context: Context, appWidgetId: Int): CurrencyPair {
         val stored = store(context).getString(KEY_PREFIX + appWidgetId)
-        return stored?.let(::parse) ?: CurrencyPair.Default
+        return stored?.let(::parsePair) ?: CurrencyPair.Default
     }
 
     fun save(context: Context, appWidgetId: Int, pair: CurrencyPair) {
-        val base = WidgetCurrencies.find(pair.base)?.code ?: CurrencyPair.Default.base
-        val quote = WidgetCurrencies.find(pair.quote)?.code ?: CurrencyPair.Default.quote
-        store(context).putString(KEY_PREFIX + appWidgetId, "$base$SEPARATOR$quote")
+        store(context).putString(KEY_PREFIX + appWidgetId, encodePair(pair))
     }
 
     fun clear(context: Context, appWidgetId: Int) {
         store(context).remove(KEY_PREFIX + appWidgetId)
     }
 
-    private fun parse(stored: String): CurrencyPair? {
+    internal fun encodePair(pair: CurrencyPair): String {
+        val base = WidgetCurrencies.find(pair.base)?.code ?: CurrencyPair.Default.base
+        val quote = WidgetCurrencies.find(pair.quote)?.code ?: CurrencyPair.Default.quote
+        return "$base$SEPARATOR$quote"
+    }
+
+    internal fun parsePair(stored: String): CurrencyPair? {
         val parts = stored.split(SEPARATOR)
         if (parts.size != 2) return null
         val base = WidgetCurrencies.find(parts[0]) ?: return null

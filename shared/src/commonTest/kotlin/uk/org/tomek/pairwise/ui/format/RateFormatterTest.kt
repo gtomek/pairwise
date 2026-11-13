@@ -38,6 +38,13 @@ class RateFormatterTest {
     }
 
     @Test
+    fun languageRegionsMatchTheirBaseLanguage() {
+        assertEquals(AppLocale.French, AppLocale.of("fr-CA"))
+        assertEquals(AppLocale.German, AppLocale.of("de-AT"))
+        assertEquals(AppLocale.English, AppLocale.of("es"))
+    }
+
+    @Test
     fun usesFrenchSeparators() {
         assertEquals("1\u202F234,57", formatRate(1234.5678, AppLocale.French))
     }

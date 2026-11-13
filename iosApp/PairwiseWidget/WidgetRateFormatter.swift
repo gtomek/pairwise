@@ -3,7 +3,19 @@ import Foundation
 /// Mirrors `RateFormatter.kt` so the widget and the app agree on decimal places and signs.
 enum WidgetRateFormatter {
 
-    static func formatRate(_ value: Double, locale: Locale = .current) -> String {
+    /// Match the app's supported number locales: French, German, and English fallback.
+    static var displayLocale: Locale {
+        displayLocale(for: Locale.current.language.languageCode?.identifier ?? "en")
+    }
+
+    static func displayLocale(for languageCode: String) -> Locale {
+        let language = languageCode.lowercased()
+        if language.hasPrefix("fr") { return Locale(identifier: "fr") }
+        if language.hasPrefix("de") { return Locale(identifier: "de") }
+        return Locale(identifier: "en")
+    }
+
+    static func formatRate(_ value: Double, locale: Locale = displayLocale) -> String {
         guard value.isFinite else { return "—" }
         let absolute = abs(value)
         let places: (min: Int, max: Int)
@@ -24,7 +36,7 @@ enum WidgetRateFormatter {
         return formatDecimal(value, min: places.min, max: places.max, locale: locale)
     }
 
-    static func formatDelta(_ pct: Double?, locale: Locale = .current) -> String {
+    static func formatDelta(_ pct: Double?, locale: Locale = displayLocale) -> String {
         guard let pct, pct.isFinite else { return "—" }
 
         let sign: String

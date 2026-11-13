@@ -11,12 +11,13 @@ struct PairwiseWidget: Widget {
             provider: PairwiseTimelineProvider()
         ) { entry in
             PairwiseWidgetEntryView(entry: entry)
+                .widgetURL(entry.deepLinkURL)
                 .containerBackground(for: .widget) {
                     Color.clear
                 }
         }
-        .configurationDisplayName("Pairwise")
-        .description("Latest rate and change since the previous day.")
+        .configurationDisplayName("widget.configuration.title")
+        .description("widget.configuration.description")
         .supportedFamilies([.systemSmall, .systemMedium])
         .contentMarginsDisabled()
     }

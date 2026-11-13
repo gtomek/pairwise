@@ -4,6 +4,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.WidgetCurrency
 import uk.org.tomek.pairwise.domain.model.WidgetCurrencies
+import uk.org.tomek.pairwise.domain.rates.RatesError
+import uk.org.tomek.pairwise.domain.rates.asRatesError
 import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApiImpl
 import uk.org.tomek.pairwise.networking.createHttpClient
 import uk.org.tomek.pairwise.networking.repository.ExchangeRatesRepositoryImpl
@@ -17,6 +19,12 @@ import uk.org.tomek.pairwise.networking.repository.ExchangeRatesRepositoryImpl
  *
  * Null means the pair could not be loaded; widgets then keep their cached value.
  */
+/** A widget fetch result that distinguishes a permanent failure from a retryable one. */
+data class WidgetSnapshotResult(
+    val snapshot: PairSnapshot?,
+    val retryable: Boolean,
+)
+
 object WidgetRates {
 
     /** WidgetKit gives a timeline roughly thirty seconds, so do not approach its limit. */
@@ -27,9 +35,29 @@ object WidgetRates {
     }
 
     suspend fun snapshot(base: String, quote: String): PairSnapshot? =
-        withTimeoutOrNull(SNAPSHOT_TIMEOUT_MILLIS) {
-            repository.getSnapshot(base = base, quote = quote).getOrNull()
-        }
+        snapshotResult(base, quote).snapshot
+
+    /**
+     * Android uses the error flag to decide between retrying and leaving a permanent failure
+     * alone. The iOS extension only needs [snapshot].
+     */
+    suspend fun snapshotResult(base: String, quote: String): WidgetSnapshotResult {
+        val result = withTimeoutOrNull(SNAPSHOT_TIMEOUT_MILLIS) {
+            repository.getSnapshot(base = base, quote = quote)
+        } ?: return WidgetSnapshotResult(snapshot = null, retryable = true)
+
+        return result.fold(
+            onSuccess = { snapshot ->
+                WidgetSnapshotResult(snapshot = snapshot, retryable = false)
+            },
+            onFailure = { error ->
+                WidgetSnapshotResult(
+                    snapshot = null,
+                    retryable = error.asRatesError().isRetryable,
+                )
+            },
+        )
+    }
 
     /**
      * The currencies the widget picker offers.
@@ -39,3 +67,11 @@ object WidgetRates {
      */
     fun currencies(): List<WidgetCurrency> = WidgetCurrencies.all
 }
+
+internal val RatesError.isRetryable: Boolean
+    get() = when (this) {
+        is RatesError.Network -> true
+        is RatesError.Http -> status == 408 || status == 429 || status >= 500
+        is RatesError.NotFound -> false
+        is RatesError.Unknown -> true
+    }

@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import uk.org.tomek.pairwise.di.AppGraph
+import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.ui.PlatformBackHandler
 import uk.org.tomek.pairwise.ui.components.PairwiseAppFrame
 import uk.org.tomek.pairwise.ui.detail.RateDetailScreen
@@ -48,12 +49,19 @@ import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
  * tapped row opens the pair's detail screen.
  */
 @Composable
-fun App(appGraph: AppGraph) {
+fun App(
+    appGraph: AppGraph,
+    initialPair: CurrencyPair? = null,
+    initialPairToken: Long = 0L,
+) {
     CompositionLocalProvider(
         LocalMetroViewModelFactory provides appGraph.metroViewModelFactory,
     ) {
         PairwiseTheme {
-            PairwiseAppContent()
+            PairwiseAppContent(
+                initialPair = initialPair,
+                initialPairToken = initialPairToken,
+            )
         }
     }
 }
@@ -61,11 +69,22 @@ fun App(appGraph: AppGraph) {
 private enum class AppRoute { Rates, Detail }
 
 @Composable
-private fun PairwiseAppContent() {
+private fun PairwiseAppContent(
+    initialPair: CurrencyPair?,
+    initialPairToken: Long,
+) {
     val colors = LocalPairwiseColors.current
     val ratesViewModel: ExchangeRatesViewModel = metroViewModel()
     val detailViewModel: RateDetailViewModel = metroViewModel()
     val ratesState by ratesViewModel.state.collectAsStateWithLifecycle()
+
+    // A widget tap carries its pair into the app. The token makes a repeated tap select the
+    // pair again even when that pair is already the current one.
+    LaunchedEffect(initialPair, initialPairToken) {
+        if (initialPair != null) {
+            ratesViewModel.selectPair(initialPair.base, initialPair.quote)
+        }
+    }
 
     var routeName by rememberSaveable { mutableStateOf(AppRoute.Rates.name) }
     var sheetVisible by rememberSaveable { mutableStateOf(false) }

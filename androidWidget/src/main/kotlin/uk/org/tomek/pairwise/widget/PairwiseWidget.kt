@@ -24,6 +24,8 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -44,13 +46,15 @@ import androidx.glance.unit.ColorProvider
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.ui.format.AppLocale
+import uk.org.tomek.pairwise.ui.format.formatConverted
 import uk.org.tomek.pairwise.ui.format.formatDelta
 import uk.org.tomek.pairwise.ui.format.formatRate
 
 private val WIDGET_BACKGROUND = ColorProvider(androidx.compose.ui.graphics.Color(0x5C000000))
 private val WIDGET_TEXT = ColorProvider(androidx.compose.ui.graphics.Color.White)
 
-/** Glance state key written by the worker and observed by the composition. */
+/** Glance state keys written by the worker/configuration and observed by the composition. */
+internal val WIDGET_PAIR_KEY = stringPreferencesKey("widget_pair")
 internal val WIDGET_SNAPSHOT_KEY = stringPreferencesKey("widget_snapshot")
 
 /**
@@ -63,23 +67,33 @@ class PairwiseWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        val pair = WidgetPreferences.load(context, appWidgetId)
-        val snapshot = WidgetSnapshotCache.load(context, pair)
+        val initialPair = WidgetPreferences.load(context, appWidgetId)
+        val initialSnapshot = WidgetSnapshotCache.load(context, initialPair)
         // Read the app's locale outside the composition; the value is fixed for this render.
         val language = context.resources.configuration.locales[0].language
         val locale = AppLocale.of(language)
-        // The widget module must not depend on the app module, so open the launcher activity
-        // through the package manager instead of importing MainActivity.
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
 
         provideContent {
-            // The worker writes this state after a fetch. Reading it here lets an active
-            // composition advance without waiting for the next provideGlance session.
-            val liveSnapshot = currentState<Preferences>()[WIDGET_SNAPSHOT_KEY]
+            // Pair and snapshot are both state so an active session follows a reconfiguration
+            // even though Glance does not restart provideGlance while it is running.
+            val state = currentState<Preferences>()
+            val pair = state[WIDGET_PAIR_KEY]
+                ?.let(WidgetPreferences::parsePair)
+                ?: initialPair
+            val liveSnapshot = state[WIDGET_SNAPSHOT_KEY]
                 ?.let { stored -> WidgetSnapshotCache.decode(pair, stored) }
+                ?: if (pair == initialPair) {
+                    initialSnapshot
+                } else {
+                    WidgetSnapshotCache.load(context, pair)
+                }
+            // The widget module must not depend on the app module, so open the launcher activity
+            // through the package manager instead of importing MainActivity.
+            val launchIntent = WidgetDeepLink.launchIntent(context, pair)
             PairwiseWidgetContent(
+                context = context,
                 pair = pair,
-                snapshot = liveSnapshot ?: snapshot,
+                snapshot = liveSnapshot,
                 locale = locale,
                 launchIntent = launchIntent,
             )
@@ -102,6 +116,7 @@ class PairwiseWidget : GlanceAppWidget() {
 
 @Composable
 private fun PairwiseWidgetContent(
+    context: Context,
     pair: CurrencyPair,
     snapshot: PairSnapshot?,
     locale: AppLocale,
@@ -114,6 +129,13 @@ private fun PairwiseWidgetContent(
     val isCompact = width < 120.dp
     val rate = snapshot?.rate?.let { formatRate(it, locale) } ?: "—"
     val delta = snapshot?.deltaPct?.let { formatDelta(it, locale) } ?: "—"
+    // Preserve the normal precision where it fits; only shorten unusually long values rather
+    // than shrinking every compact rate.
+    val compactRate = when {
+        rate.length <= 9 -> rate
+        snapshot != null -> formatConverted(snapshot.rate, locale)
+        else -> rate
+    }
     val rateFontSize = when {
         isMedium -> 31
         isCompact -> 14
@@ -121,23 +143,30 @@ private fun PairwiseWidgetContent(
         else -> 27
     }
     val deltaFontSize = if (isCompact) 9 else 13
-    // The compact cell has room for about seven monospace characters at 14sp.
     val compactRateFontSize = when {
-        rate.length >= 10 -> 10
-        rate.length >= 9 -> 11
-        rate.length >= 8 -> 12
+        compactRate.length >= 10 -> 10
+        compactRate.length >= 9 -> 11
+        compactRate.length >= 8 -> 12
         else -> 14
     }
     val outerPadding = if (isCompact) 3.dp else 6.dp
     val horizontalPadding = if (isCompact) 4.dp else 10.dp
     val verticalPadding = if (isCompact) 3.dp else 8.dp
     val cornerRadius = if (isCompact) 12.dp else 20.dp
+    val accessibilityLabel = context.getString(
+        R.string.widget_a11y,
+        pair.base,
+        rate,
+        pair.quote,
+        delta,
+    )
 
     val cardModifier = GlanceModifier
         .fillMaxSize()
         .padding(outerPadding)
         .background(WIDGET_BACKGROUND)
         .cornerRadius(cornerRadius)
+        .semantics { contentDescription = accessibilityLabel }
     val clickableModifier = launchIntent?.let {
         cardModifier.clickable(actionStartActivity(it))
     } ?: cardModifier
@@ -161,7 +190,7 @@ private fun PairwiseWidgetContent(
 
                 isCompact -> CompactContent(
                     pair = pair,
-                    rate = rate,
+                    rate = compactRate,
                     delta = delta,
                     rateFontSize = compactRateFontSize,
                 )
@@ -254,7 +283,8 @@ private fun FlagRow(
 private fun Flag(code: String, width: Dp, height: Dp) {
     Image(
         provider = ImageProvider(WidgetFlags.resourceFor(code)),
-        contentDescription = code,
+        // The root card carries one complete description for accessibility.
+        contentDescription = null,
         contentScale = ContentScale.Fit,
         modifier = GlanceModifier.width(width).height(height).cornerRadius(3.dp),
     )
