@@ -6,11 +6,47 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		23AFDFFF30A70FAB00C5EC3F /* PairwiseWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2393BEEE30A707500055F013 /* PairwiseWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		23A17BCA30A70FA50068E37C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2D4FBAB8F11A002E22131863 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2393BEED30A707500055F013;
+			remoteInfo = PairwiseWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		23A49C0B30A70FA500F338EF /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				23AFDFFF30A70FAB00C5EC3F /* PairwiseWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		2393BEEE30A707500055F013 /* PairwiseWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PairwiseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1A5066D71F715DA2FF54410 /* Pairwise.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pairwise.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		23A607DF30A7078B00AB5588 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 2393BEED30A707500055F013 /* PairwiseWidget */;
+		};
 		3F47831074EBD11E9D3FD170 /* Exceptions for "iosApp" folder in "iosApp" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -21,6 +57,14 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		23316E0530A70775009D9FDA /* PairwiseWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				23A607DF30A7078B00AB5588 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidget" target */,
+			);
+			path = PairwiseWidget;
+			sourceTree = "<group>";
+		};
 		47D908F6C4F9D9BAFA6AED84 /* iosApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -37,6 +81,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		23EA196D30A70768006D87A5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DFFEA78824F3A8F63A560D16 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -51,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				A1A5066D71F715DA2FF54410 /* Pairwise.app */,
+				2393BEEE30A707500055F013 /* PairwiseWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -61,12 +113,36 @@
 				9BC16C907EFE9C18AD2EFFF8 /* Configuration */,
 				47D908F6C4F9D9BAFA6AED84 /* iosApp */,
 				1FEB371FA6EDD003DA12C2AE /* Products */,
+				23316E0530A70775009D9FDA /* PairwiseWidget */,
 			);
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		2393BEED30A707500055F013 /* PairwiseWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2393BEF130A707500055F013 /* Build configuration list for PBXNativeTarget "PairwiseWidget" */;
+			buildPhases = (
+				23E72E7830A7076700A3AC5E /* Compile Networking Framework */,
+				23E8840230A7076800961285 /* Sources */,
+				23EA196D30A70768006D87A5 /* Frameworks */,
+				23EBD73730A7076900670FD5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				23316E0530A70775009D9FDA /* PairwiseWidget */,
+			);
+			name = PairwiseWidget;
+			packageProductDependencies = (
+			);
+			productName = PairwiseWidget;
+			productReference = 2393BEEE30A707500055F013 /* PairwiseWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		ADB9FD1D5B8CEFB21FFD4CA0 /* iosApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 44B3CA149426DA7D7AFE4196 /* Build configuration list for PBXNativeTarget "iosApp" */;
@@ -75,10 +151,12 @@
 				1CC337C8F1C3870B389BCACD /* Sources */,
 				DFFEA78824F3A8F63A560D16 /* Frameworks */,
 				5D7BB14C3B7B64C1C7E6A1EC /* Resources */,
+				23A49C0B30A70FA500F338EF /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				23A17BCB30A70FA50068E37C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				47D908F6C4F9D9BAFA6AED84 /* iosApp */,
@@ -120,11 +198,19 @@
 			projectRoot = "";
 			targets = (
 				ADB9FD1D5B8CEFB21FFD4CA0 /* iosApp */,
+				2393BEED30A707500055F013 /* PairwiseWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		23EBD73730A7076900670FD5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5D7BB14C3B7B64C1C7E6A1EC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -154,6 +240,25 @@
 			shellPath = /bin/sh;
 			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
+		23E72E7830A7076700A3AC5E /* Compile Networking Framework */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Compile Networking Framework";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\n\ncd \"$SRCROOT/..\"\n\nTARGET=\"IosArm64\"\nif [[ \"$SDK_NAME\" == *simulator* ]]; then\n  TARGET=\"IosSimulatorArm64\"\nfi\n\n./gradlew \":shared:networking:link${CONFIGURATION}Framework${TARGET}\"\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -164,7 +269,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		23E8840230A7076800961285 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		23A17BCB30A70FA50068E37C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2393BEED30A707500055F013 /* PairwiseWidget */;
+			targetProxy = 23A17BCA30A70FA50068E37C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		00B80D99835D09FF6D5DD88A /* Debug */ = {
@@ -231,6 +351,88 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
+		};
+		2393BEEF30A707500055F013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ARCHS = arm64;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/networking/build/bin/iosArm64/$(CONFIGURATION:lower)Framework",
+				);
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/networking/build/bin/iosSimulatorArm64/$(CONFIGURATION:lower)Framework",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PairwiseWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					Networking,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "uk.org.tomek.pairwise.Pairwise$(TEAM_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		2393BEF030A707500055F013 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ARCHS = arm64;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/networking/build/bin/iosArm64/$(CONFIGURATION:lower)Framework",
+				);
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/networking/build/bin/iosSimulatorArm64/$(CONFIGURATION:lower)Framework",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PairwiseWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					Networking,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "uk.org.tomek.pairwise.Pairwise$(TEAM_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		25CD97A2CF601EFC4A1A71D1 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -351,6 +553,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2393BEF130A707500055F013 /* Build configuration list for PBXNativeTarget "PairwiseWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2393BEEF30A707500055F013 /* Debug */,
+				2393BEF030A707500055F013 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		44B3CA149426DA7D7AFE4196 /* Build configuration list for PBXNativeTarget "iosApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

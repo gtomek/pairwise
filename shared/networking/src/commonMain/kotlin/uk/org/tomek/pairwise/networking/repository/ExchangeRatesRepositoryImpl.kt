@@ -16,6 +16,7 @@ import uk.org.tomek.pairwise.domain.model.BoardRate
 import uk.org.tomek.pairwise.domain.model.Currency
 import uk.org.tomek.pairwise.domain.model.ExchangeRates
 import uk.org.tomek.pairwise.domain.model.PairRate
+import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.domain.model.TimeseriesRates
 import uk.org.tomek.pairwise.domain.rates.BoardBuilder
@@ -116,6 +117,50 @@ class ExchangeRatesRepositoryImpl(
 
             val rows = api.getRates(from = start, to = end, base = base)
             BoardBuilder.build(rows.mapNotNull { it.toPairRate(base) })
+        }
+
+    /**
+     * One pair, one window.
+     *
+     * The window matches the detail chart's week view, so a pair published on Friday still
+     * gets a Thursday comparison after a weekend. The board's builder supplies the delta, which
+     * keeps widget and app percentages identical.
+     */
+    override suspend fun getSnapshot(
+        base: String,
+        quote: String,
+        endDate: LocalDate,
+    ): Result<PairSnapshot> =
+        runCatchingCancelable {
+            if (base == quote) {
+                return@runCatchingCancelable PairSnapshot(
+                    base = base,
+                    quote = quote,
+                    rate = 1.0,
+                    deltaPct = 0.0,
+                    date = endDate,
+                )
+            }
+
+            val window = ChartPeriod.W1.windowEndingAt(endDate)
+            val rows = api.getRates(
+                from = window.start.toString(),
+                to = window.end.toString(),
+                base = base,
+                quotes = listOf(quote),
+            ).mapNotNull { it.toPairRate(base) }
+                .filter { it.quote == quote }
+
+            val snapshot = BoardBuilder.build(rows).firstOrNull()
+                ?: throw RatesException(RatesError.NotFound)
+
+            PairSnapshot(
+                base = base,
+                quote = quote,
+                rate = snapshot.rate,
+                deltaPct = snapshot.deltaPct,
+                date = snapshot.date,
+            )
         }
 
     override suspend fun getHistoricalRates(
@@ -241,6 +286,9 @@ private inline fun <T> runCatchingCancelable(block: () -> T): Result<T> {
         Result.success(block())
     } catch (e: CancellationException) {
         throw e
+    } catch (e: RatesException) {
+        // Already a typed repository error; wrapping it would erase the original reason.
+        Result.failure(e)
     } catch (e: Exception) {
         Result.failure(RatesException(e.toRatesError(), e))
     }

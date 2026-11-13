@@ -13,6 +13,7 @@ kotlin {
     }
 }
 dependencies {
+    implementation(projects.androidWidget)
     implementation(projects.shared)
     implementation(libs.kermit)
     implementation(libs.androidx.activity.compose)

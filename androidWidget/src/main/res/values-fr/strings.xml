@@ -1,0 +1,10 @@
+<resources>
+    <string name="widget_fallback">Pairwise</string>
+    <string name="widget_description">Dernier taux et variation depuis la veille</string>
+    <string name="widget_config_title">Paire de devises du widget</string>
+    <string name="widget_config_note">Les taux sont cotés de la première devise vers la seconde.</string>
+    <string name="widget_config_from">De</string>
+    <string name="widget_config_to">Vers</string>
+    <string name="widget_config_save">Enregistrer</string>
+    <string name="widget_config_cancel">Annuler</string>
+</resources>

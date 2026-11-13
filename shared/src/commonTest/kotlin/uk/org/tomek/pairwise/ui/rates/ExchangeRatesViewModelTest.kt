@@ -17,6 +17,7 @@ import uk.org.tomek.pairwise.domain.model.DEFAULT_BASE_CURRENCY
 import uk.org.tomek.pairwise.domain.model.DEFAULT_QUOTE_CURRENCY
 import uk.org.tomek.pairwise.domain.model.ExchangeRates
 import uk.org.tomek.pairwise.domain.model.PairRate
+import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.domain.model.TimeseriesRates
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
@@ -578,6 +579,12 @@ private class FakeExchangeRatesRepository(
 
     override suspend fun getRate(base: String, quote: String): Result<PairRate> =
         error("getRate is not used by this test")
+
+    override suspend fun getSnapshot(
+        base: String,
+        quote: String,
+        endDate: LocalDate,
+    ): Result<PairSnapshot> = error("getSnapshot is not used by this test")
 
     override suspend fun getSeries(
         base: String,

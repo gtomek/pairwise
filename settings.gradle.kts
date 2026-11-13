@@ -33,6 +33,7 @@ plugins {
 }
 
 include(":androidApp")
+include(":androidWidget")
 include(":desktopApp")
 include(":shared")
 include(":shared:domain")

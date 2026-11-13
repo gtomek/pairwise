@@ -20,6 +20,7 @@ import uk.org.tomek.pairwise.domain.model.Currency
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.ExchangeRates
 import uk.org.tomek.pairwise.domain.model.PairRate
+import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.domain.model.TimeseriesRates
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
@@ -301,6 +302,12 @@ private class FakeDetailRepository(
 
     override suspend fun getBoard(base: String): Result<List<BoardRate>> =
         Result.success(emptyList())
+
+    override suspend fun getSnapshot(
+        base: String,
+        quote: String,
+        endDate: LocalDate,
+    ): Result<PairSnapshot> = error("getSnapshot is not used by this test")
 
     override suspend fun getSeries(
         base: String,

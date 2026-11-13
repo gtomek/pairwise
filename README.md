@@ -25,6 +25,23 @@ Use the run configurations provided by the run widget in your IDE's toolbar. You
   - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
 - iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
 
+### Home screen widgets
+
+The Android and iOS apps each ship a home screen widget showing the latest rate for one pair
+and its change since the previous observation.
+
+- Android uses Glance and WorkManager. The widget is added at 1x1 and can be resized up to a
+  square or wide layout. Choose the pair when adding it; WorkManager refreshes it roughly every
+  three hours and whenever the app comes to the foreground. The last good value is cached per
+  pair. The Android widget lives in its own [`androidWidget`](./androidWidget) module; the app
+  only depends on its public refresh scheduler.
+- iOS uses a WidgetKit extension with an AppIntent configuration. Set your Apple development
+  team on both the `iosApp` and `PairwiseWidget` targets before running on a device; the
+  simulator works without one. Each widget stores its own pair, so no App Group is required.
+- Both platforms use the same shared rate snapshot (`WidgetRates` in `shared/networking`). The
+  flag images come from [flagcdn.com](https://flagcdn.com) and are attributed in
+  [assets/flag-attribution.md](./assets/flag-attribution.md).
+
 ### Running tests
 
 Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:

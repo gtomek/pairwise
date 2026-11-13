@@ -1,0 +1,10 @@
+<resources>
+    <string name="widget_fallback">Pairwise</string>
+    <string name="widget_description">Letzter Kurs und Veränderung zum Vortag</string>
+    <string name="widget_config_title">Währungspaar für das Widget</string>
+    <string name="widget_config_note">Kurse werden von der ersten zur zweiten Währung notiert.</string>
+    <string name="widget_config_from">Von</string>
+    <string name="widget_config_to">Nach</string>
+    <string name="widget_config_save">Speichern</string>
+    <string name="widget_config_cancel">Abbrechen</string>
+</resources>

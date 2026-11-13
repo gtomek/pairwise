@@ -444,6 +444,82 @@ class ExchangeRatesRepositoryImplTest {
     }
 
     @Test
+    fun testGetSnapshotUsesTheWeekWindowAndPreviousObservation() = runTest {
+        val client = createHttpClient(MockEngine { request ->
+            assertEquals("2026-10-29", request.url.parameters["from"])
+            assertEquals("2026-11-06", request.url.parameters["to"])
+            assertEquals("EUR", request.url.parameters["base"])
+            assertEquals("CHF", request.url.parameters["quotes"])
+            respondJson(
+                """
+                [
+                  {"date":"2026-11-04","base":"EUR","quote":"CHF","rate":0.9200},
+                  {"date":"2026-11-06","base":"EUR","quote":"CHF","rate":0.9231}
+                ]
+                """.trimIndent(),
+            )
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val snapshot = repository
+            .getSnapshot("EUR", "CHF", LocalDate(2026, 11, 6))
+            .getOrThrow()
+
+        assertEquals("EUR", snapshot.base)
+        assertEquals("CHF", snapshot.quote)
+        assertEquals(0.9231, snapshot.rate)
+        assertEquals((0.9231 - 0.9200) / 0.9200 * 100.0, snapshot.deltaPct!!, 1e-9)
+        assertEquals(LocalDate(2026, 11, 6), snapshot.date)
+    }
+
+    @Test
+    fun testGetSnapshotHasNoDeltaWithOneObservation() = runTest {
+        val client = createHttpClient(MockEngine {
+            respondJson(
+                """[{"date":"2026-11-06","base":"EUR","quote":"CHF","rate":0.9231}]""",
+            )
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val snapshot = repository
+            .getSnapshot("EUR", "CHF", LocalDate(2026, 11, 6))
+            .getOrThrow()
+
+        assertEquals(0.9231, snapshot.rate)
+        assertNull(snapshot.deltaPct)
+    }
+
+    @Test
+    fun testGetSnapshotReportsNotFoundWhenTheServiceHasNoRows() = runTest {
+        val client = createHttpClient(MockEngine { respondJson("[]") })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val result = repository.getSnapshot("EUR", "XYZ", LocalDate(2026, 11, 6))
+
+        assertTrue(result.isFailure)
+        assertEquals(
+            RatesError.NotFound,
+            checkNotNull(result.exceptionOrNull()).asRatesError(),
+        )
+    }
+
+    @Test
+    fun testGetSnapshotForTheSameCurrencyNeedsNoRequest() = runTest {
+        val client = createHttpClient(MockEngine {
+            error("same-currency snapshot must not call the service")
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val snapshot = repository
+            .getSnapshot("CHF", "CHF", LocalDate(2026, 11, 6))
+            .getOrThrow()
+
+        assertEquals(1.0, snapshot.rate)
+        assertEquals(0.0, snapshot.deltaPct)
+        assertEquals(LocalDate(2026, 11, 6), snapshot.date)
+    }
+
+    @Test
     fun isoDateMinusDaysCrossesYearBoundary() {
         assertEquals("2025-12-27", isoDateMinusDays("2026-01-03", 7))
         assertEquals("2025-12-31", isoDateMinusDays("2026-01-01", 1))
