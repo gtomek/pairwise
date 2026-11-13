@@ -27,7 +27,7 @@ data class RateDetailUiState(
     val pair: CurrencyPair = CurrencyPair.Default,
     val latest: PairRate? = null,
     val latestStatus: DetailLoad = DetailLoad.Loading,
-    val period: ChartPeriod = ChartPeriod.M1,
+    val period: ChartPeriod = ChartPeriod.W1,
     val series: List<RatePoint> = emptyList(),
     val stats: SeriesStats? = null,
     val seriesStatus: DetailLoad = DetailLoad.Loading,

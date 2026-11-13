@@ -73,7 +73,7 @@ class RateDetailViewModelTest {
         assertTrue(state.hasChart)
         assertEquals(1.12, state.stats?.high?.rate)
         assertEquals(1.05, state.stats?.low?.rate)
-        assertEquals(listOf(Triple("EUR", "USD", ChartPeriod.M1)), repository.seriesCalls)
+        assertEquals(listOf(Triple("EUR", "USD", ChartPeriod.W1)), repository.seriesCalls)
     }
 
     @Test
@@ -196,7 +196,7 @@ class RateDetailViewModelTest {
 
         val state = model.state.value
         assertEquals(DEFAULT_AMOUNT, state.amount)
-        assertEquals(ChartPeriod.M1, state.period)
+        assertEquals(ChartPeriod.W1, state.period)
         assertTrue(!state.tableOpen)
     }
 
