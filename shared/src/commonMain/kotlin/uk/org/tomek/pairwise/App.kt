@@ -1,6 +1,7 @@
 package uk.org.tomek.pairwise
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,20 +9,43 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import uk.org.tomek.pairwise.di.AppGraph
+import uk.org.tomek.pairwise.ui.PlatformBackHandler
 import uk.org.tomek.pairwise.ui.components.PairwiseAppFrame
+import uk.org.tomek.pairwise.ui.detail.RateDetailScreen
+import uk.org.tomek.pairwise.ui.detail.RateDetailViewModel
 import uk.org.tomek.pairwise.ui.rates.ExchangeRatesScreen
+import uk.org.tomek.pairwise.ui.rates.ExchangeRatesViewModel
+import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
+import uk.org.tomek.pairwise.ui.sheet.PairSheet
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 
 /**
  * Composition root shared by every platform entry point.
  *
- * The graph is created once by the platform and passed down; feature screens own their view
- * models, so this only supplies the graph-backed view model factory, the app theme, the
- * system-bar insets and the width-capped, centred app frame.
+ * The graph is created once by the platform and passed down; this supplies the graph-backed
+ * view model factory, the app theme, the system-bar insets, the width-capped app frame, and
+ * the small amount of navigation the app has: the rates board is the root destination and a
+ * tapped row opens the pair's detail screen.
  */
 @Composable
 fun App(appGraph: AppGraph) {
@@ -29,17 +53,100 @@ fun App(appGraph: AppGraph) {
         LocalMetroViewModelFactory provides appGraph.metroViewModelFactory,
     ) {
         PairwiseTheme {
-            val colors = LocalPairwiseColors.current
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(colors.background)
-                    .windowInsetsPadding(WindowInsets.safeDrawing),
-            ) {
-                PairwiseAppFrame {
-                    ExchangeRatesScreen()
+            PairwiseAppContent()
+        }
+    }
+}
+
+private enum class AppRoute { Rates, Detail }
+
+@Composable
+private fun PairwiseAppContent() {
+    val colors = LocalPairwiseColors.current
+    val ratesViewModel: ExchangeRatesViewModel = metroViewModel()
+    val detailViewModel: RateDetailViewModel = metroViewModel()
+    val ratesState by ratesViewModel.state.collectAsStateWithLifecycle()
+
+    var routeName by rememberSaveable { mutableStateOf(AppRoute.Rates.name) }
+    var sheetVisible by rememberSaveable { mutableStateOf(false) }
+    val route = runCatching { AppRoute.valueOf(routeName) }.getOrDefault(AppRoute.Rates)
+    val saveableStateHolder = rememberSaveableStateHolder()
+
+    val pair = ratesState.pair
+    val deltaPct = when (val data = ratesState as? ExchangeRatesUiState.Data) {
+        null -> null
+        else -> if (pair.base == pair.quote) {
+            0.0
+        } else {
+            data.rates.firstOrNull { it.code == pair.quote }?.deltaPct
+        }
+    }
+
+    fun closeOverlay() {
+        when {
+            sheetVisible -> sheetVisible = false
+            route == AppRoute.Detail -> routeName = AppRoute.Rates.name
+        }
+    }
+
+    PlatformBackHandler(enabled = sheetVisible || route == AppRoute.Detail) { closeOverlay() }
+
+    // Desktop and web have no system back gesture, so Escape closes the top overlay.
+    val rootFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { rootFocus.requestFocus() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .focusRequester(rootFocus)
+            .focusable()
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
+                    val handled = sheetVisible || route == AppRoute.Detail
+                    if (handled) closeOverlay()
+                    handled
+                } else {
+                    false
+                }
+            },
+    ) {
+        PairwiseAppFrame {
+            // Each destination keeps its own saveable UI state (search query, scroll
+            // position) while the other one is on screen.
+            saveableStateHolder.SaveableStateProvider(routeName) {
+                when (route) {
+                    AppRoute.Rates -> ExchangeRatesScreen(
+                        viewModel = ratesViewModel,
+                        onOpenPair = { sheetVisible = true },
+                        onRateClick = { code ->
+                            ratesViewModel.selectQuote(code)
+                            routeName = AppRoute.Detail.name
+                        },
+                    )
+
+                    AppRoute.Detail -> RateDetailScreen(
+                        pair = pair,
+                        deltaPct = deltaPct,
+                        baseName = ratesState.baseCurrencyName,
+                        quoteName = ratesState.quoteCurrencyName,
+                        onBack = { routeName = AppRoute.Rates.name },
+                        onSwap = ratesViewModel::swapPair,
+                        onOpenPair = { sheetVisible = true },
+                        viewModel = detailViewModel,
+                    )
                 }
             }
+        }
+
+        if (sheetVisible) {
+            PairSheet(
+                pair = pair,
+                currencies = ratesState.availableCurrencies,
+                onDismiss = { sheetVisible = false },
+                onPairChange = { next -> ratesViewModel.selectPair(next.base, next.quote) },
+            )
         }
     }
 }

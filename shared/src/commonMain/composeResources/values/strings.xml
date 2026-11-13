@@ -55,4 +55,54 @@
     <string name="month_10">Oct</string>
     <string name="month_11">Nov</string>
     <string name="month_12">Dec</string>
+
+    <string name="rates_error_not_found">This pair isn’t available from the rates service.</string>
+    <string name="rates_error_http">The rates service responded with %1$d. Please try again.</string>
+    <string name="rates_error_network">Could not reach the rates service. Check your connection and try again.</string>
+    <string name="rates_error_generic">Something went wrong while loading rates. Please try again.</string>
+    <string name="detail_back">Rates</string>
+    <string name="detail_pair_title">%1$s / %2$s</string>
+    <string name="detail_pair_names">%1$s to %2$s</string>
+    <string name="detail_direct">1 %1$s = %2$s %3$s</string>
+    <string name="detail_inverse">1 %1$s = %2$s %3$s</string>
+    <string name="detail_chart_title">%1$s / %2$s · %3$s</string>
+    <string name="period_past_week">past week</string>
+    <string name="period_past_month">past month</string>
+    <string name="period_past_three_months">past 3 months</string>
+    <string name="period_past_year">past year</string>
+    <string name="period_past_five_years">past 5 years</string>
+    <string name="chart_loading">Loading history…</string>
+    <string name="chart_empty">Not enough data for this period.</string>
+    <string name="chart_unavailable">Unavailable</string>
+    <string name="chart_help">Interactive chart. Drag or use the left and right arrow keys to inspect a date.</string>
+    <string name="chart_tooltip_rate">1 %1$s = %2$s %3$s</string>
+    <string name="stats_high">High</string>
+    <string name="stats_low">Low</string>
+    <string name="stats_average">Average</string>
+    <string name="stats_spread">Spread</string>
+    <string name="stats_spread_note">%1$s% of low</string>
+    <string name="convert_title">Convert</string>
+    <string name="convert_latest_rate">Latest rate</string>
+    <string name="convert_amount_in">Amount in %1$s</string>
+    <string name="convert_empty">Enter an amount to convert.</string>
+    <string name="convert_invalid">Enter a number, for example 100 or 12.5.</string>
+    <string name="table_show">Show data table</string>
+    <string name="table_hide">Hide data table</string>
+    <string name="table_caption">%1$s/%2$s closes · %3$s</string>
+    <string name="table_date">Date</string>
+    <string name="table_rate">Rate · %1$s</string>
+    <string name="method_note">Frankfurter blends reference rates from central banks and publishes them for working days, usually around 16:00 CET. Weekend and holiday values repeat the previous close. These rates are indicative, not tradeable.</string>
+    <plurals name="chart_note_daily">
+        <item quantity="one">%1$d daily close</item>
+        <item quantity="other">%1$d daily closes</item>
+    </plurals>
+    <plurals name="chart_note_weekly">
+        <item quantity="one">%1$d weekly close</item>
+        <item quantity="other">%1$d weekly closes</item>
+    </plurals>
+    <plurals name="chart_note_monthly">
+        <item quantity="one">%1$d monthly close</item>
+        <item quantity="other">%1$d monthly closes</item>
+    </plurals>
+    <string name="detail_period">1D</string>
 </resources>

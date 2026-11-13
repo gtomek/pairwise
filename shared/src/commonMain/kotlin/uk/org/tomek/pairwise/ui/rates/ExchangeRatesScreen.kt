@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -28,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -90,8 +92,8 @@ import uk.org.tomek.pairwise.ui.format.rememberAppLocale
 import uk.org.tomek.pairwise.ui.format.rememberMonthNames
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
-import uk.org.tomek.pairwise.ui.sheet.PairSheet
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
+import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
@@ -109,16 +111,19 @@ private const val SUMMARY_PANE_WEIGHT = 0.42f
 @Composable
 fun ExchangeRatesScreen(
     modifier: Modifier = Modifier,
+    onOpenPair: () -> Unit = {},
+    onRateClick: (String) -> Unit = {},
     viewModel: ExchangeRatesViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     ExchangeRatesScreen(
         state = state,
-        onPairChange = { pair -> viewModel.selectPair(pair.base, pair.quote) },
         onSwap = viewModel::swapPair,
         onRefresh = viewModel::refresh,
         onRetry = viewModel::retry,
+        onOpenPair = onOpenPair,
+        onRateClick = onRateClick,
         modifier = modifier,
     )
 }
@@ -132,17 +137,17 @@ fun ExchangeRatesScreen(
 @Composable
 internal fun ExchangeRatesScreen(
     state: ExchangeRatesUiState,
-    onPairChange: (CurrencyPair) -> Unit,
     onSwap: () -> Unit,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
+    onOpenPair: () -> Unit,
+    onRateClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = rememberAppLocale()
     val months = rememberMonthNames()
     val widthClass = LocalPairwiseWidthClass.current
 
-    var showPairSheet by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var visibleCount by rememberSaveable { mutableIntStateOf(RATES_PAGE_SIZE) }
 
@@ -155,7 +160,7 @@ internal fun ExchangeRatesScreen(
         RatesAppBar(
             pair = state.pair,
             onSwap = onSwap,
-            onOpenPair = { showPairSheet = true },
+            onOpenPair = onOpenPair,
             swapLabel = stringResource(Res.string.common_swap),
             pairLabel = stringResource(Res.string.sheet_open_pair),
         )
@@ -182,6 +187,7 @@ internal fun ExchangeRatesScreen(
                         locale = locale,
                         onRetry = onRetry,
                         onShowMore = onShowMore,
+                        onRateClick = onRateClick,
                     )
                 }
             }
@@ -232,6 +238,7 @@ internal fun ExchangeRatesScreen(
                             locale = locale,
                             onRetry = onRetry,
                             onShowMore = onShowMore,
+                            onRateClick = onRateClick,
                         )
                     }
                 }
@@ -239,14 +246,6 @@ internal fun ExchangeRatesScreen(
         }
     }
 
-    if (showPairSheet) {
-        PairSheet(
-            pair = state.pair,
-            currencies = state.availableCurrencies,
-            onDismiss = { showPairSheet = false },
-            onPairChange = onPairChange,
-        )
-    }
 }
 
 /** Summary, search and list heading, as lazy items so they scroll with the rates. */
@@ -299,6 +298,7 @@ private fun LazyListScope.bodyItems(
     locale: AppLocale,
     onRetry: () -> Unit,
     onShowMore: () -> Unit,
+    onRateClick: (String) -> Unit,
 ) {
     when (state) {
         is ExchangeRatesUiState.Loading -> {
@@ -362,6 +362,7 @@ private fun LazyListScope.bodyItems(
                             name = state.nameOf(row.code),
                             isSelected = row.code == state.quoteCurrency,
                             locale = locale,
+                            onClick = { onRateClick(row.code) },
                         )
                     }
                 }
@@ -511,6 +512,7 @@ private fun CurrencyRow(
     name: String,
     isSelected: Boolean,
     locale: AppLocale,
+    onClick: () -> Unit,
 ) {
     val colors = LocalPairwiseColors.current
     val rateText = formatRate(row.rate, locale)
@@ -538,6 +540,7 @@ private fun CurrencyRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(if (isSelected) colors.accentSoft else colors.background)
+            .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = description
                 // The highlight is the only visual cue for the quoted row, so it also has
@@ -575,6 +578,12 @@ private fun CurrencyRow(
                 style = PairwiseType.Delta,
             )
         }
+        Icon(
+            imageVector = PairwiseIcons.ChevronRight,
+            contentDescription = null,
+            tint = if (isSelected) colors.accent else colors.faint,
+            modifier = Modifier.size(16.dp),
+        )
     }
 }
 
@@ -635,7 +644,8 @@ private fun ExchangeRatesScreenPreview() {
         Surface(color = LocalPairwiseColors.current.background) {
             ExchangeRatesScreen(
                 state = previewExchangeRatesData(),
-                onPairChange = {},
+                onOpenPair = {},
+                onRateClick = {},
                 onSwap = {},
                 onRefresh = {},
                 onRetry = {},
@@ -651,7 +661,8 @@ private fun ExchangeRatesScreenDarkPreview() {
         Surface(color = LocalPairwiseColors.current.background) {
             ExchangeRatesScreen(
                 state = previewExchangeRatesData(),
-                onPairChange = {},
+                onOpenPair = {},
+                onRateClick = {},
                 onSwap = {},
                 onRefresh = {},
                 onRetry = {},
@@ -669,7 +680,8 @@ private fun ExchangeRatesScreenWidePreview() {
             Surface(color = LocalPairwiseColors.current.background) {
                 ExchangeRatesScreen(
                     state = previewExchangeRatesData(),
-                    onPairChange = {},
+                    onOpenPair = {},
+                    onRateClick = {},
                     onSwap = {},
                     onRefresh = {},
                     onRetry = {},
@@ -686,7 +698,8 @@ private fun ExchangeRatesScreenLoadingPreview() {
         Surface(color = LocalPairwiseColors.current.background) {
             ExchangeRatesScreen(
                 state = previewExchangeRatesLoading(),
-                onPairChange = {},
+                onOpenPair = {},
+                onRateClick = {},
                 onSwap = {},
                 onRefresh = {},
                 onRetry = {},
@@ -702,7 +715,8 @@ private fun ExchangeRatesScreenErrorPreview() {
         Surface(color = LocalPairwiseColors.current.background) {
             ExchangeRatesScreen(
                 state = previewExchangeRatesError(),
-                onPairChange = {},
+                onOpenPair = {},
+                onRateClick = {},
                 onSwap = {},
                 onRefresh = {},
                 onRetry = {},

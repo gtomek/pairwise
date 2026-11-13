@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.resources.Res
 import uk.org.tomek.pairwise.resources.app_name
 import uk.org.tomek.pairwise.resources.app_subtitle
+import uk.org.tomek.pairwise.resources.common_back
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
@@ -171,6 +173,69 @@ fun RatesAppBar(
     }
 }
 
+/** Back affordance for the detail screen: chevron plus the screen it returns to. */
+@Composable
+fun BackButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = stringResource(Res.string.common_back),
+) {
+    val colors = LocalPairwiseColors.current
+
+    Row(
+        modifier = modifier
+            .defaultMinSize(minHeight = 44.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .clickable(onClick = onClick)
+            .padding(end = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = PairwiseIcons.ChevronLeft,
+            contentDescription = null,
+            tint = colors.ink,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(Modifier.width(2.dp))
+        Text(text = label, style = PairwiseType.Button, color = colors.ink)
+    }
+}
+
+/** App bar for the detail screen: back on the left, swap and pair pill on the right. */
+@Composable
+fun DetailAppBar(
+    pair: CurrencyPair,
+    onBack: () -> Unit,
+    onSwap: () -> Unit,
+    onOpenPair: () -> Unit,
+    backLabel: String,
+    swapLabel: String,
+    pairLabel: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(58.dp)
+            .padding(start = 8.dp, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        BackButton(onClick = onBack, label = backLabel)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            BarIconButton(
+                icon = PairwiseIcons.Swap,
+                contentDescription = swapLabel,
+                onClick = onSwap,
+            )
+            PairPill(pair = pair, onClick = onOpenPair, contentDescription = pairLabel)
+        }
+    }
+}
+
 @Preview(name = "Pair Pill")
 @Composable
 private fun PairPillPreview() {
@@ -199,3 +264,33 @@ private fun PairwiseBrandPreview() {
     }
 }
 
+
+@Preview(name = "Back Button")
+@Composable
+private fun BackButtonPreview() {
+    PairwiseTheme {
+        Surface(color = LocalPairwiseColors.current.background) {
+            Box(modifier = Modifier.padding(16.dp)) {
+                BackButton(onClick = {})
+            }
+        }
+    }
+}
+
+@Preview(name = "Detail App Bar")
+@Composable
+private fun DetailAppBarPreview() {
+    PairwiseTheme {
+        Surface(color = LocalPairwiseColors.current.background) {
+            DetailAppBar(
+                pair = CurrencyPair("EUR", "CHF"),
+                onBack = {},
+                onSwap = {},
+                onOpenPair = {},
+                backLabel = "Rates",
+                swapLabel = "Swap from and to currencies",
+                pairLabel = "Open currency pair",
+            )
+        }
+    }
+}

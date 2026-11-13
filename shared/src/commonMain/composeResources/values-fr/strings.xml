@@ -55,4 +55,54 @@
     <string name="month_10">oct.</string>
     <string name="month_11">nov.</string>
     <string name="month_12">déc.</string>
+
+    <string name="rates_error_not_found">Cette paire n’est pas disponible auprès du service de taux.</string>
+    <string name="rates_error_http">Le service de taux a répondu avec le code %1$d. Veuillez réessayer.</string>
+    <string name="rates_error_network">Impossible de joindre le service de taux. Vérifiez votre connexion et réessayez.</string>
+    <string name="rates_error_generic">Une erreur est survenue lors du chargement des taux. Veuillez réessayer.</string>
+    <string name="detail_back">Taux</string>
+    <string name="detail_pair_title">%1$s / %2$s</string>
+    <string name="detail_pair_names">%1$s vers %2$s</string>
+    <string name="detail_direct">1 %1$s = %2$s %3$s</string>
+    <string name="detail_inverse">1 %1$s = %2$s %3$s</string>
+    <string name="detail_chart_title">%1$s / %2$s · %3$s</string>
+    <string name="period_past_week">semaine écoulée</string>
+    <string name="period_past_month">mois écoulé</string>
+    <string name="period_past_three_months">3 derniers mois</string>
+    <string name="period_past_year">année écoulée</string>
+    <string name="period_past_five_years">5 dernières années</string>
+    <string name="chart_loading">Chargement de l’historique…</string>
+    <string name="chart_empty">Données insuffisantes pour cette période.</string>
+    <string name="chart_unavailable">Indisponible</string>
+    <string name="chart_help">Graphique interactif. Faites glisser ou utilisez les flèches gauche et droite pour examiner une date.</string>
+    <string name="chart_tooltip_rate">1 %1$s = %2$s %3$s</string>
+    <string name="stats_high">Plus haut</string>
+    <string name="stats_low">Plus bas</string>
+    <string name="stats_average">Moyenne</string>
+    <string name="stats_spread">Écart</string>
+    <string name="stats_spread_note">%1$s% du plus bas</string>
+    <string name="convert_title">Convertir</string>
+    <string name="convert_latest_rate">Taux actuel</string>
+    <string name="convert_amount_in">Montant en %1$s</string>
+    <string name="convert_empty">Saisissez un montant à convertir.</string>
+    <string name="convert_invalid">Saisissez un nombre, par exemple 100 ou 12,5.</string>
+    <string name="table_show">Afficher le tableau</string>
+    <string name="table_hide">Masquer le tableau</string>
+    <string name="table_caption">Clôtures %1$s/%2$s · %3$s</string>
+    <string name="table_date">Date</string>
+    <string name="table_rate">Taux · %1$s</string>
+    <string name="method_note">Frankfurter combine les taux de référence des banques centrales et les publie les jours ouvrables, généralement vers 16 h CET. Les valeurs du week-end et des jours fériés reprennent la clôture précédente. Ces taux sont indicatifs et ne peuvent pas être négociés.</string>
+    <plurals name="chart_note_daily">
+        <item quantity="one">%1$d clôture quotidienne</item>
+        <item quantity="other">%1$d clôtures quotidiennes</item>
+    </plurals>
+    <plurals name="chart_note_weekly">
+        <item quantity="one">%1$d clôture hebdomadaire</item>
+        <item quantity="other">%1$d clôtures hebdomadaires</item>
+    </plurals>
+    <plurals name="chart_note_monthly">
+        <item quantity="one">%1$d clôture mensuelle</item>
+        <item quantity="other">%1$d clôtures mensuelles</item>
+    </plurals>
+    <string name="detail_period">1 j</string>
 </resources>

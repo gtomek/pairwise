@@ -55,4 +55,54 @@
     <string name="month_10">Okt.</string>
     <string name="month_11">Nov.</string>
     <string name="month_12">Dez.</string>
+
+    <string name="rates_error_not_found">Dieses Paar ist beim Kursdienst nicht verfügbar.</string>
+    <string name="rates_error_http">Der Kursdienst hat mit %1$d geantwortet. Bitte versuche es erneut.</string>
+    <string name="rates_error_network">Der Kursdienst ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="rates_error_generic">Beim Laden der Kurse ist ein Fehler aufgetreten. Bitte versuche es erneut.</string>
+    <string name="detail_back">Kurse</string>
+    <string name="detail_pair_title">%1$s / %2$s</string>
+    <string name="detail_pair_names">%1$s zu %2$s</string>
+    <string name="detail_direct">1 %1$s = %2$s %3$s</string>
+    <string name="detail_inverse">1 %1$s = %2$s %3$s</string>
+    <string name="detail_chart_title">%1$s / %2$s · %3$s</string>
+    <string name="period_past_week">letzte Woche</string>
+    <string name="period_past_month">letzter Monat</string>
+    <string name="period_past_three_months">letzte 3 Monate</string>
+    <string name="period_past_year">letztes Jahr</string>
+    <string name="period_past_five_years">letzte 5 Jahre</string>
+    <string name="chart_loading">Verlauf wird geladen…</string>
+    <string name="chart_empty">Nicht genug Daten für diesen Zeitraum.</string>
+    <string name="chart_unavailable">Nicht verfügbar</string>
+    <string name="chart_help">Interaktives Diagramm. Ziehe oder nutze die Pfeiltasten links und rechts, um ein Datum zu prüfen.</string>
+    <string name="chart_tooltip_rate">1 %1$s = %2$s %3$s</string>
+    <string name="stats_high">Hoch</string>
+    <string name="stats_low">Tief</string>
+    <string name="stats_average">Durchschnitt</string>
+    <string name="stats_spread">Spanne</string>
+    <string name="stats_spread_note">%1$s% vom Tief</string>
+    <string name="convert_title">Umgerechnet</string>
+    <string name="convert_latest_rate">Aktueller Kurs</string>
+    <string name="convert_amount_in">Betrag in %1$s</string>
+    <string name="convert_empty">Gib einen Betrag zum Umgerechnen ein.</string>
+    <string name="convert_invalid">Gib eine Zahl ein, zum Beispiel 100 oder 12,5.</string>
+    <string name="table_show">Datentabelle anzeigen</string>
+    <string name="table_hide">Datentabelle ausblenden</string>
+    <string name="table_caption">Schlusskurse %1$s/%2$s · %3$s</string>
+    <string name="table_date">Datum</string>
+    <string name="table_rate">Kurs · %1$s</string>
+    <string name="method_note">Frankfurter kombiniert Referenzkurse von Zentralbanken und veröffentlicht sie an Werktagen, meist gegen 16:00 MEZ. Am Wochenende und an Feiertagen gilt der vorherige Schlusskurs. Diese Kurse sind Richtwerte und nicht handelbar.</string>
+    <plurals name="chart_note_daily">
+        <item quantity="one">%1$d Tagesschlusskurs</item>
+        <item quantity="other">%1$d Tagesschlusskurse</item>
+    </plurals>
+    <plurals name="chart_note_weekly">
+        <item quantity="one">%1$d Wochenschlusskurs</item>
+        <item quantity="other">%1$d Wochenschlusskurse</item>
+    </plurals>
+    <plurals name="chart_note_monthly">
+        <item quantity="one">%1$d Monatsschlusskurs</item>
+        <item quantity="other">%1$d Monatsschlusskurse</item>
+    </plurals>
+    <string name="detail_period">1 T</string>
 </resources>

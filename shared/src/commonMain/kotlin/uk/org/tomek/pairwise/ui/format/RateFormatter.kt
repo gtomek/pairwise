@@ -3,6 +3,8 @@ package uk.org.tomek.pairwise.ui.format
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.intl.Locale
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.log10
 import kotlin.math.round
 
 /**
@@ -45,6 +47,31 @@ fun formatRate(value: Double, locale: AppLocale = AppLocale.English): String {
         else -> 6 to 10
     }
     return formatDecimal(value, min, max, locale)
+}
+
+fun formatConverted(value: Double, locale: AppLocale = AppLocale.English): String {
+    if (!value.isFinite()) return "—"
+    val absolute = abs(value)
+
+    val (min, max) = when {
+        absolute >= 1 -> 2 to 2
+        absolute >= 0.01 -> 2 to 4
+        absolute >= 0.0001 -> 4 to 6
+        else -> 6 to 10
+    }
+    return formatDecimal(value, min, max, locale)
+}
+
+fun formatAxisValue(value: Double, step: Double, locale: AppLocale = AppLocale.English): String {
+    if (!value.isFinite()) return "—"
+    if (value == 0.0) return "0"
+
+    val absolute = abs(value)
+    var decimals = if (absolute >= 100) 1 else 2
+    if (step.isFinite() && step > 0) {
+        decimals = ceil(-log10(step)).toInt().coerceIn(0, 6)
+    }
+    return formatDecimal(value, decimals, decimals, locale, grouping = absolute >= 1000)
 }
 
 fun formatDelta(pct: Double?, locale: AppLocale = AppLocale.English): String {

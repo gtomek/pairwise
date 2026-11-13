@@ -1,0 +1,190 @@
+package uk.org.tomek.pairwise.ui.detail
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlin.time.Clock
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import uk.org.tomek.pairwise.domain.model.CurrencyPair
+import uk.org.tomek.pairwise.domain.model.PairRate
+import uk.org.tomek.pairwise.domain.model.RatePoint
+import uk.org.tomek.pairwise.domain.rates.ChartPeriod
+import uk.org.tomek.pairwise.domain.rates.RatesError
+import uk.org.tomek.pairwise.domain.rates.SeriesStatsCalculator
+import uk.org.tomek.pairwise.domain.rates.asRatesError
+import uk.org.tomek.pairwise.domain.rates.windowEndingAt
+import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
+
+@Inject
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
+class RateDetailViewModel(
+    private val repository: ExchangeRatesRepository,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(RateDetailUiState())
+    val state: StateFlow<RateDetailUiState> = _state.asStateFlow()
+
+    private var job: Job? = null
+
+    /** Called when the detail screen is opened; resets the transient controls. */
+    fun open(pair: CurrencyPair) {
+        job?.cancel()
+        _state.value = RateDetailUiState(pair = pair)
+        load(pair)
+    }
+
+    /** Called when the pair changes while the detail screen is already open. */
+    fun updatePair(pair: CurrencyPair) {
+        if (pair == _state.value.pair) return
+        job?.cancel()
+        _state.update {
+            it.copy(
+                pair = pair,
+                latest = null,
+                latestStatus = DetailLoad.Loading,
+                series = emptyList(),
+                stats = null,
+                seriesStatus = DetailLoad.Loading,
+            )
+        }
+        load(pair)
+    }
+
+    fun selectPeriod(period: ChartPeriod) {
+        if (period == _state.value.period) return
+        job?.cancel()
+        _state.update {
+            it.copy(
+                period = period,
+                series = emptyList(),
+                stats = null,
+                seriesStatus = DetailLoad.Loading,
+            )
+        }
+        loadSeries(_state.value.pair, period, _state.value.latest?.date)
+    }
+
+    fun retry() {
+        job?.cancel()
+        _state.update {
+            it.copy(
+                latest = null,
+                latestStatus = DetailLoad.Loading,
+                series = emptyList(),
+                stats = null,
+                seriesStatus = DetailLoad.Loading,
+            )
+        }
+        load(_state.value.pair)
+    }
+
+    fun onAmountChange(amount: String) {
+        _state.update { it.copy(amount = amount) }
+    }
+
+    fun toggleTable() {
+        _state.update { it.copy(tableOpen = !it.tableOpen) }
+    }
+
+    private fun load(pair: CurrencyPair) {
+        job = viewModelScope.launch {
+            if (pair.base == pair.quote) {
+                // A currency against itself needs no request and cannot fail.
+                val latest = PairRate(base = pair.base, quote = pair.quote, date = today(), rate = 1.0)
+                _state.update {
+                    it.copy(latest = latest, latestStatus = DetailLoad.Loaded)
+                }
+                loadSeries(pair, _state.value.period, latest.date)
+                return@launch
+            }
+
+            val result = repository.getRate(pair.base, pair.quote)
+            ensureActive()
+
+            val latest = result.getOrNull()
+            if (latest == null) {
+                // Without the latest rate the chart has no end date and the two requests
+                // would fail together anyway, so report the failure once.
+                val error = result.exceptionOrNull().toRatesError()
+                _state.update {
+                    it.copy(
+                        latest = null,
+                        latestStatus = DetailLoad.Failed(error),
+                        series = emptyList(),
+                        stats = null,
+                        seriesStatus = DetailLoad.Failed(error),
+                    )
+                }
+                return@launch
+            }
+
+            _state.update { it.copy(latest = latest, latestStatus = DetailLoad.Loaded) }
+            loadSeries(pair, _state.value.period, latest.date)
+        }
+    }
+
+    private fun loadSeries(
+        pair: CurrencyPair,
+        period: ChartPeriod,
+        endDate: LocalDate? = null,
+    ) {
+        val end = endDate ?: _state.value.latest?.date ?: today()
+
+        job = viewModelScope.launch {
+            if (pair.base == pair.quote) {
+                // A currency against itself is a flat line; no request can improve on that.
+                val window = period.windowEndingAt(end)
+                applySeries(
+                    listOf(
+                        RatePoint(window.start, 1.0),
+                        RatePoint(window.end, 1.0),
+                    ),
+                )
+                return@launch
+            }
+
+            val result = repository.getSeries(pair.base, pair.quote, period, end)
+            ensureActive()
+
+            val points = result.getOrNull()
+            if (points != null) {
+                applySeries(points)
+            } else {
+                _state.update {
+                    it.copy(
+                        series = emptyList(),
+                        stats = null,
+                        seriesStatus = DetailLoad.Failed(result.exceptionOrNull().toRatesError()),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun applySeries(points: List<RatePoint>) {
+        _state.update {
+            it.copy(
+                series = points,
+                stats = SeriesStatsCalculator.calculate(points),
+                seriesStatus = DetailLoad.Loaded,
+            )
+        }
+    }
+
+    private fun today(): LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
+}
+
+private fun Throwable?.toRatesError(): RatesError = this?.asRatesError() ?: RatesError.Unknown

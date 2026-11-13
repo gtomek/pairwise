@@ -16,7 +16,10 @@ import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.DEFAULT_BASE_CURRENCY
 import uk.org.tomek.pairwise.domain.model.DEFAULT_QUOTE_CURRENCY
 import uk.org.tomek.pairwise.domain.model.ExchangeRates
+import uk.org.tomek.pairwise.domain.model.PairRate
+import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.domain.model.TimeseriesRates
+import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.pairwise.persistence.InMemoryKeyValueStore
 import uk.org.tomek.pairwise.persistence.PairPreferences
@@ -572,6 +575,16 @@ private class FakeExchangeRatesRepository(
         currenciesRequests += 1
         return currenciesResult
     }
+
+    override suspend fun getRate(base: String, quote: String): Result<PairRate> =
+        error("getRate is not used by this test")
+
+    override suspend fun getSeries(
+        base: String,
+        quote: String,
+        period: ChartPeriod,
+        endDate: LocalDate,
+    ): Result<List<RatePoint>> = error("getSeries is not used by this test")
 
     override suspend fun getBoard(base: String): Result<List<BoardRate>> {
         requestedBases += base

@@ -74,6 +74,9 @@ kotlin {
             api(libs.metro.viewmodel)
             implementation(libs.metro.viewmodel.compose)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)

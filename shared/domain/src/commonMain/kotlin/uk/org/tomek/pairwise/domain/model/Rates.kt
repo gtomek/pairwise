@@ -20,3 +20,9 @@ data class BoardRate(
     val date: LocalDate,
     val deltaPct: Double?,
 )
+
+/** One point on the rate history chart. */
+data class RatePoint(
+    val date: LocalDate,
+    val rate: Double,
+)

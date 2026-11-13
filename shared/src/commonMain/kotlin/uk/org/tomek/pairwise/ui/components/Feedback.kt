@@ -21,12 +21,26 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import uk.org.tomek.pairwise.domain.rates.RatesError
 import uk.org.tomek.pairwise.resources.Res
 import uk.org.tomek.pairwise.resources.common_retry
+import uk.org.tomek.pairwise.resources.rates_error_generic
+import uk.org.tomek.pairwise.resources.rates_error_http
+import uk.org.tomek.pairwise.resources.rates_error_network
+import uk.org.tomek.pairwise.resources.rates_error_not_found
 import uk.org.tomek.pairwise.resources.rates_source_prefix
 import uk.org.tomek.pairwise.resources.rates_source_suffix
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
+
+/** Localizes a typed rates failure; no display text is stored in the domain layer. */
+@Composable
+fun RatesError.message(): String = when (this) {
+    RatesError.Network -> stringResource(Res.string.rates_error_network)
+    RatesError.NotFound -> stringResource(Res.string.rates_error_not_found)
+    is RatesError.Http -> stringResource(Res.string.rates_error_http, status)
+    RatesError.Unknown -> stringResource(Res.string.rates_error_generic)
+}
 
 @Composable
 fun InlineNote(

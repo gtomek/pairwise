@@ -10,6 +10,11 @@ import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApi
 import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApiImpl
 import uk.org.tomek.pairwise.networking.model.FrankfurterCurrencyResponse
 import uk.org.tomek.pairwise.networking.model.FrankfurterRateResponse
+import uk.org.tomek.pairwise.domain.model.PairRate
+import uk.org.tomek.pairwise.domain.model.RatePoint
+import uk.org.tomek.pairwise.domain.rates.ChartPeriod
+import uk.org.tomek.pairwise.domain.rates.RatesError
+import uk.org.tomek.pairwise.domain.rates.asRatesError
 import uk.org.tomek.pairwise.networking.repository.ExchangeRatesRepositoryImpl
 import uk.org.tomek.pairwise.networking.repository.isoDateMinusDays
 import kotlin.getOrThrow
@@ -346,6 +351,96 @@ class ExchangeRatesRepositoryImplTest {
         assertFailsWith<CancellationException> {
             repository.getCurrencies()
         }
+    }
+
+    @Test
+    fun testGetRateMapsThePairEndpoint() = runTest {
+        val client = createHttpClient(MockEngine { request ->
+            assertEquals("/v2/rate/EUR/CHF", request.url.encodedPath)
+            respondJson("""{"date":"2026-11-12","base":"EUR","quote":"CHF","rate":0.92323}""")
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val rate = repository.getRate("EUR", "CHF").getOrThrow()
+
+        assertEquals(
+            PairRate("EUR", "CHF", LocalDate(2026, 11, 12), 0.92323),
+            rate,
+        )
+    }
+
+    @Test
+    fun testGetSeriesRequestsThePeriodWindowAndFiltersTheQuote() = runTest {
+        val client = createHttpClient(MockEngine { request ->
+            assertEquals("2026-10-06", request.url.parameters["from"])
+            assertEquals("2026-11-06", request.url.parameters["to"])
+            assertEquals("CHF", request.url.parameters["quotes"])
+            assertNull(request.url.parameters["group"])
+            respondJson(
+                """
+                [
+                  {"date":"2026-11-06","base":"EUR","quote":"CHF","rate":0.9231},
+                  {"date":"2026-10-06","base":"EUR","quote":"CHF","rate":0.9180},
+                  {"date":"2026-11-05","base":"EUR","quote":"USD","rate":1.11},
+                  {"date":"not-a-date","base":"EUR","quote":"CHF","rate":1.0}
+                ]
+                """.trimIndent(),
+            )
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val points = repository
+            .getSeries("EUR", "CHF", ChartPeriod.M1, LocalDate(2026, 11, 6))
+            .getOrThrow()
+
+        assertEquals(
+            listOf(
+                RatePoint(LocalDate(2026, 10, 6), 0.9180),
+                RatePoint(LocalDate(2026, 11, 6), 0.9231),
+            ),
+            points,
+        )
+    }
+
+    @Test
+    fun testGetSeriesSendsTheGroupForLongRanges() = runTest {
+        val client = createHttpClient(MockEngine { request ->
+            assertEquals("2021-11-06", request.url.parameters["from"])
+            assertEquals("month", request.url.parameters["group"])
+            respondJson(
+                """[{"date":"2026-11-01","base":"EUR","quote":"CHF","rate":0.92}]""",
+            )
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val points = repository
+            .getSeries("EUR", "CHF", ChartPeriod.Y5, LocalDate(2026, 11, 6))
+            .getOrThrow()
+
+        assertEquals(1, points.size)
+    }
+
+    @Test
+    fun testNotFoundIsReportedAsATypedError() = runTest {
+        val client = createHttpClient(MockEngine {
+            respond(
+                content = """{"status":404,"message":"not found"}""",
+                status = HttpStatusCode.NotFound,
+                headers = io.ktor.http.headersOf(
+                    io.ktor.http.HttpHeaders.ContentType,
+                    "application/json",
+                ),
+            )
+        })
+        val repository = ExchangeRatesRepositoryImpl(FrankfurterApiImpl(client))
+
+        val result = repository.getRate("EUR", "XYZ")
+
+        assertTrue(result.isFailure)
+        assertEquals(
+            RatesError.NotFound,
+            checkNotNull(result.exceptionOrNull()).asRatesError(),
+        )
     }
 
     @Test

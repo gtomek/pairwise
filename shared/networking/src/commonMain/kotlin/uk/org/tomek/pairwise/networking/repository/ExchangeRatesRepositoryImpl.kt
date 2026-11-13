@@ -4,14 +4,25 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.ServerResponseException
+import io.ktor.http.HttpStatusCode
+import kotlinx.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.datetime.LocalDate
 import uk.org.tomek.pairwise.domain.model.BoardRate
 import uk.org.tomek.pairwise.domain.model.Currency
 import uk.org.tomek.pairwise.domain.model.ExchangeRates
 import uk.org.tomek.pairwise.domain.model.PairRate
+import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.domain.model.TimeseriesRates
 import uk.org.tomek.pairwise.domain.rates.BoardBuilder
+import uk.org.tomek.pairwise.domain.rates.ChartPeriod
+import uk.org.tomek.pairwise.domain.rates.RatesError
+import uk.org.tomek.pairwise.domain.rates.RatesException
+import uk.org.tomek.pairwise.domain.rates.windowEndingAt
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApi
 import uk.org.tomek.pairwise.networking.model.FrankfurterRateResponse
@@ -43,6 +54,40 @@ class ExchangeRatesRepositoryImpl(
                     name = currency.name.ifBlank { currency.isoCode },
                 )
             }
+        }
+
+    override suspend fun getRate(base: String, quote: String): Result<PairRate> =
+        runCatchingCancelable {
+            val dto = api.getRate(base, quote)
+            PairRate(
+                base = dto.base,
+                quote = dto.quote,
+                date = LocalDate.parse(dto.date),
+                rate = dto.rate,
+            )
+        }
+
+    override suspend fun getSeries(
+        base: String,
+        quote: String,
+        period: ChartPeriod,
+        endDate: LocalDate,
+    ): Result<List<RatePoint>> =
+        runCatchingCancelable {
+            val window = period.windowEndingAt(endDate)
+            api.getRates(
+                from = window.start.toString(),
+                to = window.end.toString(),
+                base = base,
+                quotes = listOf(quote),
+                group = window.group?.apiValue,
+            ).mapNotNull { row ->
+                if (row.quote != quote) return@mapNotNull null
+                val parsed = row.toPairRate(base) ?: return@mapNotNull null
+                RatePoint(date = parsed.date, rate = parsed.rate)
+            }
+                .sortedBy { it.date }
+                .distinctBy { it.date }
         }
 
     override suspend fun getLatestRates(
@@ -197,6 +242,18 @@ private inline fun <T> runCatchingCancelable(block: () -> T): Result<T> {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Result.failure(e)
+        Result.failure(RatesException(e.toRatesError(), e))
     }
+}
+
+/** Maps transport failures to the typed errors the screens localize. */
+private fun Throwable.toRatesError(): RatesError = when (this) {
+    is ClientRequestException ->
+        if (response.status == HttpStatusCode.NotFound) RatesError.NotFound
+        else RatesError.Http(response.status.value)
+
+    is ServerResponseException -> RatesError.Http(response.status.value)
+    is HttpRequestTimeoutException, is ConnectTimeoutException -> RatesError.Network
+    is IOException -> RatesError.Network
+    else -> RatesError.Unknown
 }

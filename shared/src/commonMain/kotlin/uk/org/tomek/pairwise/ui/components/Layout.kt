@@ -1,9 +1,15 @@
 package uk.org.tomek.pairwise.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
@@ -12,10 +18,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
+import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
 /**
  * How much horizontal room the window has, using the Material 3 window size class cut-offs.
@@ -83,6 +91,61 @@ fun PairwiseAppFrame(
     }
 }
 
+@Composable
+fun SectionHeader(
+    title: String,
+    note: String?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalPairwiseColors.current
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text = title, style = PairwiseType.ChartTitle, color = colors.ink)
+        if (note != null) {
+            Text(
+                text = note.uppercase(),
+                style = PairwiseType.SectionNote,
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** One quarter of the 2×2 statistics block. */
+@Composable
+fun StatCell(
+    label: String,
+    value: String,
+    note: String,
+    modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+) {
+    val colors = LocalPairwiseColors.current
+
+    Column(
+        modifier = modifier.padding(vertical = 12.dp),
+        horizontalAlignment = horizontalAlignment,
+    ) {
+        Text(text = label.uppercase(), style = PairwiseType.StatLabel, color = colors.muted)
+        Spacer(Modifier.height(4.dp))
+        Text(text = value, style = PairwiseType.StatValue, color = colors.ink, maxLines = 1)
+        Spacer(Modifier.height(1.dp))
+        Text(
+            text = note,
+            style = PairwiseType.StatNote,
+            color = colors.muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 @Preview(name = "Pairwise App Frame")
 @Composable
 private fun PairwiseAppFramePreview() {
@@ -99,6 +162,26 @@ private fun PairwiseAppFramePreview() {
                     color = LocalPairwiseColors.current.ink,
                 )
             }
+        }
+    }
+}
+
+@Preview(name = "Section Header")
+@Composable
+private fun SectionHeaderPreview() {
+    PairwiseTheme {
+        Box(modifier = Modifier.background(LocalPairwiseColors.current.background).padding(16.dp)) {
+            SectionHeader(title = "Convert", note = "Latest rate")
+        }
+    }
+}
+
+@Preview(name = "Stat Cell")
+@Composable
+private fun StatCellPreview() {
+    PairwiseTheme {
+        Box(modifier = Modifier.background(LocalPairwiseColors.current.background).padding(16.dp)) {
+            StatCell(label = "High", value = "1.1234", note = "6 Nov 2026")
         }
     }
 }
