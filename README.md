@@ -50,14 +50,22 @@ and its change since the previous observation.
 
 Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- Android widget tests: `./gradlew :androidWidget:testDebugUnitTest`
-- Desktop tests: `./gradlew :shared:jvmTest`
+- Shared Compose UI tests (desktop runner): `./gradlew :shared:jvmTest`
+- Android host tests: `./gradlew :shared:testAndroidHostTest`
+- Android widget unit tests, including Glance content tests:
+  `./gradlew :androidWidget:testDebugUnitTest`
+- Android app instrumentation tests (requires a device or emulator):
+  `./gradlew :androidApp:connectedDebugAndroidTest`
+- Android widget instrumentation tests (requires a device or emulator):
+  `./gradlew :androidWidget:connectedDebugAndroidTest`
 - Web tests:
   - Wasm target: `./gradlew :shared:wasmJsTest`
   - JS target: `./gradlew :shared:jsTest`
 - iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
 - iOS widget formatter tests: run the `PairwiseWidgetTests` scheme in Xcode
+
+When more than one Android device is attached, set `ANDROID_SERIAL` for the instrumentation
+tasks, for example `ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest`.
 
 ---
 

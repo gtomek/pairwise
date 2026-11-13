@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,6 +68,7 @@ import uk.org.tomek.pairwise.resources.sheet_to
 import uk.org.tomek.pairwise.ui.components.BarIconButton
 import uk.org.tomek.pairwise.ui.components.PairwiseSearchField
 import uk.org.tomek.pairwise.ui.rates.model.CurrencyOption
+import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
@@ -210,7 +212,11 @@ private fun PairOverview(
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(12.dp)
 
-    Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
+    Column(
+        modifier = Modifier
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
+            .testTag(TestTags.Sheet),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -249,6 +255,7 @@ private fun PairOverview(
                 name = nameOf(pair.base),
                 onClick = { onChooseRole(SheetRole.From) },
                 shape = shape,
+                testTag = TestTags.SheetFrom,
             )
             RoleRow(
                 label = stringResource(Res.string.sheet_to),
@@ -256,6 +263,7 @@ private fun PairOverview(
                 name = nameOf(pair.quote),
                 onClick = { onChooseRole(SheetRole.To) },
                 shape = shape,
+                testTag = TestTags.SheetTo,
             )
         }
 
@@ -266,6 +274,7 @@ private fun PairOverview(
                 .height(48.dp)
                 .clip(shape)
                 .background(colors.accent)
+                .testTag(TestTags.SheetDone)
                 .clickable(onClick = onDone),
             contentAlignment = Alignment.Center,
         ) {
@@ -285,6 +294,7 @@ private fun RoleRow(
     name: String,
     onClick: () -> Unit,
     shape: RoundedCornerShape,
+    testTag: String? = null,
 ) {
     val colors = LocalPairwiseColors.current
 
@@ -292,6 +302,7 @@ private fun RoleRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 70.dp)
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .clip(shape)
             .border(1.dp, colors.line, shape)
             .background(colors.surface)
@@ -353,7 +364,11 @@ private fun CurrencyPicker(
     val visible = if (query.isBlank()) matches.take(visibleCount) else matches
     val canShowAll = query.isBlank() && matches.size > visibleCount
 
-    Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
+    Column(
+        modifier = Modifier
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
+            .testTag(TestTags.Sheet),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -365,6 +380,7 @@ private fun CurrencyPicker(
                 icon = PairwiseIcons.ChevronLeft,
                 contentDescription = stringResource(Res.string.common_back),
                 onClick = onBack,
+                modifier = Modifier.testTag(TestTags.SheetBack),
             )
             Text(
                 text = title,
@@ -383,6 +399,7 @@ private fun CurrencyPicker(
             onValueChange = onQueryChange,
             label = stringResource(Res.string.rates_search_label),
             placeholder = stringResource(Res.string.rates_search_placeholder),
+            testTag = TestTags.SheetSearch,
         )
         Spacer(Modifier.height(6.dp))
 
@@ -440,6 +457,7 @@ private fun PickerRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 54.dp)
+            .testTag(TestTags.sheetCurrency(currency.code))
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,

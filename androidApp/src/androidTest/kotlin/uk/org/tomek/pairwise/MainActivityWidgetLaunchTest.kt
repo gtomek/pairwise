@@ -1,0 +1,106 @@
+package uk.org.tomek.pairwise
+
+import android.content.Context
+import android.content.Intent
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import uk.org.tomek.pairwise.ui.testing.TestTags
+import uk.org.tomek.pairwise.widget.WidgetDeepLink
+
+@RunWith(AndroidJUnit4::class)
+class MainActivityWidgetLaunchTest {
+
+    @get:Rule
+    val composeRule = createEmptyComposeRule()
+
+    private val context: Context
+        get() = ApplicationProvider.getApplicationContext()
+
+    @Test
+    fun normalLaunchStartsOnTheRatesBoard() {
+        val scenario = ActivityScenario.launch<MainActivity>(launchIntent())
+
+        scenario.use { scenario ->
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.RatesScreen)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeRule.onNodeWithTag(TestTags.RatesScreen).assertExists()
+            composeRule.onNodeWithTag(TestTags.DetailScreen).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun widgetIntentOpensDetailForTheConfiguredPair() {
+        val scenario = ActivityScenario.launch<MainActivity>(widgetIntent(openDetail = true))
+
+        scenario.use { scenario ->
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.DetailScreen)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeRule.onNodeWithTag(TestTags.DetailScreen).assertExists()
+        }
+    }
+
+    @Test
+    fun widgetIntentWithoutDetailFlagStaysOnTheBoard() {
+        val scenario = ActivityScenario.launch<MainActivity>(widgetIntent(openDetail = false))
+
+        scenario.use { scenario ->
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.RatesScreen)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeRule.onNodeWithTag(TestTags.RatesScreen).assertExists()
+            composeRule.onNodeWithTag(TestTags.DetailScreen).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun newWidgetIntentWhileRunningOpensDetail() {
+        val scenario = ActivityScenario.launch<MainActivity>(launchIntent())
+
+        scenario.use { scenario ->
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.RatesScreen)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+
+            scenario.onActivity { activity ->
+                // MainActivity is singleTop, so this is delivered through onNewIntent.
+                activity.startActivity(
+                    widgetIntent(openDetail = true)
+                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                )
+            }
+
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.DetailScreen)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeRule.onNodeWithTag(TestTags.DetailScreen).assertExists()
+        }
+    }
+
+    private fun launchIntent(): Intent = Intent(context, MainActivity::class.java)
+
+    private fun widgetIntent(openDetail: Boolean): Intent =
+        launchIntent().apply {
+            putExtra(WidgetDeepLink.EXTRA_BASE, "GBP")
+            putExtra(WidgetDeepLink.EXTRA_QUOTE, "CHF")
+            putExtra(WidgetDeepLink.EXTRA_OPEN_DETAIL, openDetail)
+        }
+}

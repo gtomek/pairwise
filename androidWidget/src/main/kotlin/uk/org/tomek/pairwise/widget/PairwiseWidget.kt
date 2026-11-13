@@ -115,7 +115,7 @@ class PairwiseWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun PairwiseWidgetContent(
+internal fun PairwiseWidgetContent(
     context: Context,
     pair: CurrencyPair,
     snapshot: PairSnapshot?,
@@ -207,7 +207,7 @@ private fun PairwiseWidgetContent(
 }
 
 @Composable
-private fun CompactContent(
+internal fun CompactContent(
     pair: CurrencyPair,
     rate: String,
     delta: String,
@@ -226,7 +226,7 @@ private fun CompactContent(
 }
 
 @Composable
-private fun SmallContent(
+internal fun SmallContent(
     pair: CurrencyPair,
     rate: String,
     delta: String,
@@ -241,7 +241,7 @@ private fun SmallContent(
 }
 
 @Composable
-private fun MediumContent(
+internal fun MediumContent(
     pair: CurrencyPair,
     rate: String,
     delta: String,

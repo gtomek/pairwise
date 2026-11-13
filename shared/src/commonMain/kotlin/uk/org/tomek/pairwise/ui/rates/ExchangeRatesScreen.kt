@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -92,6 +93,7 @@ import uk.org.tomek.pairwise.ui.format.rememberAppLocale
 import uk.org.tomek.pairwise.ui.format.rememberMonthNames
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
+import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
@@ -156,7 +158,7 @@ internal fun ExchangeRatesScreen(
     val onQueryChange = { value: String -> query = value }
     val onShowMore = { visibleCount += RATES_PAGE_SIZE }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize().testTag(TestTags.RatesScreen)) {
         RatesAppBar(
             pair = state.pair,
             onSwap = onSwap,
@@ -171,7 +173,7 @@ internal fun ExchangeRatesScreen(
                 onRefresh = onRefresh,
                 modifier = Modifier.weight(1f),
             ) {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(modifier = Modifier.fillMaxSize().testTag(TestTags.RatesList)) {
                     headerItems(
                         state = state,
                         data = data,
@@ -230,7 +232,7 @@ internal fun ExchangeRatesScreen(
                     onRefresh = onRefresh,
                     modifier = Modifier.weight(1f - SUMMARY_PANE_WEIGHT).fillMaxHeight(),
                 ) {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(modifier = Modifier.fillMaxSize().testTag(TestTags.RatesList)) {
                         bodyItems(
                             state = state,
                             query = query,
@@ -277,6 +279,7 @@ private fun LazyListScope.headerItems(
                 label = stringResource(Res.string.rates_search_label),
                 placeholder = stringResource(Res.string.rates_search_placeholder),
                 modifier = Modifier.padding(horizontal = 16.dp),
+                testTag = TestTags.RatesSearch,
             )
         }
     }
@@ -325,6 +328,7 @@ private fun LazyListScope.bodyItems(
                     title = stringResource(Res.string.rates_error_title),
                     message = stringResource(Res.string.rates_error_load),
                     onRetry = onRetry,
+                    retryTestTag = TestTags.RatesRetry,
                 )
             }
         }
@@ -336,6 +340,7 @@ private fun LazyListScope.bodyItems(
                         title = stringResource(Res.string.rates_error_title),
                         message = stringResource(Res.string.rates_error_refresh),
                         onRetry = onRetry,
+                        retryTestTag = TestTags.RatesRetry,
                     )
                 }
             }
@@ -540,6 +545,7 @@ private fun CurrencyRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(if (isSelected) colors.accentSoft else colors.background)
+            .testTag(TestTags.rateRow(row.code))
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = description
@@ -595,6 +601,7 @@ private fun ShowMoreButton(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.background)
+            .testTag(TestTags.RatesShowMore)
             .clickable(onClick = onClick)
             .padding(vertical = 2.dp),
         contentAlignment = Alignment.Center,

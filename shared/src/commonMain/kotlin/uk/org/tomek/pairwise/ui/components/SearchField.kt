@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +45,7 @@ fun PairwiseSearchField(
     label: String,
     placeholder: String,
     modifier: Modifier = Modifier,
+    testTag: String? = null,
 ) {
     val colors = LocalPairwiseColors.current
     var focused by remember { mutableStateOf(false) }
@@ -68,6 +70,7 @@ fun PairwiseSearchField(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(44.dp)
+                .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
                 .semantics { contentDescription = label }
                 .onFocusChanged { focused = it.isFocused }
                 .border(1.dp, borderColor, shape)

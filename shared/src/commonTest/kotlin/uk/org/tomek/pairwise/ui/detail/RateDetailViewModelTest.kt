@@ -15,18 +15,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import uk.org.tomek.pairwise.domain.model.BoardRate
-import uk.org.tomek.pairwise.domain.model.Currency
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
-import uk.org.tomek.pairwise.domain.model.ExchangeRates
 import uk.org.tomek.pairwise.domain.model.PairRate
-import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.RatePoint
-import uk.org.tomek.pairwise.domain.model.TimeseriesRates
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.rates.RatesError
 import uk.org.tomek.pairwise.domain.rates.RatesException
-import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
+import uk.org.tomek.pairwise.testing.FakeDetailRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RateDetailViewModelTest {
@@ -281,60 +276,4 @@ class RateDetailViewModelTest {
         assertTrue(state.seriesEmpty)
         assertNull(state.stats)
     }
-}
-
-private class FakeDetailRepository(
-    var rate: Result<PairRate> = Result.success(PairRate("EUR", "USD", LocalDate(2026, 11, 6), 1.10)),
-    var series: Result<List<RatePoint>> = Result.success(emptyList()),
-) : ExchangeRatesRepository {
-
-    val rateCalls = mutableListOf<Pair<String, String>>()
-    val seriesCalls = mutableListOf<Triple<String, String, ChartPeriod>>()
-    val seriesEndDates = mutableListOf<LocalDate>()
-
-    override suspend fun getCurrencies(): Result<List<Currency>> =
-        Result.success(emptyList())
-
-    override suspend fun getRate(base: String, quote: String): Result<PairRate> {
-        rateCalls += base to quote
-        return rate
-    }
-
-    override suspend fun getBoard(base: String): Result<List<BoardRate>> =
-        Result.success(emptyList())
-
-    override suspend fun getSnapshot(
-        base: String,
-        quote: String,
-        endDate: LocalDate,
-    ): Result<PairSnapshot> = error("getSnapshot is not used by this test")
-
-    override suspend fun getSeries(
-        base: String,
-        quote: String,
-        period: ChartPeriod,
-        endDate: LocalDate,
-    ): Result<List<RatePoint>> {
-        seriesCalls += Triple(base, quote, period)
-        seriesEndDates += endDate
-        return series
-    }
-
-    override suspend fun getLatestRates(
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> = error("getLatestRates is not used by this test")
-
-    override suspend fun getHistoricalRates(
-        date: String,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> = error("getHistoricalRates is not used by this test")
-
-    override suspend fun getTimeseriesRates(
-        startDate: String,
-        endDate: String?,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<TimeseriesRates> = error("getTimeseriesRates is not used by this test")
 }

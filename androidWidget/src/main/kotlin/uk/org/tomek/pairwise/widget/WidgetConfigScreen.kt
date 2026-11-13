@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,12 +95,14 @@ internal fun WidgetConfigScreen(
                     selected = base,
                     currencies = currencies,
                     onSelect = { base = it },
+                    testTag = WidgetTestTags.FromPicker,
                 )
                 CurrencyPicker(
                     label = stringResource(R.string.widget_config_to),
                     selected = quote,
                     currencies = currencies,
                     onSelect = { quote = it },
+                    testTag = WidgetTestTags.ToPicker,
                 )
             }
 
@@ -110,13 +113,19 @@ internal fun WidgetConfigScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onCancel) {
+                TextButton(
+                    onClick = onCancel,
+                    modifier = Modifier.testTag(WidgetTestTags.Cancel),
+                ) {
                     Text(
                         text = stringResource(R.string.widget_config_cancel),
                         style = PairwiseType.Button,
                     )
                 }
-                Button(onClick = { onSave(CurrencyPair(base, quote)) }) {
+                Button(
+                    onClick = { onSave(CurrencyPair(base, quote)) },
+                    modifier = Modifier.testTag(WidgetTestTags.Save),
+                ) {
                     Text(
                         text = stringResource(R.string.widget_config_save),
                         style = PairwiseType.Button,
@@ -133,6 +142,7 @@ private fun CurrencyPicker(
     selected: String,
     currencies: List<WidgetCurrency>,
     onSelect: (String) -> Unit,
+    testTag: String,
 ) {
     val colors = LocalPairwiseColors.current
     var expanded by remember { mutableStateOf(false) }
@@ -150,6 +160,7 @@ private fun CurrencyPicker(
                     .clip(RoundedCornerShape(12.dp))
                     .background(colors.surface)
                     .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                    .testTag(testTag)
                     .clickable { expanded = true }
                     .padding(horizontal = 12.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -180,6 +191,7 @@ private fun CurrencyPicker(
             ) {
                 currencies.forEach { currency ->
                     DropdownMenuItem(
+                        modifier = Modifier.testTag(WidgetTestTags.currency(currency.code)),
                         text = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CurrencyFlag(code = currency.code)

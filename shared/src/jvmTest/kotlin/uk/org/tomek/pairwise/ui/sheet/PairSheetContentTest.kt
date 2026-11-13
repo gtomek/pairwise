@@ -2,8 +2,10 @@ package uk.org.tomek.pairwise.ui.sheet
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,6 +13,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.ui.rates.previewCurrencies
+import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 
 @OptIn(ExperimentalTestApi::class)
@@ -82,6 +85,89 @@ class PairSheetContentTest {
         onNodeWithText("Done").performClick()
 
         assertEquals(CurrencyPair(base = "CHF", quote = "EUR"), committed)
+    }
+
+    @Test
+    fun pickerSearchFiltersCurrencies() = runComposeUiTest {
+        setContent {
+            PairwiseTheme {
+                PairSheetContent(
+                    pair = CurrencyPair(base = "EUR", quote = "CHF"),
+                    currencies = previewCurrencies,
+                    onDismiss = {},
+                    onPairChange = {},
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.SheetFrom).performClick()
+        onNodeWithTag(TestTags.SheetSearch).performTextInput("GBP")
+
+        onNodeWithTag(TestTags.sheetCurrency("GBP")).assertExists()
+        onNodeWithTag(TestTags.sheetCurrency("USD")).assertDoesNotExist()
+        onNodeWithTag(TestTags.sheetCurrency("CHF")).assertDoesNotExist()
+    }
+
+    @Test
+    fun backFromPickerReturnsToOverview() = runComposeUiTest {
+        setContent {
+            PairwiseTheme {
+                PairSheetContent(
+                    pair = CurrencyPair(base = "EUR", quote = "CHF"),
+                    currencies = previewCurrencies,
+                    onDismiss = {},
+                    onPairChange = {},
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.SheetFrom).performClick()
+        onNodeWithTag(TestTags.SheetBack).performClick()
+
+        onNodeWithTag(TestTags.SheetFrom).assertExists()
+        onNodeWithTag(TestTags.SheetDone).assertExists()
+    }
+
+    @Test
+    fun selectedCurrencyIsMarked() = runComposeUiTest {
+        setContent {
+            PairwiseTheme {
+                PairSheetContent(
+                    pair = CurrencyPair(base = "EUR", quote = "CHF"),
+                    currencies = previewCurrencies,
+                    onDismiss = {},
+                    onPairChange = {},
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.SheetFrom).performClick()
+
+        onNodeWithContentDescription("EUR, Euro, selected").assertExists()
+    }
+
+    @Test
+    fun quoteSelectionCommitsTheNewQuote() = runComposeUiTest {
+        var committed: CurrencyPair? = null
+        var dismissed = false
+
+        setContent {
+            PairwiseTheme {
+                PairSheetContent(
+                    pair = CurrencyPair(base = "EUR", quote = "CHF"),
+                    currencies = previewCurrencies,
+                    onDismiss = { dismissed = true },
+                    onPairChange = { committed = it },
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.SheetTo).performClick()
+        onNodeWithTag(TestTags.sheetCurrency("GBP")).performClick()
+        onNodeWithTag(TestTags.SheetDone).performClick()
+
+        assertEquals(CurrencyPair(base = "EUR", quote = "GBP"), committed)
+        assertTrue(dismissed)
     }
 
     @Test

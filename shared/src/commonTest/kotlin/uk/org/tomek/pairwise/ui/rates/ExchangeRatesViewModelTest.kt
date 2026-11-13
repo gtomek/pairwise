@@ -10,21 +10,14 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
-import uk.org.tomek.pairwise.domain.model.BoardRate
-import uk.org.tomek.pairwise.domain.model.Currency
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.DEFAULT_BASE_CURRENCY
 import uk.org.tomek.pairwise.domain.model.DEFAULT_QUOTE_CURRENCY
-import uk.org.tomek.pairwise.domain.model.ExchangeRates
-import uk.org.tomek.pairwise.domain.model.PairRate
-import uk.org.tomek.pairwise.domain.model.PairSnapshot
-import uk.org.tomek.pairwise.domain.model.RatePoint
-import uk.org.tomek.pairwise.domain.model.TimeseriesRates
-import uk.org.tomek.pairwise.domain.rates.ChartPeriod
-import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.pairwise.persistence.InMemoryKeyValueStore
-import uk.org.tomek.pairwise.persistence.PairPreferences
 import uk.org.tomek.pairwise.persistence.StoredPairPreferences
+import uk.org.tomek.pairwise.testing.FakeExchangeRatesRepository
+import uk.org.tomek.pairwise.testing.FakePairPreferences
+import uk.org.tomek.pairwise.testing.testBoard
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -123,7 +116,7 @@ class ExchangeRatesViewModelTest {
         advanceUntilIdle()
 
         repository.boardResult = Result.success(
-            board(
+            testBoard(
                 base = "PLN",
                 date = LocalDate(2026, 11, 7),
                 rows = listOf("EUR" to 0.2321, "USD" to 0.2718),
@@ -266,7 +259,7 @@ class ExchangeRatesViewModelTest {
         advanceUntilIdle()
         assertTrue(assertIs<ExchangeRatesUiState.Data>(viewModel.state.value).refreshFailed)
 
-        repository.boardResult = Result.success(board())
+        repository.boardResult = Result.success(testBoard())
         viewModel.retry()
         advanceUntilIdle()
 
@@ -322,7 +315,7 @@ class ExchangeRatesViewModelTest {
         advanceUntilIdle()
         assertIs<ExchangeRatesUiState.Error>(viewModel.state.value)
 
-        repository.boardResult = Result.success(board())
+        repository.boardResult = Result.success(testBoard())
         viewModel.retry()
         advanceUntilIdle()
 
@@ -335,7 +328,7 @@ class ExchangeRatesViewModelTest {
     fun boardRowsCarryTheirDailyChange() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository(
             boardResult = Result.success(
-                board(deltas = mapOf("USD" to 1.25, "CHF" to 0.75, "PLN" to -0.5)),
+                testBoard(deltas = mapOf("USD" to 1.25, "CHF" to 0.75, "PLN" to -0.5)),
             ),
         )
 
@@ -396,7 +389,7 @@ class ExchangeRatesViewModelTest {
     fun restoresTheSavedPairAndUsesItForTheFirstRequest() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository(
             boardResult = Result.success(
-                board(base = "GBP", rows = listOf("JPY" to 188.4, "USD" to 1.27)),
+                testBoard(base = "GBP", rows = listOf("JPY" to 188.4, "USD" to 1.27)),
             ),
         )
 
@@ -490,7 +483,7 @@ class ExchangeRatesViewModelTest {
         // The save is synchronous, so a fresh instance (the next launch) sees it immediately.
         val repository = FakeExchangeRatesRepository(
             boardResult = Result.success(
-                board(base = "GBP", rows = listOf("JPY" to 188.4, "USD" to 1.27)),
+                testBoard(base = "GBP", rows = listOf("JPY" to 188.4, "USD" to 1.27)),
             ),
         )
         val second = ExchangeRatesViewModel(
@@ -516,104 +509,4 @@ class ExchangeRatesViewModelTest {
 
         assertNull(preferences.saved)
     }
-}
-
-/**
- * An in-memory [PairPreferences] that records writes, so tests can assert what the ViewModel
- * persisted without touching a platform store.
- */
-private class FakePairPreferences(
-    private val stored: CurrencyPair? = null,
-) : PairPreferences {
-
-    /** The last pair written, or `null` when nothing was persisted. */
-    var saved: CurrencyPair? = null
-        private set
-
-    override fun load(): CurrencyPair? = stored
-
-    override fun save(pair: CurrencyPair) {
-        saved = pair
-    }
-}
-
-/** A board for [base] with one row per quote, including the base itself. */
-private fun board(
-    base: String = DEFAULT_BASE_CURRENCY,
-    date: LocalDate = LocalDate(2026, 11, 6),
-    rows: List<Pair<String, Double>> = listOf(
-        "USD" to 1.0874,
-        DEFAULT_QUOTE_CURRENCY to 0.9412,
-        "PLN" to 4.3121,
-    ),
-    deltas: Map<String, Double> = emptyMap(),
-): List<BoardRate> = buildList {
-    add(BoardRate(code = base, rate = 1.0, date = date, deltaPct = null))
-    rows.forEach { (code, rate) ->
-        add(BoardRate(code = code, rate = rate, date = date, deltaPct = deltas[code]))
-    }
-}
-
-private class FakeExchangeRatesRepository(
-    var currenciesResult: Result<List<Currency>> = Result.success(
-        listOf(
-            Currency(code = "EUR", name = "Euro"),
-            Currency(code = DEFAULT_QUOTE_CURRENCY, name = "Swiss Franc"),
-            Currency(code = "PLN", name = "Polish Złoty"),
-            Currency(code = "USD", name = "United States Dollar"),
-        ),
-    ),
-    var boardResult: Result<List<BoardRate>> = Result.success(board()),
-) : ExchangeRatesRepository {
-
-    val requestedBases = mutableListOf<String>()
-    var currenciesRequests = 0
-
-    /** When set, `getBoard` suspends until completed, exposing the in-flight state. */
-    var boardGate: CompletableDeferred<Unit>? = null
-
-    override suspend fun getCurrencies(): Result<List<Currency>> {
-        currenciesRequests += 1
-        return currenciesResult
-    }
-
-    override suspend fun getRate(base: String, quote: String): Result<PairRate> =
-        error("getRate is not used by this test")
-
-    override suspend fun getSnapshot(
-        base: String,
-        quote: String,
-        endDate: LocalDate,
-    ): Result<PairSnapshot> = error("getSnapshot is not used by this test")
-
-    override suspend fun getSeries(
-        base: String,
-        quote: String,
-        period: ChartPeriod,
-        endDate: LocalDate,
-    ): Result<List<RatePoint>> = error("getSeries is not used by this test")
-
-    override suspend fun getBoard(base: String): Result<List<BoardRate>> {
-        requestedBases += base
-        boardGate?.await()
-        return boardResult
-    }
-
-    override suspend fun getLatestRates(
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> = error("getLatestRates is not used by this test")
-
-    override suspend fun getHistoricalRates(
-        date: String,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> = error("getHistoricalRates is not used by this test")
-
-    override suspend fun getTimeseriesRates(
-        startDate: String,
-        endDate: String?,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<TimeseriesRates> = error("getTimeseriesRates is not used by this test")
 }

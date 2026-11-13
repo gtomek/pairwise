@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +63,7 @@ fun InlineError(
     message: String,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    retryTestTag: String? = null,
 ) {
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(12.dp)
@@ -77,7 +79,12 @@ fun InlineError(
     ) {
         Text(text = title, style = PairwiseType.Body.copy(fontWeight = FontWeight.SemiBold), color = colors.down)
         Text(text = message, style = PairwiseType.Body, color = colors.inkSecondary)
-        TextButton(onClick = onRetry, modifier = Modifier.height(44.dp)) {
+        TextButton(
+            onClick = onRetry,
+            modifier = Modifier
+                .height(44.dp)
+                .then(if (retryTestTag != null) Modifier.testTag(retryTestTag) else Modifier),
+        ) {
             Text(
                 text = stringResource(Res.string.common_retry),
                 style = PairwiseType.Button.copy(textDecoration = TextDecoration.Underline),

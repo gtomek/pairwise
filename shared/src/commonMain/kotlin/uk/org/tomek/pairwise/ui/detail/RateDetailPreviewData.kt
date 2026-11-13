@@ -31,7 +31,7 @@ internal fun previewDetailState(
     pair: CurrencyPair = CurrencyPair("EUR", "CHF"),
     latestStatus: DetailLoad = DetailLoad.Loaded,
     seriesStatus: DetailLoad = DetailLoad.Loaded,
-    period: ChartPeriod = ChartPeriod.M1,
+    period: ChartPeriod = ChartPeriod.W1,
     amount: String = DEFAULT_AMOUNT,
     tableOpen: Boolean = false,
     series: List<RatePoint> = previewDetailSeries,

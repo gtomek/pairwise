@@ -71,14 +71,14 @@ fun App(
 private enum class AppRoute { Rates, Detail }
 
 @Composable
-private fun PairwiseAppContent(
+internal fun PairwiseAppContent(
     initialPair: CurrencyPair?,
     initialPairToken: Long,
     initialOpenDetail: Boolean,
+    ratesViewModel: ExchangeRatesViewModel = metroViewModel(),
+    detailViewModel: RateDetailViewModel = metroViewModel(),
 ) {
     val colors = LocalPairwiseColors.current
-    val ratesViewModel: ExchangeRatesViewModel = metroViewModel()
-    val detailViewModel: RateDetailViewModel = metroViewModel()
     val ratesState by ratesViewModel.state.collectAsStateWithLifecycle()
 
     var routeName by rememberSaveable { mutableStateOf(AppRoute.Rates.name) }

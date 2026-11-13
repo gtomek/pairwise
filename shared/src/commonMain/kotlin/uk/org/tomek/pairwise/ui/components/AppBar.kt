@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,7 @@ import uk.org.tomek.pairwise.resources.Res
 import uk.org.tomek.pairwise.resources.app_name
 import uk.org.tomek.pairwise.resources.app_subtitle
 import uk.org.tomek.pairwise.resources.common_back
+import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
@@ -167,8 +169,14 @@ fun RatesAppBar(
                 icon = PairwiseIcons.Swap,
                 contentDescription = swapLabel,
                 onClick = onSwap,
+                modifier = Modifier.testTag(TestTags.RatesSwap),
             )
-            PairPill(pair = pair, onClick = onOpenPair, contentDescription = pairLabel)
+            PairPill(
+                pair = pair,
+                onClick = onOpenPair,
+                contentDescription = pairLabel,
+                modifier = Modifier.testTag(TestTags.RatesPair),
+            )
         }
     }
 }
@@ -221,7 +229,11 @@ fun DetailAppBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        BackButton(onClick = onBack, label = backLabel)
+        BackButton(
+            onClick = onBack,
+            label = backLabel,
+            modifier = Modifier.testTag(TestTags.DetailBack),
+        )
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(3.dp),
@@ -230,8 +242,14 @@ fun DetailAppBar(
                 icon = PairwiseIcons.Swap,
                 contentDescription = swapLabel,
                 onClick = onSwap,
+                modifier = Modifier.testTag(TestTags.DetailSwap),
             )
-            PairPill(pair = pair, onClick = onOpenPair, contentDescription = pairLabel)
+            PairPill(
+                pair = pair,
+                onClick = onOpenPair,
+                contentDescription = pairLabel,
+                modifier = Modifier.testTag(TestTags.DetailPair),
+            )
         }
     }
 }

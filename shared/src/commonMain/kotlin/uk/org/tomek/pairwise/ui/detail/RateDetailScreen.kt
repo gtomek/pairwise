@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -118,6 +119,7 @@ import uk.org.tomek.pairwise.ui.format.formatRate
 import uk.org.tomek.pairwise.ui.format.parseAmount
 import uk.org.tomek.pairwise.ui.format.rememberAppLocale
 import uk.org.tomek.pairwise.ui.format.rememberMonthNames
+import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
@@ -194,7 +196,7 @@ internal fun RateDetailScreen(
     val periodTitle = state.period.title()
 
     Box(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().testTag(TestTags.DetailScreen),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(modifier = Modifier.widthIn(max = DETAIL_MAX_WIDTH).fillMaxSize()) {
@@ -209,7 +211,7 @@ internal fun RateDetailScreen(
             )
 
             LazyColumn(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag(TestTags.DetailList),
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
                 item {
@@ -237,7 +239,9 @@ internal fun RateDetailScreen(
                         locale = locale,
                         months = months,
                         onRetry = onRetry,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                        modifier = Modifier
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                            .testTag(TestTags.DetailChart),
                     )
                 }
                 item {
@@ -423,6 +427,7 @@ private fun PeriodControl(
                     .then(if (active) Modifier.shadow(1.dp, shape) else Modifier)
                     .clip(shape)
                     .background(if (active) colors.surface else colors.controlTrack)
+                    .testTag(TestTags.detailPeriod(period))
                     .clickable { onSelect(period) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -585,6 +590,7 @@ private fun ChartMessage(text: String, onRetry: () -> Unit) {
             color = colors.accent,
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
+                .testTag(TestTags.DetailRetry)
                 .clickable(onClick = onRetry)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
         )
@@ -695,6 +701,7 @@ private fun ConvertBlock(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier
                     .weight(1f)
+                    .testTag(TestTags.DetailAmount)
                     .onFocusChanged { focused = it.isFocused },
             )
             Text(
@@ -756,6 +763,7 @@ private fun TableBlock(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
+                .testTag(TestTags.DetailTableToggle)
                 .then(if (enabled) Modifier.clickable(onClick = onToggle) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -785,7 +793,8 @@ private fun TableBlock(
                     .fillMaxWidth()
                     .clip(shape)
                     .border(1.dp, colors.line, shape)
-                    .background(colors.surface),
+                    .background(colors.surface)
+                    .testTag(TestTags.DetailTable),
             ) {
                 Text(
                     text = stringResource(

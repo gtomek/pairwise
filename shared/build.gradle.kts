@@ -99,6 +99,14 @@ compose.resources {
     packageOfResClass = "uk.org.tomek.pairwise.resources"
 }
 
+tasks.withType<Test>().configureEach {
+    // UI tests assert formatted numbers and English resource strings, so keep the JVM locale
+    // deterministic regardless of the developer's machine.
+    systemProperty("user.language", "en")
+    systemProperty("user.country", "US")
+    systemProperty("user.variant", "")
+}
+
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
