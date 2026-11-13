@@ -14,6 +14,7 @@ private val appGraph: AppGraph by lazy {
 fun MainViewController(
     initialBase: String? = null,
     initialQuote: String? = null,
+    initialOpenDetail: Boolean = false,
 ): UIViewController = ComposeUIViewController {
     val initialPair = if (initialBase != null && initialQuote != null) {
         CurrencyPair(base = initialBase, quote = initialQuote)
@@ -24,5 +25,6 @@ fun MainViewController(
         appGraph = appGraph,
         initialPair = initialPair,
         initialPairToken = if (initialPair != null) 1L else 0L,
+        initialOpenDetail = initialOpenDetail,
     )
 }

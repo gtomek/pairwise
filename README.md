@@ -38,7 +38,8 @@ and its change since the previous observation.
 - iOS uses a WidgetKit extension with an AppIntent configuration. Set your Apple development
   team on both the `iosApp` and `PairwiseWidget` targets before running on a device; the
   simulator works without one. Each widget stores its own pair, so no App Group is required.
-- Tapping a widget opens Pairwise on that widget's configured pair.
+- Tapping a widget opens the rate detail screen and chart for that widget's configured pair.
+  Back returns to the rates board.
 - Both platforms use the same shared rate snapshot (`WidgetRates` in `shared/networking`). The
   flag images come from [flagcdn.com](https://flagcdn.com) and are attributed in
   [assets/flag-attribution.md](./assets/flag-attribution.md).

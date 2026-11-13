@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
                 appGraph = appGraph,
                 initialPair = widgetLaunch?.pair,
                 initialPairToken = widgetLaunch?.token ?: 0L,
+                initialOpenDetail = widgetLaunch?.openDetail == true,
             )
         }
     }
@@ -51,6 +52,7 @@ class MainActivity : ComponentActivity() {
 private data class WidgetLaunch(
     val pair: CurrencyPair,
     val token: Long,
+    val openDetail: Boolean,
 )
 
 /**
@@ -59,7 +61,13 @@ private data class WidgetLaunch(
  */
 private fun Intent?.toWidgetLaunch(): WidgetLaunch? {
     val pair = WidgetDeepLink.readPair(this) ?: return null
+    val openDetail = WidgetDeepLink.readOpenDetail(this)
     this?.removeExtra(WidgetDeepLink.EXTRA_BASE)
     this?.removeExtra(WidgetDeepLink.EXTRA_QUOTE)
-    return WidgetLaunch(pair = pair, token = System.nanoTime())
+    this?.removeExtra(WidgetDeepLink.EXTRA_OPEN_DETAIL)
+    return WidgetLaunch(
+        pair = pair,
+        token = System.nanoTime(),
+        openDetail = openDetail,
+    )
 }

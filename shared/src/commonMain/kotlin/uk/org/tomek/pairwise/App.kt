@@ -53,6 +53,7 @@ fun App(
     appGraph: AppGraph,
     initialPair: CurrencyPair? = null,
     initialPairToken: Long = 0L,
+    initialOpenDetail: Boolean = false,
 ) {
     CompositionLocalProvider(
         LocalMetroViewModelFactory provides appGraph.metroViewModelFactory,
@@ -61,6 +62,7 @@ fun App(
             PairwiseAppContent(
                 initialPair = initialPair,
                 initialPairToken = initialPairToken,
+                initialOpenDetail = initialOpenDetail,
             )
         }
     }
@@ -72,22 +74,28 @@ private enum class AppRoute { Rates, Detail }
 private fun PairwiseAppContent(
     initialPair: CurrencyPair?,
     initialPairToken: Long,
+    initialOpenDetail: Boolean,
 ) {
     val colors = LocalPairwiseColors.current
     val ratesViewModel: ExchangeRatesViewModel = metroViewModel()
     val detailViewModel: RateDetailViewModel = metroViewModel()
     val ratesState by ratesViewModel.state.collectAsStateWithLifecycle()
 
+    var routeName by rememberSaveable { mutableStateOf(AppRoute.Rates.name) }
+    var sheetVisible by rememberSaveable { mutableStateOf(false) }
+
     // A widget tap carries its pair into the app. The token makes a repeated tap select the
     // pair again even when that pair is already the current one.
-    LaunchedEffect(initialPair, initialPairToken) {
+    LaunchedEffect(initialPair, initialPairToken, initialOpenDetail) {
         if (initialPair != null) {
             ratesViewModel.selectPair(initialPair.base, initialPair.quote)
+            if (initialOpenDetail) {
+                sheetVisible = false
+                routeName = AppRoute.Detail.name
+            }
         }
     }
 
-    var routeName by rememberSaveable { mutableStateOf(AppRoute.Rates.name) }
-    var sheetVisible by rememberSaveable { mutableStateOf(false) }
     val route = runCatching { AppRoute.valueOf(routeName) }.getOrDefault(AppRoute.Rates)
     val saveableStateHolder = rememberSaveableStateHolder()
 

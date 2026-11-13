@@ -5,11 +5,13 @@ import Shared
 struct ComposeView: UIViewControllerRepresentable {
     let initialBase: String?
     let initialQuote: String?
+    let initialOpenDetail: Bool
 
     func makeUIViewController(context: Self.Context) -> UIViewController {
         MainViewControllerKt.MainViewController(
             initialBase: initialBase,
-            initialQuote: initialQuote
+            initialQuote: initialQuote,
+            initialOpenDetail: initialOpenDetail
         )
     }
 
@@ -22,7 +24,8 @@ struct ContentView: View {
     var body: some View {
         ComposeView(
             initialBase: widgetPair?.base,
-            initialQuote: widgetPair?.quote
+            initialQuote: widgetPair?.quote,
+            initialOpenDetail: widgetPair?.openDetail ?? false
         )
         .id(widgetPair?.id ?? "app")
         .ignoresSafeArea()
@@ -37,6 +40,7 @@ struct ContentView: View {
 private struct WidgetPair: Equatable {
     let base: String
     let quote: String
+    let openDetail: Bool
     private let token = UUID()
 
     var id: String { token.uuidString }
@@ -52,7 +56,12 @@ private struct WidgetPair: Equatable {
             return nil
         }
 
+        let screen = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?
+            .first(where: { $0.name == "screen" })?
+            .value
         self.base = base
         self.quote = quote
+        self.openDetail = screen == "detail"
     }
 }

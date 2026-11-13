@@ -15,17 +15,26 @@ object WidgetDeepLink {
 
     const val EXTRA_BASE = "uk.org.tomek.pairwise.widget.extra.BASE"
     const val EXTRA_QUOTE = "uk.org.tomek.pairwise.widget.extra.QUOTE"
+    const val EXTRA_OPEN_DETAIL = "uk.org.tomek.pairwise.widget.extra.OPEN_DETAIL"
 
-    fun launchIntent(context: Context, pair: CurrencyPair): Intent? =
+    fun launchIntent(
+        context: Context,
+        pair: CurrencyPair,
+        openDetail: Boolean = true,
+    ): Intent? =
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
             putExtra(EXTRA_BASE, pair.base)
             putExtra(EXTRA_QUOTE, pair.quote)
+            putExtra(EXTRA_OPEN_DETAIL, openDetail)
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP,
             )
         }
+
+    fun readOpenDetail(intent: Intent?): Boolean =
+        intent?.getBooleanExtra(EXTRA_OPEN_DETAIL, false) == true
 
     fun readPair(intent: Intent?): CurrencyPair? {
         val base = intent?.getStringExtra(EXTRA_BASE)
