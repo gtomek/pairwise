@@ -35,8 +35,6 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
-import androidx.glance.preview.ExperimentalGlancePreviewApi
-import androidx.glance.preview.Preview
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.FontFamily
@@ -247,7 +245,7 @@ internal fun MediumContent(pair: CurrencyPair, rate: String, delta: String, rate
 }
 
 @Composable
-private fun FlagRow(pair: CurrencyPair, flagWidth: Dp = 30.dp, flagHeight: Dp = 20.dp, gap: Dp = 6.dp) {
+internal fun FlagRow(pair: CurrencyPair, flagWidth: Dp = 30.dp, flagHeight: Dp = 20.dp, gap: Dp = 6.dp) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Flag(code = pair.base, width = flagWidth, height = flagHeight)
         Spacer(GlanceModifier.width(gap))
@@ -256,7 +254,7 @@ private fun FlagRow(pair: CurrencyPair, flagWidth: Dp = 30.dp, flagHeight: Dp = 
 }
 
 @Composable
-private fun Flag(code: String, width: Dp, height: Dp) {
+internal fun Flag(code: String, width: Dp, height: Dp) {
     Image(
         provider = ImageProvider(WidgetFlags.resourceFor(code)),
         // The root card carries one complete description for accessibility.
@@ -267,7 +265,7 @@ private fun Flag(code: String, width: Dp, height: Dp) {
 }
 
 @Composable
-private fun RateText(rate: String, fontSize: Int) {
+internal fun RateText(rate: String, fontSize: Int) {
     Text(
         text = rate,
         style = TextStyle(
@@ -282,7 +280,7 @@ private fun RateText(rate: String, fontSize: Int) {
 }
 
 @Composable
-private fun DeltaText(delta: String, fontSize: Int) {
+internal fun DeltaText(delta: String, fontSize: Int) {
     Text(
         text = delta,
         style = TextStyle(
@@ -294,70 +292,4 @@ private fun DeltaText(delta: String, fontSize: Int) {
         ),
         maxLines = 1,
     )
-}
-
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 100, heightDp = 100)
-@Composable
-private fun CompactContentPreview() {
-    CompactContent(
-        pair = CurrencyPair(base = "EUR", quote = "CHF"),
-        rate = "0.9412",
-        delta = "-0.32%",
-        rateFontSize = 14,
-    )
-}
-
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 160, heightDp = 160)
-@Composable
-private fun SmallContentPreview() {
-    SmallContent(
-        pair = CurrencyPair(base = "EUR", quote = "CHF"),
-        rate = "0.9412",
-        delta = "-0.32%",
-        rateFontSize = 27,
-        deltaFontSize = 13,
-    )
-}
-
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 250, heightDp = 160)
-@Composable
-private fun MediumContentPreview() {
-    MediumContent(
-        pair = CurrencyPair(base = "EUR", quote = "CHF"),
-        rate = "0.9412",
-        delta = "-0.32%",
-        rateFontSize = 31,
-        deltaFontSize = 13,
-    )
-}
-
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 100, heightDp = 40)
-@Composable
-private fun FlagRowPreview() {
-    FlagRow(pair = CurrencyPair(base = "EUR", quote = "CHF"))
-}
-
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 40, heightDp = 30)
-@Composable
-private fun FlagPreview() {
-    Flag(code = "EUR", width = 30.dp, height = 20.dp)
-}
-
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 120, heightDp = 40)
-@Composable
-private fun RateTextPreview() {
-    RateText(rate = "0.9412", fontSize = 24)
-}
-
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 120, heightDp = 40)
-@Composable
-private fun DeltaTextPreview() {
-    DeltaText(delta = "-0.32%", fontSize = 13)
 }
