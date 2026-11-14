@@ -60,6 +60,30 @@ subprojects {
             baseline = baselineFor(name)
         }
 
+        // Never analyze code the build generates (Compose resource accessors, ...).
+        // Source roots are individual directories, so exclude patterns cannot see the
+        // `build/generated` prefix, and the Compose plugin registers those directories
+        // late, hence filtering the resolved sources after the project is configured.
+        // In multiplatform modules the plain `detekt` task only ever holds those late
+        // generated directories; real sources are covered by the per-source-set tasks.
+        afterEvaluate {
+            val isMultiplatform = plugins.hasPlugin("org.jetbrains.kotlin.multiplatform")
+            tasks.withType<Detekt>().configureEach {
+                setSource(
+                    if (isMultiplatform && name == "detekt") {
+                        // The plain task only holds late-registered generated directories;
+                        // its real sources are covered by the per-source-set tasks.
+                        emptyList<Any>()
+                    } else {
+                        getSource().filter { file -> "/build/generated/" !in file.invariantSeparatorsPath }
+                    }
+                )
+            }
+            tasks.withType<DetektCreateBaselineTask>().configureEach {
+                setSource(getSource().filter { file -> "/build/generated/" !in file.invariantSeparatorsPath })
+            }
+        }
+
         // Make the plain aggregate tasks actually run the per-source-set ones.
         tasks.withType<Detekt>().matching { it.name == "detekt" }.configureEach {
             dependsOn(tasks.withType<Detekt>().matching { it.name.endsWith("SourceSet") })

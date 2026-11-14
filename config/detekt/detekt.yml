@@ -20,7 +20,12 @@ complexity:
     ignoreAnnotated: ['Composable']
 
 style:
+  ReturnCount:
+    # Parsers and validators legitimately bail out early on malformed input.
+    excludeGuardClauses: true
   MagicNumber:
+    # Enum entries are named values, not stray literals.
+    ignoreEnums: true
     ignoreAnnotated: ['Composable', 'Preview']
   UnusedPrivateFunction:
     # Previews reference composables that are not used anywhere else.
