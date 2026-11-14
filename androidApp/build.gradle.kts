@@ -29,6 +29,15 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
+/**
+ * Derives the Android `versionCode` from the semantic version in gradle.properties:
+ * `0.1.0` -> `100` (major * 10_000 + minor * 100 + patch).
+ */
+fun semanticVersionCode(version: String): Int {
+    val (major, minor, patch) = version.split('.').map { it.substringBefore('-').toInt() }
+    return major * 10_000 + minor * 100 + patch
+}
+
 android {
     namespace = "uk.org.tomek.pairwise"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -37,8 +46,8 @@ android {
         applicationId = "uk.org.tomek.pairwise"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = semanticVersionCode(project.version.toString())
+        versionName = project.version.toString()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     packaging {

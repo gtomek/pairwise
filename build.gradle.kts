@@ -18,6 +18,8 @@ plugins {
 }
 
 subprojects {
+    version = rootProject.version
+
     plugins.withId("dev.detekt") {
         extensions.configure<DetektExtension> {
             // Start from detekt's defaults and layer our committed overrides on top.

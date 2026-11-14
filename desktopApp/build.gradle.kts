@@ -31,7 +31,13 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "uk.org.tomek.pairwise"
-            packageVersion = "0.0.1"
+            // jpackage rejects native-distribution versions whose first number is 0
+            // (also true for the previous hardcoded "0.0.1"), so 0.x semantic versions
+            // bundle as their 1.x equivalent. The real app version lives in
+            // gradle.properties.
+            packageVersion = project.version.toString().split('.').mapIndexed { index, part ->
+                if (index == 0 && part == "0") "1" else part
+            }.joinToString(".")
         }
     }
 }
