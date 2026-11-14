@@ -40,11 +40,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.WidgetCurrencies
 import uk.org.tomek.pairwise.domain.model.WidgetCurrency
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
+import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
 /**
@@ -232,4 +234,17 @@ private fun CurrencyFlag(code: String) {
             .size(width = 30.dp, height = 20.dp)
             .clip(RoundedCornerShape(3.dp)),
     )
+}
+
+@Preview
+@Composable
+private fun WidgetConfigScreenPreview() {
+    PairwiseTheme {
+        WidgetConfigScreen(
+            initialPair = CurrencyPair("EUR", "GBP"),
+            currencies = WidgetCurrencies.all,
+            onCancel = {},
+            onSave = {},
+        )
+    }
 }

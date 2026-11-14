@@ -37,6 +37,8 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.text.FontFamily
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -318,4 +320,70 @@ private fun DeltaText(delta: String, fontSize: Int) {
         ),
         maxLines = 1,
     )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 100, heightDp = 100)
+@Composable
+private fun CompactContentPreview() {
+    CompactContent(
+        pair = CurrencyPair(base = "EUR", quote = "CHF"),
+        rate = "0.9412",
+        delta = "-0.32%",
+        rateFontSize = 14,
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 160, heightDp = 160)
+@Composable
+private fun SmallContentPreview() {
+    SmallContent(
+        pair = CurrencyPair(base = "EUR", quote = "CHF"),
+        rate = "0.9412",
+        delta = "-0.32%",
+        rateFontSize = 27,
+        deltaFontSize = 13,
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 250, heightDp = 160)
+@Composable
+private fun MediumContentPreview() {
+    MediumContent(
+        pair = CurrencyPair(base = "EUR", quote = "CHF"),
+        rate = "0.9412",
+        delta = "-0.32%",
+        rateFontSize = 31,
+        deltaFontSize = 13,
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 100, heightDp = 40)
+@Composable
+private fun FlagRowPreview() {
+    FlagRow(pair = CurrencyPair(base = "EUR", quote = "CHF"))
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 40, heightDp = 30)
+@Composable
+private fun FlagPreview() {
+    Flag(code = "EUR", width = 30.dp, height = 20.dp)
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 120, heightDp = 40)
+@Composable
+private fun RateTextPreview() {
+    RateText(rate = "0.9412", fontSize = 24)
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 120, heightDp = 40)
+@Composable
+private fun DeltaTextPreview() {
+    DeltaText(delta = "-0.32%", fontSize = 13)
 }

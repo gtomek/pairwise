@@ -45,6 +45,12 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime)
     implementation(libs.compose.material3)
+    implementation(libs.compose.uiToolingPreview)
+    debugImplementation(libs.compose.uiTooling)
+
+    // Preview tooling is only needed by the IDE, so keep it out of the published artifacts.
+    debugImplementation(libs.androidx.glance.appwidget.preview)
+    debugImplementation(libs.androidx.glance.preview)
 
     testImplementation(libs.junit4)
     testImplementation(libs.androidx.glance.appwidget.testing)

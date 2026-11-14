@@ -37,7 +37,7 @@
         android:fontFamily="monospace"
         android:text="1.105"
         android:textColor="#FFFFFF"
-        android:textSize="14sp"
+        android:textSize="12sp"
         android:textStyle="bold"
         tools:ignore="HardcodedText" />
 
