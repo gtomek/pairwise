@@ -56,10 +56,7 @@ val LocalPairwiseWidthClass = staticCompositionLocalOf { PairwiseWidthClass.Comp
  * two-pane layout.
  */
 @Composable
-fun PairwiseAppFrame(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
+fun PairwiseAppFrame(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val colors = LocalPairwiseColors.current
 
     BoxWithConstraints(
@@ -92,11 +89,7 @@ fun PairwiseAppFrame(
 }
 
 @Composable
-fun SectionHeader(
-    title: String,
-    note: String?,
-    modifier: Modifier = Modifier,
-) {
+fun SectionHeader(title: String, note: String?, modifier: Modifier = Modifier) {
     val colors = LocalPairwiseColors.current
 
     Row(

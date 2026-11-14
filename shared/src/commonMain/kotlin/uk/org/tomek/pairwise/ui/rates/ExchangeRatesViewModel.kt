@@ -165,7 +165,8 @@ class ExchangeRatesViewModel(
                                 current.copy(isRefreshing = false, refreshFailed = true)
 
                             is ExchangeRatesUiState.Loading,
-                            is ExchangeRatesUiState.Error ->
+                            is ExchangeRatesUiState.Error,
+                            ->
                                 ExchangeRatesUiState.Error(
                                     baseCurrency = baseCurrency,
                                     quoteCurrency = current.quoteCurrency,
@@ -180,26 +181,24 @@ class ExchangeRatesViewModel(
     /** Kicks a load off while keeping the data already on screen, if there is any. */
     private fun ExchangeRatesUiState.startLoading(): ExchangeRatesUiState = when (this) {
         is ExchangeRatesUiState.Data -> copy(isRefreshing = true, refreshFailed = false)
+
         is ExchangeRatesUiState.Loading,
-        is ExchangeRatesUiState.Error -> ExchangeRatesUiState.Loading(
+        is ExchangeRatesUiState.Error,
+        -> ExchangeRatesUiState.Loading(
             baseCurrency = baseCurrency,
             quoteCurrency = quoteCurrency,
             availableCurrencies = availableCurrencies,
         )
     }
 
-    private fun ExchangeRatesUiState.withCurrencies(
-        currencies: List<CurrencyOption>,
-    ): ExchangeRatesUiState = when (this) {
-        is ExchangeRatesUiState.Loading -> copy(availableCurrencies = currencies)
-        is ExchangeRatesUiState.Error -> copy(availableCurrencies = currencies)
-        is ExchangeRatesUiState.Data -> copy(availableCurrencies = currencies)
-    }
+    private fun ExchangeRatesUiState.withCurrencies(currencies: List<CurrencyOption>): ExchangeRatesUiState =
+        when (this) {
+            is ExchangeRatesUiState.Loading -> copy(availableCurrencies = currencies)
+            is ExchangeRatesUiState.Error -> copy(availableCurrencies = currencies)
+            is ExchangeRatesUiState.Data -> copy(availableCurrencies = currencies)
+        }
 
-    private fun ExchangeRatesUiState.withPair(
-        base: String,
-        quote: String,
-    ): ExchangeRatesUiState = when (this) {
+    private fun ExchangeRatesUiState.withPair(base: String, quote: String): ExchangeRatesUiState = when (this) {
         is ExchangeRatesUiState.Loading -> copy(baseCurrency = base, quoteCurrency = quote)
         is ExchangeRatesUiState.Error -> copy(baseCurrency = base, quoteCurrency = quote)
         is ExchangeRatesUiState.Data -> copy(baseCurrency = base, quoteCurrency = quote)

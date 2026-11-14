@@ -9,9 +9,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,6 +24,9 @@ import uk.org.tomek.pairwise.ui.detail.previewDetailSeries
 import uk.org.tomek.pairwise.ui.rates.ExchangeRatesViewModel
 import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class AppNavigationTest {

@@ -2,12 +2,7 @@ package uk.org.tomek.pairwise.domain.rates
 
 import uk.org.tomek.pairwise.domain.model.RatePoint
 
-data class SeriesStats(
-    val high: RatePoint,
-    val low: RatePoint,
-    val average: Double,
-    val spread: Double,
-) {
+data class SeriesStats(val high: RatePoint, val low: RatePoint, val average: Double, val spread: Double) {
     /** Spread as a percentage of the low, used as the caption under the spread value. */
     val spreadPctOfLow: Double
         get() = if (low.rate.isFinite() && low.rate != 0.0) (spread / low.rate) * 100.0 else 0.0

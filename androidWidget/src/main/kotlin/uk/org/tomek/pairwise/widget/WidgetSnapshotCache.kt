@@ -2,17 +2,14 @@ package uk.org.tomek.pairwise.widget
 
 import android.content.Context
 import co.touchlab.kermit.Logger
-import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.persistence.SharedPreferencesStore
+import kotlin.time.Clock
 
 /** A snapshot plus the time it was fetched, used to throttle foreground refreshes. */
-internal data class CachedSnapshot(
-    val snapshot: PairSnapshot,
-    val storedAtMillis: Long,
-)
+internal data class CachedSnapshot(val snapshot: PairSnapshot, val storedAtMillis: Long)
 
 /**
  * Last successful snapshot for each pair.
@@ -28,8 +25,7 @@ internal object WidgetSnapshotCache {
     private const val LEGACY_PARTS = 5
     private const val CURRENT_PARTS = 6
 
-    fun load(context: Context, pair: CurrencyPair): PairSnapshot? =
-        loadCached(context, pair)?.snapshot
+    fun load(context: Context, pair: CurrencyPair): PairSnapshot? = loadCached(context, pair)?.snapshot
 
     fun loadCached(context: Context, pair: CurrencyPair): CachedSnapshot? {
         val stored = store(context).getString(key(pair)) ?: return null
@@ -67,8 +63,7 @@ internal object WidgetSnapshotCache {
         fetchedAtMillis.toString(),
     ).joinToString(SEPARATOR)
 
-    fun decode(expected: CurrencyPair, stored: String): PairSnapshot? =
-        decodeCached(expected, stored)?.snapshot
+    fun decode(expected: CurrencyPair, stored: String): PairSnapshot? = decodeCached(expected, stored)?.snapshot
 
     fun decodeCached(expected: CurrencyPair, stored: String): CachedSnapshot? = runCatching {
         val parts = stored.split(SEPARATOR)
@@ -93,10 +88,9 @@ internal object WidgetSnapshotCache {
     }.getOrNull()
 
     /** True when the value was fetched within [maxAgeMillis]. Legacy cache values are stale. */
-    fun isFresh(cached: CachedSnapshot, nowMillis: Long, maxAgeMillis: Long): Boolean =
-        cached.storedAtMillis > 0L &&
-            nowMillis >= cached.storedAtMillis &&
-            nowMillis - cached.storedAtMillis <= maxAgeMillis
+    fun isFresh(cached: CachedSnapshot, nowMillis: Long, maxAgeMillis: Long): Boolean = cached.storedAtMillis > 0L &&
+        nowMillis >= cached.storedAtMillis &&
+        nowMillis - cached.storedAtMillis <= maxAgeMillis
 
     private fun key(pair: CurrencyPair): String = KEY_PREFIX + pair.base + "/" + pair.quote
 

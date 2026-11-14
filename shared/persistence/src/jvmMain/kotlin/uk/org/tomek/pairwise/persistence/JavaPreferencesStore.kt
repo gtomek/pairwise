@@ -8,9 +8,7 @@ import java.util.prefs.Preferences
  * [KeyValueStore] for the desktop app, backed by the JVM's per-user preferences tree
  * (`~/Library/Preferences` on macOS, the registry on Windows, `~/.java/.userPrefs` elsewhere).
  */
-class JavaPreferencesStore(
-    node: String = NODE,
-) : KeyValueStore {
+class JavaPreferencesStore(node: String = NODE) : KeyValueStore {
 
     private val preferences = Preferences.userRoot().node(node)
 

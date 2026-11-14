@@ -4,9 +4,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import dev.zacsweers.metro.createGraphFactory
-import java.awt.Dimension
 import uk.org.tomek.pairwise.di.AppGraph
 import uk.org.tomek.pairwise.persistence.JavaPreferencesStore
+import java.awt.Dimension
 
 fun main() {
     val appGraph = createGraphFactory<AppGraph.Factory>().create(JavaPreferencesStore())

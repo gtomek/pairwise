@@ -74,7 +74,6 @@ import uk.org.tomek.pairwise.resources.chart_note_weekly
 import uk.org.tomek.pairwise.resources.chart_unavailable
 import uk.org.tomek.pairwise.resources.common_retry
 import uk.org.tomek.pairwise.resources.common_swap
-import uk.org.tomek.pairwise.resources.detail_period
 import uk.org.tomek.pairwise.resources.convert_amount_in
 import uk.org.tomek.pairwise.resources.convert_empty
 import uk.org.tomek.pairwise.resources.convert_invalid
@@ -86,6 +85,7 @@ import uk.org.tomek.pairwise.resources.detail_direct
 import uk.org.tomek.pairwise.resources.detail_inverse
 import uk.org.tomek.pairwise.resources.detail_pair_names
 import uk.org.tomek.pairwise.resources.detail_pair_title
+import uk.org.tomek.pairwise.resources.detail_period
 import uk.org.tomek.pairwise.resources.method_note
 import uk.org.tomek.pairwise.resources.period_past_five_years
 import uk.org.tomek.pairwise.resources.period_past_month
@@ -387,11 +387,13 @@ private fun DetailHero(
             Spacer(Modifier.weight(1f))
             Text(
                 text = state.latest?.date?.let { formatDateLong(it, months, locale) }
-                    ?: stringResource(if (state.latestStatus is DetailLoad.Failed) {
-                        Res.string.chart_unavailable
-                    } else {
-                        Res.string.rates_loading_latest
-                    }),
+                    ?: stringResource(
+                        if (state.latestStatus is DetailLoad.Failed) {
+                            Res.string.chart_unavailable
+                        } else {
+                            Res.string.rates_loading_latest
+                        },
+                    ),
                 style = PairwiseType.Meta,
                 color = colors.heroMuted,
                 textAlign = TextAlign.End,
@@ -402,11 +404,7 @@ private fun DetailHero(
 }
 
 @Composable
-private fun PeriodControl(
-    selected: ChartPeriod,
-    onSelect: (ChartPeriod) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun PeriodControl(selected: ChartPeriod, onSelect: (ChartPeriod) -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalPairwiseColors.current
 
     Row(
@@ -500,16 +498,19 @@ private fun ChartCard(
         ) {
             when {
                 state.seriesStatus is DetailLoad.Loading -> ChartSkeleton()
+
                 state.seriesStatus is DetailLoad.Failed -> ChartMessage(
                     text = state.seriesStatus.error.message(),
                     onRetry = onRetry,
                 )
+
                 !state.hasChart -> Text(
                     text = stringResource(Res.string.chart_empty),
                     style = PairwiseType.Body,
                     color = colors.muted,
                     textAlign = TextAlign.Center,
                 )
+
                 else -> RateChart(
                     points = state.series,
                     pair = state.pair,
@@ -527,8 +528,11 @@ private fun ChartCard(
 @Composable
 private fun chartNote(state: RateDetailUiState, periodTitle: String): String = when {
     state.seriesStatus is DetailLoad.Loading -> stringResource(Res.string.chart_loading)
+
     state.seriesStatus is DetailLoad.Failed -> stringResource(Res.string.chart_unavailable)
+
     !state.hasChart -> stringResource(Res.string.chart_empty)
+
     else -> {
         val count = state.series.size
         when (state.period) {
@@ -871,7 +875,6 @@ private fun ChartPeriod.label(): String = when (this) {
     ChartPeriod.Y1 -> "1Y"
     ChartPeriod.Y5 -> "5Y"
 }
-
 
 @Composable
 private fun DetailPreviewScaffold(content: @Composable () -> Unit) {

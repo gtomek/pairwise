@@ -21,13 +21,15 @@ class HttpClientFactoryTest {
 
     @Test
     fun createHttpClientDecodesJsonResponses() = runTest {
-        val client = createHttpClient(MockEngine {
-            respond(
-                content = """{"message":"hello"}""",
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json"),
-            )
-        })
+        val client = createHttpClient(
+            MockEngine {
+                respond(
+                    content = """{"message":"hello"}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            },
+        )
 
         val message = client.get("https://example.test/message").body<Message>()
 
@@ -36,12 +38,14 @@ class HttpClientFactoryTest {
 
     @Test
     fun createHttpClientThrowsOnHttpErrors() = runTest {
-        val client = createHttpClient(MockEngine {
-            respond(
-                content = "Internal Server Error",
-                status = HttpStatusCode.InternalServerError,
-            )
-        })
+        val client = createHttpClient(
+            MockEngine {
+                respond(
+                    content = "Internal Server Error",
+                    status = HttpStatusCode.InternalServerError,
+                )
+            },
+        )
 
         assertFailsWith<ServerResponseException> {
             client.get("https://example.test/message")

@@ -83,12 +83,7 @@ fun PairwiseBrand(modifier: Modifier = Modifier) {
 
 /** Round 48dp icon action used in the app bars and sheet headers. */
 @Composable
-fun BarIconButton(
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun BarIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
             imageVector = icon,
@@ -101,12 +96,7 @@ fun BarIconButton(
 
 /** Dark pill showing `EUR → CHF`; opens the pair sheet. */
 @Composable
-fun PairPill(
-    pair: CurrencyPair,
-    onClick: () -> Unit,
-    contentDescription: String,
-    modifier: Modifier = Modifier,
-) {
+fun PairPill(pair: CurrencyPair, onClick: () -> Unit, contentDescription: String, modifier: Modifier = Modifier) {
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(999.dp)
 
@@ -281,7 +271,6 @@ private fun PairwiseBrandPreview() {
         }
     }
 }
-
 
 @Preview(name = "Back Button")
 @Composable

@@ -1,7 +1,7 @@
 package uk.org.tomek.pairwise.persistence
 
-import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.JsFun
+import kotlin.js.ExperimentalWasmJsInterop
 
 /**
  * [KeyValueStore] backed by the browser's `localStorage`, scoped to the app's origin.
@@ -17,8 +17,7 @@ class LocalStorageStore : KeyValueStore {
 
     private val fallback = InMemoryKeyValueStore()
 
-    override fun getString(key: String): String? =
-        localStorageItem(key) ?: fallback.getString(key)
+    override fun getString(key: String): String? = localStorageItem(key) ?: fallback.getString(key)
 
     override fun putString(key: String, value: String) {
         if (!localStorageSetItem(key, value)) fallback.putString(key, value)
@@ -34,7 +33,9 @@ class LocalStorageStore : KeyValueStore {
 private external fun localStorageItem(key: String): String?
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("(key, value) => { try { globalThis.localStorage.setItem(key, value); return true } catch (e) { return false } }")
+@JsFun(
+    "(key, value) => { try { globalThis.localStorage.setItem(key, value); return true } catch (e) { return false } }",
+)
 private external fun localStorageSetItem(key: String, value: String): Boolean
 
 @OptIn(ExperimentalWasmJsInterop::class)

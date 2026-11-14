@@ -25,9 +25,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.ui.tooling.preview.Preview
-import uk.org.tomek.pairwise.ui.rates.previewCurrencies
-import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +42,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
@@ -68,9 +66,11 @@ import uk.org.tomek.pairwise.resources.sheet_to
 import uk.org.tomek.pairwise.ui.components.BarIconButton
 import uk.org.tomek.pairwise.ui.components.PairwiseSearchField
 import uk.org.tomek.pairwise.ui.rates.model.CurrencyOption
+import uk.org.tomek.pairwise.ui.rates.previewCurrencies
 import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
+import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
 private enum class SheetRole { From, To }
@@ -178,8 +178,11 @@ internal fun PairSheetContent(
 
         CurrencyPicker(
             title = stringResource(
-                if (activeRole == SheetRole.From) Res.string.sheet_choose_from
-                else Res.string.sheet_choose_to,
+                if (activeRole == SheetRole.From) {
+                    Res.string.sheet_choose_from
+                } else {
+                    Res.string.sheet_choose_to
+                },
             ),
             currencies = currencies,
             selectedCode = selectedCode,
@@ -192,8 +195,11 @@ internal fun PairSheetContent(
             onShowAll = { visibleCount = Int.MAX_VALUE },
             onBack = { role = null },
             onPick = { code ->
-                draft = if (activeRole == SheetRole.From) draft.copy(base = code)
-                else draft.copy(quote = code)
+                draft = if (activeRole == SheetRole.From) {
+                    draft.copy(base = code)
+                } else {
+                    draft.copy(quote = code)
+                }
                 role = null
             },
         )
@@ -441,11 +447,7 @@ private fun CurrencyPicker(
 }
 
 @Composable
-private fun PickerRow(
-    currency: CurrencyOption,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
+private fun PickerRow(currency: CurrencyOption, selected: Boolean, onClick: () -> Unit) {
     val colors = LocalPairwiseColors.current
     val description = stringResource(
         Res.string.sheet_selected,
@@ -495,10 +497,7 @@ private fun PickerRow(
  * below exercise the content composables directly instead of the dialog wrapper.
  */
 @Composable
-private fun SheetContentPreview(
-    darkTheme: Boolean = false,
-    content: @Composable () -> Unit,
-) {
+private fun SheetContentPreview(darkTheme: Boolean = false, content: @Composable () -> Unit) {
     PairwiseTheme(darkTheme = darkTheme) {
         Surface(color = LocalPairwiseColors.current.background) {
             Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp)) {

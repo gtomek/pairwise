@@ -6,7 +6,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,13 +25,12 @@ import uk.org.tomek.pairwise.domain.rates.SeriesStatsCalculator
 import uk.org.tomek.pairwise.domain.rates.asRatesError
 import uk.org.tomek.pairwise.domain.rates.windowEndingAt
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
+import kotlin.time.Clock
 
 @Inject
 @ContributesIntoMap(AppScope::class)
 @ViewModelKey
-class RateDetailViewModel(
-    private val repository: ExchangeRatesRepository,
-) : ViewModel() {
+class RateDetailViewModel(private val repository: ExchangeRatesRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(RateDetailUiState())
     val state: StateFlow<RateDetailUiState> = _state.asStateFlow()
@@ -136,11 +134,7 @@ class RateDetailViewModel(
         }
     }
 
-    private fun loadSeries(
-        pair: CurrencyPair,
-        period: ChartPeriod,
-        endDate: LocalDate? = null,
-    ) {
+    private fun loadSeries(pair: CurrencyPair, period: ChartPeriod, endDate: LocalDate? = null) {
         val end = endDate ?: _state.value.latest?.date ?: today()
 
         job = viewModelScope.launch {

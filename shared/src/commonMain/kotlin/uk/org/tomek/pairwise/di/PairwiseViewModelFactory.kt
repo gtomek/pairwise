@@ -17,7 +17,5 @@ import kotlin.reflect.KClass
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class, binding = binding<MetroViewModelFactory>())
-class PairwiseViewModelFactory(
-    override val viewModelProviders: Map<KClass<out ViewModel>, () -> ViewModel>,
-) : MetroViewModelFactory()
-
+class PairwiseViewModelFactory(override val viewModelProviders: Map<KClass<out ViewModel>, () -> ViewModel>) :
+    MetroViewModelFactory()

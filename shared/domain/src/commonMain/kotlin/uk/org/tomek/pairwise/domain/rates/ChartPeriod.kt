@@ -19,11 +19,7 @@ enum class RateGroup(val apiValue: String) {
     Month("month"),
 }
 
-data class SeriesWindow(
-    val start: LocalDate,
-    val end: LocalDate,
-    val group: RateGroup?,
-)
+data class SeriesWindow(val start: LocalDate, val end: LocalDate, val group: RateGroup?)
 
 /**
  * Computes the date window for [this] period ending at [end].

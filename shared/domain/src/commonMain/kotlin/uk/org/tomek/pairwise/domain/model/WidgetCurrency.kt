@@ -9,11 +9,7 @@ import uk.org.tomek.pairwise.domain.rates.CurrencyPriority
  * contacted, so the picker needs a stable built-in list. [flagCode] is the ISO 3166-1 alpha-2
  * code used to find the bundled flag image; the euro uses the EU flag.
  */
-data class WidgetCurrency(
-    val code: String,
-    val name: String,
-    val flagCode: String,
-)
+data class WidgetCurrency(val code: String, val name: String, val flagCode: String)
 
 /**
  * The currencies offered by the widget configuration screen.

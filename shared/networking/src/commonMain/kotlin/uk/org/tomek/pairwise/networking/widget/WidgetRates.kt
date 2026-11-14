@@ -2,8 +2,8 @@ package uk.org.tomek.pairwise.networking.widget
 
 import kotlinx.coroutines.withTimeoutOrNull
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
-import uk.org.tomek.pairwise.domain.model.WidgetCurrency
 import uk.org.tomek.pairwise.domain.model.WidgetCurrencies
+import uk.org.tomek.pairwise.domain.model.WidgetCurrency
 import uk.org.tomek.pairwise.domain.rates.RatesError
 import uk.org.tomek.pairwise.domain.rates.asRatesError
 import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApiImpl
@@ -20,10 +20,7 @@ import uk.org.tomek.pairwise.networking.repository.ExchangeRatesRepositoryImpl
  * Null means the pair could not be loaded; widgets then keep their cached value.
  */
 /** A widget fetch result that distinguishes a permanent failure from a retryable one. */
-data class WidgetSnapshotResult(
-    val snapshot: PairSnapshot?,
-    val retryable: Boolean,
-)
+data class WidgetSnapshotResult(val snapshot: PairSnapshot?, val retryable: Boolean)
 
 object WidgetRates {
 
@@ -34,8 +31,7 @@ object WidgetRates {
         ExchangeRatesRepositoryImpl(FrankfurterApiImpl(createHttpClient()))
     }
 
-    suspend fun snapshot(base: String, quote: String): PairSnapshot? =
-        snapshotResult(base, quote).snapshot
+    suspend fun snapshot(base: String, quote: String): PairSnapshot? = snapshotResult(base, quote).snapshot
 
     /**
      * Android uses the error flag to decide between retrying and leaving a permanent failure

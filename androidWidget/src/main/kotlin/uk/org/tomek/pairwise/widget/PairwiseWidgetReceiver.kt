@@ -16,11 +16,7 @@ class PairwiseWidgetReceiver : GlanceAppWidgetReceiver() {
         WidgetUpdateWorker.schedulePeriodic(context)
     }
 
-    override fun onUpdate(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray,
-    ) {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
         // Do not enqueue one-time work here: onUpdate runs for every host refresh and a
         // completed one-time worker can retrigger the receiver in some launchers.

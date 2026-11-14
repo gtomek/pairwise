@@ -18,7 +18,6 @@ class SharedPreferencesStore(context: Context) : KeyValueStore {
     // so a read straight after a write already sees the new value.
     override fun putString(key: String, value: String) {
         preferences.edit().putString(key, value).apply()
-
     }
 
     override fun remove(key: String) {

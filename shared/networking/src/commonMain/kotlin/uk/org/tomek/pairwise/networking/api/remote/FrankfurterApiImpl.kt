@@ -19,8 +19,7 @@ class FrankfurterApiImpl(
     private val baseUrl: String = "https://api.frankfurter.dev/v2",
 ) : FrankfurterApi {
 
-    override suspend fun getCurrencies(): List<FrankfurterCurrencyResponse> =
-        client.get("$baseUrl/currencies").body()
+    override suspend fun getCurrencies(): List<FrankfurterCurrencyResponse> = client.get("$baseUrl/currencies").body()
 
     override suspend fun getRate(base: String, quote: String): FrankfurterRateResponse =
         client.get("$baseUrl/rate/$base/$quote").body()
@@ -32,13 +31,12 @@ class FrankfurterApiImpl(
         base: String,
         quotes: List<String>?,
         group: String?,
-    ): List<FrankfurterRateResponse> =
-        client.get("$baseUrl/rates") {
-            date?.let { parameter("date", it) }
-            from?.let { parameter("from", it) }
-            to?.let { parameter("to", it) }
-            parameter("base", base)
-            quotes?.takeIf { it.isNotEmpty() }?.let { parameter("quotes", it.joinToString(",")) }
-            group?.let { parameter("group", it) }
-        }.body()
+    ): List<FrankfurterRateResponse> = client.get("$baseUrl/rates") {
+        date?.let { parameter("date", it) }
+        from?.let { parameter("from", it) }
+        to?.let { parameter("to", it) }
+        parameter("base", base)
+        quotes?.takeIf { it.isNotEmpty() }?.let { parameter("quotes", it.joinToString(",")) }
+        group?.let { parameter("group", it) }
+    }.body()
 }

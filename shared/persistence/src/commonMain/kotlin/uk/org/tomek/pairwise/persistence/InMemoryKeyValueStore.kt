@@ -6,9 +6,7 @@ package uk.org.tomek.pairwise.persistence
  * Used as the fallback when a platform store is unavailable (a browser with storage blocked,
  * for instance) and as a fake in tests.
  */
-class InMemoryKeyValueStore(
-    initial: Map<String, String> = emptyMap(),
-) : KeyValueStore {
+class InMemoryKeyValueStore(initial: Map<String, String> = emptyMap()) : KeyValueStore {
 
     private val values = initial.toMutableMap()
 

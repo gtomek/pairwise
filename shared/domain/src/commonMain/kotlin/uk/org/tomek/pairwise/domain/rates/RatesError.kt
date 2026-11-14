@@ -20,10 +20,6 @@ sealed interface RatesError {
 }
 
 /** Carries a [RatesError] through [Result.failure] without exposing transport types. */
-class RatesException(
-    val error: RatesError,
-    cause: Throwable? = null,
-) : Exception(cause)
+class RatesException(val error: RatesError, cause: Throwable? = null) : Exception(cause)
 
-fun Throwable.asRatesError(): RatesError =
-    (this as? RatesException)?.error ?: RatesError.Unknown
+fun Throwable.asRatesError(): RatesError = (this as? RatesException)?.error ?: RatesError.Unknown

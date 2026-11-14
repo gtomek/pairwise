@@ -1,9 +1,9 @@
 package uk.org.tomek.pairwise.networking.widget
 
+import uk.org.tomek.pairwise.domain.rates.RatesError
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import uk.org.tomek.pairwise.domain.rates.RatesError
 
 class WidgetRatesTest {
 

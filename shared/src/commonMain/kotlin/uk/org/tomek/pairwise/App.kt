@@ -102,6 +102,7 @@ internal fun PairwiseAppContent(
     val pair = ratesState.pair
     val deltaPct = when (val data = ratesState as? ExchangeRatesUiState.Data) {
         null -> null
+
         else -> if (pair.base == pair.quote) {
             0.0
         } else {

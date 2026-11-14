@@ -43,14 +43,13 @@ object PairwiseIcons {
     }
 }
 
-private fun icon(name: String, block: ImageVector.Builder.() -> Unit): ImageVector =
-    ImageVector.Builder(
-        name = name,
-        defaultWidth = 24.dp,
-        defaultHeight = 24.dp,
-        viewportWidth = 24f,
-        viewportHeight = 24f,
-    ).apply(block).build()
+private fun icon(name: String, block: ImageVector.Builder.() -> Unit): ImageVector = ImageVector.Builder(
+    name = name,
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply(block).build()
 
 private fun ImageVector.Builder.stroke(pathData: String, width: Float) {
     // `addPathNodes(String)` returns the parsed nodes; it is not a PathBuilder extension,

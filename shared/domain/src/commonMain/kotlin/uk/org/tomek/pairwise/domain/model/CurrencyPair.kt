@@ -7,10 +7,7 @@ const val DEFAULT_BASE_CURRENCY: String = "EUR"
 const val DEFAULT_QUOTE_CURRENCY: String = "CHF"
 
 /** The pair the whole app is currently quoting. Base and quote may be the same code. */
-data class CurrencyPair(
-    val base: String = DEFAULT_BASE_CURRENCY,
-    val quote: String = DEFAULT_QUOTE_CURRENCY,
-) {
+data class CurrencyPair(val base: String = DEFAULT_BASE_CURRENCY, val quote: String = DEFAULT_QUOTE_CURRENCY) {
     override fun toString(): String = "$base/$quote"
 
     companion object {

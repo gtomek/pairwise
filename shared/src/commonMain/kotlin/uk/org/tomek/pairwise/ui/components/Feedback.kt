@@ -44,10 +44,7 @@ fun RatesError.message(): String = when (this) {
 }
 
 @Composable
-fun InlineNote(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
+fun InlineNote(text: String, modifier: Modifier = Modifier) {
     val colors = LocalPairwiseColors.current
     Text(
         text = text,
@@ -96,11 +93,7 @@ fun InlineError(
 
 /** Six pulsing bars standing in for the rates list. */
 @Composable
-fun ListSkeleton(
-    modifier: Modifier = Modifier,
-    rows: Int = 6,
-    pulse: () -> Float = { 1f },
-) {
+fun ListSkeleton(modifier: Modifier = Modifier, rows: Int = 6, pulse: () -> Float = { 1f }) {
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(9.dp)
 

@@ -49,11 +49,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class WidgetLaunch(
-    val pair: CurrencyPair,
-    val token: Long,
-    val openDetail: Boolean,
-)
+private data class WidgetLaunch(val pair: CurrencyPair, val token: Long, val openDetail: Boolean)
 
 /**
  * Reads and consumes the widget's extras so a configuration-change recreation does not select

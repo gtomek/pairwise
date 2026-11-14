@@ -44,9 +44,7 @@ private const val CURRENCY_CODE_LENGTH = 3
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class StoredPairPreferences(
-    private val store: KeyValueStore,
-) : PairPreferences {
+class StoredPairPreferences(private val store: KeyValueStore) : PairPreferences {
 
     override fun load(): CurrencyPair? = readStoredPair()
 

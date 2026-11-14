@@ -80,10 +80,10 @@ import uk.org.tomek.pairwise.ui.components.InlineError
 import uk.org.tomek.pairwise.ui.components.InlineNote
 import uk.org.tomek.pairwise.ui.components.ListSkeleton
 import uk.org.tomek.pairwise.ui.components.LocalPairwiseWidthClass
-import uk.org.tomek.pairwise.ui.components.RatesAppBar
-import uk.org.tomek.pairwise.ui.components.SourceNote
 import uk.org.tomek.pairwise.ui.components.PairwiseSearchField
 import uk.org.tomek.pairwise.ui.components.PairwiseWidthClass
+import uk.org.tomek.pairwise.ui.components.RatesAppBar
+import uk.org.tomek.pairwise.ui.components.SourceNote
 import uk.org.tomek.pairwise.ui.format.AppLocale
 import uk.org.tomek.pairwise.ui.format.MonthNames
 import uk.org.tomek.pairwise.ui.format.formatDateLong
@@ -247,7 +247,6 @@ internal fun ExchangeRatesScreen(
             }
         }
     }
-
 }
 
 /** Summary, search and list heading, as lazy items so they scroll with the rates. */
@@ -475,11 +474,7 @@ private fun RateSummary(
 }
 
 @Composable
-private fun ListMeta(
-    state: ExchangeRatesUiState,
-    query: String,
-    modifier: Modifier = Modifier,
-) {
+private fun ListMeta(state: ExchangeRatesUiState, query: String, modifier: Modifier = Modifier) {
     val colors = LocalPairwiseColors.current
     val data = state as? ExchangeRatesUiState.Data
     val countText = if (query.isBlank()) {

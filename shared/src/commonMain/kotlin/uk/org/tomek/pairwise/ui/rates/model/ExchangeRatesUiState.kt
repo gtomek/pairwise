@@ -28,8 +28,7 @@ sealed interface ExchangeRatesUiState {
     /** Name of the selected quote currency. */
     val quoteCurrencyName: String get() = nameOf(quoteCurrency)
 
-    fun nameOf(code: String): String =
-        availableCurrencies.firstOrNull { it.code == code }?.name ?: code
+    fun nameOf(code: String): String = availableCurrencies.firstOrNull { it.code == code }?.name ?: code
 
     /** True while a request is in flight, including a refresh that still shows [Data]. */
     val isBusy: Boolean
@@ -107,15 +106,7 @@ sealed interface ExchangeRatesUiState {
 }
 
 @Immutable
-data class CurrencyOption(
-    val code: String,
-    val name: String,
-)
+data class CurrencyOption(val code: String, val name: String)
 
 @Immutable
-data class ExchangeRateUi(
-    val code: String,
-    val name: String,
-    val rate: Double,
-    val deltaPct: Double? = null,
-)
+data class ExchangeRateUi(val code: String, val name: String, val rate: Double, val deltaPct: Double? = null)

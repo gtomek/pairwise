@@ -15,10 +15,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import co.touchlab.kermit.Logger
-import java.util.concurrent.TimeUnit
-import kotlin.time.Clock
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.networking.widget.WidgetRates
+import java.util.concurrent.TimeUnit
+import kotlin.time.Clock
 
 /**
  * Refreshes every placed widget.
@@ -27,10 +27,7 @@ import uk.org.tomek.pairwise.networking.widget.WidgetRates
  * broadcast budget and the widget itself only ever reads cached values. Each distinct pair is
  * fetched once, even when several widgets use it.
  */
-class WidgetUpdateWorker(
-    appContext: Context,
-    params: WorkerParameters,
-) : CoroutineWorker(appContext, params) {
+class WidgetUpdateWorker(appContext: Context, params: WorkerParameters) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
         val context = applicationContext
@@ -113,10 +110,7 @@ class WidgetUpdateWorker(
             .build()
 
         /** Requests a refresh soon; used when the app opens or a widget is configured. */
-        fun enqueueNow(
-            context: Context,
-            policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP,
-        ) {
+        fun enqueueNow(context: Context, policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP) {
             val request = OneTimeWorkRequestBuilder<WidgetUpdateWorker>()
                 .setConstraints(networkConstraint)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)

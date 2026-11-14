@@ -20,9 +20,7 @@ import uk.org.tomek.pairwise.persistence.PairPreferences
  * An in-memory [PairPreferences] that records writes, so tests can assert what a view model
  * persisted without touching a platform store.
  */
-internal class FakePairPreferences(
-    private val stored: CurrencyPair? = null,
-) : PairPreferences {
+internal class FakePairPreferences(private val stored: CurrencyPair? = null) : PairPreferences {
 
     /** The last pair written, or `null` when nothing was persisted. */
     var saved: CurrencyPair? = null
@@ -80,14 +78,10 @@ internal class FakeExchangeRatesRepository(
         return currenciesResult
     }
 
-    override suspend fun getRate(base: String, quote: String): Result<PairRate> =
-        rateResult
+    override suspend fun getRate(base: String, quote: String): Result<PairRate> = rateResult
 
-    override suspend fun getSnapshot(
-        base: String,
-        quote: String,
-        endDate: LocalDate,
-    ): Result<PairSnapshot> = error("getSnapshot is not used by this test")
+    override suspend fun getSnapshot(base: String, quote: String, endDate: LocalDate): Result<PairSnapshot> =
+        error("getSnapshot is not used by this test")
 
     override suspend fun getSeries(
         base: String,
@@ -102,10 +96,8 @@ internal class FakeExchangeRatesRepository(
         return boardResult
     }
 
-    override suspend fun getLatestRates(
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> = error("getLatestRates is not used by this test")
+    override suspend fun getLatestRates(baseCurrency: String?, symbols: List<String>?): Result<ExchangeRates> =
+        error("getLatestRates is not used by this test")
 
     override suspend fun getHistoricalRates(
         date: String,
@@ -133,22 +125,17 @@ internal class FakeDetailRepository(
     val seriesCalls = mutableListOf<Triple<String, String, ChartPeriod>>()
     val seriesEndDates = mutableListOf<LocalDate>()
 
-    override suspend fun getCurrencies(): Result<List<Currency>> =
-        Result.success(emptyList())
+    override suspend fun getCurrencies(): Result<List<Currency>> = Result.success(emptyList())
 
     override suspend fun getRate(base: String, quote: String): Result<PairRate> {
         rateCalls += base to quote
         return rate
     }
 
-    override suspend fun getBoard(base: String): Result<List<BoardRate>> =
-        Result.success(emptyList())
+    override suspend fun getBoard(base: String): Result<List<BoardRate>> = Result.success(emptyList())
 
-    override suspend fun getSnapshot(
-        base: String,
-        quote: String,
-        endDate: LocalDate,
-    ): Result<PairSnapshot> = error("getSnapshot is not used by this test")
+    override suspend fun getSnapshot(base: String, quote: String, endDate: LocalDate): Result<PairSnapshot> =
+        error("getSnapshot is not used by this test")
 
     override suspend fun getSeries(
         base: String,
@@ -161,10 +148,8 @@ internal class FakeDetailRepository(
         return series
     }
 
-    override suspend fun getLatestRates(
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> = error("getLatestRates is not used by this test")
+    override suspend fun getLatestRates(baseCurrency: String?, symbols: List<String>?): Result<ExchangeRates> =
+        error("getLatestRates is not used by this test")
 
     override suspend fun getHistoricalRates(
         date: String,

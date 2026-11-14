@@ -31,12 +31,7 @@ fun formatDateShort(date: LocalDate, months: MonthNames, locale: AppLocale): Str
 }
 
 /** Axis label: years for five-year ranges, months for one-year ranges, days otherwise. */
-fun formatAxisDate(
-    date: LocalDate,
-    periodMonths: Int,
-    months: MonthNames,
-    locale: AppLocale,
-): String = when {
+fun formatAxisDate(date: LocalDate, periodMonths: Int, months: MonthNames, locale: AppLocale): String = when {
     periodMonths >= 60 -> date.year.toString()
     periodMonths >= 12 -> months.of(date.month.number)
     else -> formatDateShort(date, months, locale)

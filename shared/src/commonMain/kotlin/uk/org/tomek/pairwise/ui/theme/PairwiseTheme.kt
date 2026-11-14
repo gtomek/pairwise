@@ -12,10 +12,7 @@ import androidx.compose.ui.graphics.Color
 val LocalPairwiseColors = staticCompositionLocalOf { LightPairwiseColors }
 
 @Composable
-fun PairwiseTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun PairwiseTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = if (darkTheme) DarkPairwiseColors else LightPairwiseColors
 
     CompositionLocalProvider(LocalPairwiseColors provides colors) {
@@ -26,45 +23,44 @@ fun PairwiseTheme(
     }
 }
 
-private fun PairwiseColors.toMaterialScheme(dark: Boolean) =
-    if (dark) {
-        darkColorScheme(
-            primary = accent,
-            onPrimary = background,
-            primaryContainer = accentSoft,
-            onPrimaryContainer = ink,
-            secondary = muted,
-            onSecondary = background,
-            background = background,
-            onBackground = ink,
-            surface = surface,
-            onSurface = ink,
-            surfaceVariant = surfaceElevated,
-            onSurfaceVariant = muted,
-            outline = lineStrong,
-            outlineVariant = line,
-            error = down,
-            onError = background,
-            scrim = Color.Black,
-        )
-    } else {
-        lightColorScheme(
-            primary = accent,
-            onPrimary = Color.White,
-            primaryContainer = accentSoft,
-            onPrimaryContainer = ink,
-            secondary = muted,
-            onSecondary = Color.White,
-            background = background,
-            onBackground = ink,
-            surface = surface,
-            onSurface = ink,
-            surfaceVariant = surfaceElevated,
-            onSurfaceVariant = muted,
-            outline = lineStrong,
-            outlineVariant = line,
-            error = down,
-            onError = Color.White,
-            scrim = Color.Black,
-        )
-    }
+private fun PairwiseColors.toMaterialScheme(dark: Boolean) = if (dark) {
+    darkColorScheme(
+        primary = accent,
+        onPrimary = background,
+        primaryContainer = accentSoft,
+        onPrimaryContainer = ink,
+        secondary = muted,
+        onSecondary = background,
+        background = background,
+        onBackground = ink,
+        surface = surface,
+        onSurface = ink,
+        surfaceVariant = surfaceElevated,
+        onSurfaceVariant = muted,
+        outline = lineStrong,
+        outlineVariant = line,
+        error = down,
+        onError = background,
+        scrim = Color.Black,
+    )
+} else {
+    lightColorScheme(
+        primary = accent,
+        onPrimary = Color.White,
+        primaryContainer = accentSoft,
+        onPrimaryContainer = ink,
+        secondary = muted,
+        onSecondary = Color.White,
+        background = background,
+        onBackground = ink,
+        surface = surface,
+        onSurface = ink,
+        surfaceVariant = surfaceElevated,
+        onSurfaceVariant = muted,
+        outline = lineStrong,
+        outlineVariant = line,
+        error = down,
+        onError = Color.White,
+        scrim = Color.Black,
+    )
+}

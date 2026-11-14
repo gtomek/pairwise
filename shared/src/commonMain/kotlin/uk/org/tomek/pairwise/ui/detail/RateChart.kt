@@ -38,14 +38,10 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.RatePoint
@@ -62,6 +58,9 @@ import uk.org.tomek.pairwise.ui.format.rememberAppLocale
 import uk.org.tomek.pairwise.ui.format.rememberMonthNames
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * A hand-drawn rate chart.
@@ -140,6 +139,7 @@ fun RateChart(
                         }
                         true
                     }
+
                     Key.DirectionRight -> {
                         hoverIndex = when {
                             hoverIndex < 0 -> 0
@@ -148,6 +148,7 @@ fun RateChart(
                         }
                         true
                     }
+
                     else -> false
                 }
             }
@@ -318,8 +319,7 @@ private data class ChartGeometry(
     val xs: List<Float>,
     val ys: List<Float>,
 ) {
-    fun yAt(value: Double): Float =
-        padTop + (1 - (value - min) / (max - min)).toFloat() * (height - padTop - padBottom)
+    fun yAt(value: Double): Float = padTop + (1 - (value - min) / (max - min)).toFloat() * (height - padTop - padBottom)
 
     fun indexAt(x: Float): Int {
         val inner = max(1f, width - padLeft - padRight)

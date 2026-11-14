@@ -7,9 +7,8 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 
 /** Responds with [content] as a successful JSON payload. */
-internal fun MockRequestHandleScope.respondJson(content: String) =
-    respond(
-        content = content,
-        status = HttpStatusCode.OK,
-        headers = headersOf(HttpHeaders.ContentType, "application/json"),
-    )
+internal fun MockRequestHandleScope.respondJson(content: String) = respond(
+    content = content,
+    status = HttpStatusCode.OK,
+    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+)

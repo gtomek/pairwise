@@ -122,8 +122,7 @@ private fun pluralsOf(file: File): Map<String, Map<String, String>> {
         }
 }
 
-private fun placeholdersOf(value: String): Set<String> =
-    PlaceholderRegex.findAll(value).map { it.value }.toSet()
+private fun placeholdersOf(value: String): Set<String> = PlaceholderRegex.findAll(value).map { it.value }.toSet()
 
 private fun localeFiles(root: File): List<File> {
     val files = root.listFiles()

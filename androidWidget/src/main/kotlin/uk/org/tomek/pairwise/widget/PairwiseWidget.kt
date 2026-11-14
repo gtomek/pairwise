@@ -16,7 +16,6 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
-import androidx.glance.currentState
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.SizeMode
@@ -24,8 +23,7 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
-import androidx.glance.semantics.contentDescription
-import androidx.glance.semantics.semantics
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -39,6 +37,8 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.preview.ExperimentalGlancePreviewApi
 import androidx.glance.preview.Preview
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontFamily
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -102,12 +102,7 @@ class PairwiseWidget : GlanceAppWidget() {
         }
     }
 
-    override fun onCompositionError(
-        context: Context,
-        glanceId: GlanceId,
-        appWidgetId: Int,
-        throwable: Throwable,
-    ) {
+    override fun onCompositionError(context: Context, glanceId: GlanceId, appWidgetId: Int, throwable: Throwable) {
         // Composition must not leave the launcher with a blank cell.
         val fallback = RemoteViews(context.packageName, android.R.layout.simple_list_item_1).apply {
             setTextViewText(android.R.id.text1, context.getString(R.string.widget_fallback))
@@ -196,6 +191,7 @@ internal fun PairwiseWidgetContent(
                     delta = delta,
                     rateFontSize = compactRateFontSize,
                 )
+
                 else -> SmallContent(
                     pair = pair,
                     rate = rate,
@@ -209,12 +205,7 @@ internal fun PairwiseWidgetContent(
 }
 
 @Composable
-internal fun CompactContent(
-    pair: CurrencyPair,
-    rate: String,
-    delta: String,
-    rateFontSize: Int,
-) {
+internal fun CompactContent(pair: CurrencyPair, rate: String, delta: String, rateFontSize: Int) {
     FlagRow(
         pair = pair,
         flagWidth = 24.dp,
@@ -228,13 +219,7 @@ internal fun CompactContent(
 }
 
 @Composable
-internal fun SmallContent(
-    pair: CurrencyPair,
-    rate: String,
-    delta: String,
-    rateFontSize: Int,
-    deltaFontSize: Int,
-) {
+internal fun SmallContent(pair: CurrencyPair, rate: String, delta: String, rateFontSize: Int, deltaFontSize: Int) {
     FlagRow(pair)
     Spacer(GlanceModifier.height(7.dp))
     RateText(rate = rate, fontSize = rateFontSize)
@@ -243,13 +228,7 @@ internal fun SmallContent(
 }
 
 @Composable
-internal fun MediumContent(
-    pair: CurrencyPair,
-    rate: String,
-    delta: String,
-    rateFontSize: Int,
-    deltaFontSize: Int,
-) {
+internal fun MediumContent(pair: CurrencyPair, rate: String, delta: String, rateFontSize: Int, deltaFontSize: Int) {
     Row(
         modifier = GlanceModifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -268,12 +247,7 @@ internal fun MediumContent(
 }
 
 @Composable
-private fun FlagRow(
-    pair: CurrencyPair,
-    flagWidth: Dp = 30.dp,
-    flagHeight: Dp = 20.dp,
-    gap: Dp = 6.dp,
-) {
+private fun FlagRow(pair: CurrencyPair, flagWidth: Dp = 30.dp, flagHeight: Dp = 20.dp, gap: Dp = 6.dp) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Flag(code = pair.base, width = flagWidth, height = flagHeight)
         Spacer(GlanceModifier.width(gap))

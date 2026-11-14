@@ -13,11 +13,7 @@ import kotlin.math.round
  * The prototype formats everything as en-US; we keep that output for English but follow
  * French and German conventions for the translations.
  */
-data class AppLocale(
-    val language: String,
-    val decimalSeparator: Char,
-    val groupingSeparator: Char?,
-) {
+data class AppLocale(val language: String, val decimalSeparator: Char, val groupingSeparator: Char?) {
     companion object {
         val English = AppLocale("en", '.', ',')
         val French = AppLocale("fr", ',', '\u202F')

@@ -9,9 +9,8 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.http.HttpStatusCode
-import kotlinx.io.IOException
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.datetime.LocalDate
+import kotlinx.io.IOException
 import uk.org.tomek.pairwise.domain.model.BoardRate
 import uk.org.tomek.pairwise.domain.model.Currency
 import uk.org.tomek.pairwise.domain.model.ExchangeRates
@@ -27,6 +26,7 @@ import uk.org.tomek.pairwise.domain.rates.windowEndingAt
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApi
 import uk.org.tomek.pairwise.networking.model.FrankfurterRateResponse
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Frankfurter's default base currency when the caller does not pick one. */
 private const val FRANKFURTER_DEFAULT_BASE_CURRENCY = "EUR"
@@ -43,58 +43,50 @@ private const val HISTORY_LOOKBACK_DAYS = 7
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class ExchangeRatesRepositoryImpl(
-    private val api: FrankfurterApi,
-) : ExchangeRatesRepository {
+class ExchangeRatesRepositoryImpl(private val api: FrankfurterApi) : ExchangeRatesRepository {
 
-    override suspend fun getCurrencies(): Result<List<Currency>> =
-        runCatchingCancelable {
-            api.getCurrencies().map { currency ->
-                Currency(
-                    code = currency.isoCode,
-                    name = currency.name.ifBlank { currency.isoCode },
-                )
-            }
-        }
-
-    override suspend fun getRate(base: String, quote: String): Result<PairRate> =
-        runCatchingCancelable {
-            val dto = api.getRate(base, quote)
-            PairRate(
-                base = dto.base,
-                quote = dto.quote,
-                date = LocalDate.parse(dto.date),
-                rate = dto.rate,
+    override suspend fun getCurrencies(): Result<List<Currency>> = runCatchingCancelable {
+        api.getCurrencies().map { currency ->
+            Currency(
+                code = currency.isoCode,
+                name = currency.name.ifBlank { currency.isoCode },
             )
         }
+    }
+
+    override suspend fun getRate(base: String, quote: String): Result<PairRate> = runCatchingCancelable {
+        val dto = api.getRate(base, quote)
+        PairRate(
+            base = dto.base,
+            quote = dto.quote,
+            date = LocalDate.parse(dto.date),
+            rate = dto.rate,
+        )
+    }
 
     override suspend fun getSeries(
         base: String,
         quote: String,
         period: ChartPeriod,
         endDate: LocalDate,
-    ): Result<List<RatePoint>> =
-        runCatchingCancelable {
-            val window = period.windowEndingAt(endDate)
-            api.getRates(
-                from = window.start.toString(),
-                to = window.end.toString(),
-                base = base,
-                quotes = listOf(quote),
-                group = window.group?.apiValue,
-            ).mapNotNull { row ->
-                if (row.quote != quote) return@mapNotNull null
-                val parsed = row.toPairRate(base) ?: return@mapNotNull null
-                RatePoint(date = parsed.date, rate = parsed.rate)
-            }
-                .sortedBy { it.date }
-                .distinctBy { it.date }
+    ): Result<List<RatePoint>> = runCatchingCancelable {
+        val window = period.windowEndingAt(endDate)
+        api.getRates(
+            from = window.start.toString(),
+            to = window.end.toString(),
+            base = base,
+            quotes = listOf(quote),
+            group = window.group?.apiValue,
+        ).mapNotNull { row ->
+            if (row.quote != quote) return@mapNotNull null
+            val parsed = row.toPairRate(base) ?: return@mapNotNull null
+            RatePoint(date = parsed.date, rate = parsed.rate)
         }
+            .sortedBy { it.date }
+            .distinctBy { it.date }
+    }
 
-    override suspend fun getLatestRates(
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> =
+    override suspend fun getLatestRates(baseCurrency: String?, symbols: List<String>?): Result<ExchangeRates> =
         runCatchingCancelable {
             val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
             api.getRates(base = base, quotes = symbols).toExchangeRates(base)
@@ -107,17 +99,16 @@ class ExchangeRatesRepositoryImpl(
      * The latest date is read from the service rather than the device clock, so the window
      * stays correct regardless of time zone and the repository stays deterministic in tests.
      */
-    override suspend fun getBoard(base: String): Result<List<BoardRate>> =
-        runCatchingCancelable {
-            val latestRates = api.getRates(base = base)
-            val end = latestRates.maxOfOrNull { it.date }
-                ?: return@runCatchingCancelable emptyList()
-            val start = isoDateMinusDays(end, BOARD_WINDOW_DAYS - 1)
-                ?: return@runCatchingCancelable emptyList()
+    override suspend fun getBoard(base: String): Result<List<BoardRate>> = runCatchingCancelable {
+        val latestRates = api.getRates(base = base)
+        val end = latestRates.maxOfOrNull { it.date }
+            ?: return@runCatchingCancelable emptyList()
+        val start = isoDateMinusDays(end, BOARD_WINDOW_DAYS - 1)
+            ?: return@runCatchingCancelable emptyList()
 
-            val rows = api.getRates(from = start, to = end, base = base)
-            BoardBuilder.build(rows.mapNotNull { it.toPairRate(base) })
-        }
+        val rows = api.getRates(from = start, to = end, base = base)
+        BoardBuilder.build(rows.mapNotNull { it.toPairRate(base) })
+    }
 
     /**
      * One pair, one window.
@@ -126,11 +117,7 @@ class ExchangeRatesRepositoryImpl(
      * gets a Thursday comparison after a weekend. The board's builder supplies the delta, which
      * keeps widget and app percentages identical.
      */
-    override suspend fun getSnapshot(
-        base: String,
-        quote: String,
-        endDate: LocalDate,
-    ): Result<PairSnapshot> =
+    override suspend fun getSnapshot(base: String, quote: String, endDate: LocalDate): Result<PairSnapshot> =
         runCatchingCancelable {
             if (base == quote) {
                 return@runCatchingCancelable PairSnapshot(
@@ -167,49 +154,47 @@ class ExchangeRatesRepositoryImpl(
         date: String,
         baseCurrency: String?,
         symbols: List<String>?,
-    ): Result<ExchangeRates> =
-        runCatchingCancelable {
-            val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
-            val exact = api.getRates(date = date, base = base, quotes = symbols)
-            val rows = exact.ifEmpty {
-                // The requested date may be a weekend or holiday for every provider.
-                // Widen the window backwards and keep the newest observation on or
-                // before the requested date.
-                val windowStart = isoDateMinusDays(date, HISTORY_LOOKBACK_DAYS)
-                if (windowStart == null) {
-                    emptyList()
-                } else {
-                    api.getRates(from = windowStart, to = date, base = base, quotes = symbols)
-                        .filter { it.date <= date }
-                }
+    ): Result<ExchangeRates> = runCatchingCancelable {
+        val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
+        val exact = api.getRates(date = date, base = base, quotes = symbols)
+        val rows = exact.ifEmpty {
+            // The requested date may be a weekend or holiday for every provider.
+            // Widen the window backwards and keep the newest observation on or
+            // before the requested date.
+            val windowStart = isoDateMinusDays(date, HISTORY_LOOKBACK_DAYS)
+            if (windowStart == null) {
+                emptyList()
+            } else {
+                api.getRates(from = windowStart, to = date, base = base, quotes = symbols)
+                    .filter { it.date <= date }
             }
-            rows.toExchangeRates(base)
         }
+        rows.toExchangeRates(base)
+    }
 
     override suspend fun getTimeseriesRates(
         startDate: String,
         endDate: String?,
         baseCurrency: String?,
         symbols: List<String>?,
-    ): Result<TimeseriesRates> =
-        runCatchingCancelable {
-            val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
-            val rows = api.getRates(
-                from = startDate,
-                to = endDate,
-                base = base,
-                quotes = symbols,
-            )
-            TimeseriesRates(
-                baseCurrency = base,
-                startDate = startDate,
-                endDate = endDate ?: rows.maxOfOrNull { it.date } ?: startDate,
-                ratesByDate = rows
-                    .filter { it.rate.isFinite() }
-                    .groupBy { it.date }
-                    .mapValues { (_, dayRows) -> dayRows.associate { it.quote to it.rate } },
-            )
-        }
+    ): Result<TimeseriesRates> = runCatchingCancelable {
+        val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
+        val rows = api.getRates(
+            from = startDate,
+            to = endDate,
+            base = base,
+            quotes = symbols,
+        )
+        TimeseriesRates(
+            baseCurrency = base,
+            startDate = startDate,
+            endDate = endDate ?: rows.maxOfOrNull { it.date } ?: startDate,
+            ratesByDate = rows
+                .filter { it.rate.isFinite() }
+                .groupBy { it.date }
+                .mapValues { (_, dayRows) -> dayRows.associate { it.quote to it.rate } },
+        )
+    }
 }
 
 private fun FrankfurterRateResponse.toPairRate(base: String): PairRate? {
@@ -278,30 +263,33 @@ private fun daysInMonth(year: Int, month: Int): Int = when (month) {
     else -> 0
 }
 
-private fun isLeapYear(year: Int): Boolean =
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+private fun isLeapYear(year: Int): Boolean = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 
-private inline fun <T> runCatchingCancelable(block: () -> T): Result<T> {
-    return try {
-        Result.success(block())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: RatesException) {
-        // Already a typed repository error; wrapping it would erase the original reason.
-        Result.failure(e)
-    } catch (e: Exception) {
-        Result.failure(RatesException(e.toRatesError(), e))
-    }
+private inline fun <T> runCatchingCancelable(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: RatesException) {
+    // Already a typed repository error; wrapping it would erase the original reason.
+    Result.failure(e)
+} catch (e: Exception) {
+    Result.failure(RatesException(e.toRatesError(), e))
 }
 
 /** Maps transport failures to the typed errors the screens localize. */
 private fun Throwable.toRatesError(): RatesError = when (this) {
     is ClientRequestException ->
-        if (response.status == HttpStatusCode.NotFound) RatesError.NotFound
-        else RatesError.Http(response.status.value)
+        if (response.status == HttpStatusCode.NotFound) {
+            RatesError.NotFound
+        } else {
+            RatesError.Http(response.status.value)
+        }
 
     is ServerResponseException -> RatesError.Http(response.status.value)
+
     is HttpRequestTimeoutException, is ConnectTimeoutException -> RatesError.Network
+
     is IOException -> RatesError.Network
+
     else -> RatesError.Unknown
 }
