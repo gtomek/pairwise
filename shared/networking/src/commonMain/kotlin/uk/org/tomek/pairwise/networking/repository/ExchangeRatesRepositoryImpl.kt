@@ -226,6 +226,8 @@ private fun List<FrankfurterRateResponse>.toExchangeRates(base: String): Exchang
  *
  * Only used to widen a historical lookup; the API itself accepts ISO dates.
  */
+// Calendar arithmetic and fixed ISO field widths; see daysInMonth/isLeapYear.
+@Suppress("MagicNumber")
 internal fun isoDateMinusDays(date: String, days: Int): String? {
     val parts = date.split('-')
     if (parts.size != 3) return null
@@ -256,6 +258,7 @@ internal fun isoDateMinusDays(date: String, days: Int): String? {
     }
 }
 
+@Suppress("MagicNumber") // Calendar data: month lengths and the leap-year rule.
 private fun daysInMonth(year: Int, month: Int): Int = when (month) {
     1, 3, 5, 7, 8, 10, 12 -> 31
     4, 6, 9, 11 -> 30
@@ -263,8 +266,12 @@ private fun daysInMonth(year: Int, month: Int): Int = when (month) {
     else -> 0
 }
 
+@Suppress("MagicNumber") // Calendar data: month lengths and the leap-year rule.
 private fun isLeapYear(year: Int): Boolean = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 
+// Deliberately catches every remaining exception: cancelation and typed errors are
+// handled above, and anything else becomes a RatesError for the screens to localize.
+@Suppress("TooGenericExceptionCaught")
 private inline fun <T> runCatchingCancelable(block: () -> T): Result<T> = try {
     Result.success(block())
 } catch (e: CancellationException) {

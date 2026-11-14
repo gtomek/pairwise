@@ -100,8 +100,8 @@ class PairSheetContentTest {
             }
         }
 
-        onNodeWithTag(TestTags.SheetFrom).performClick()
-        onNodeWithTag(TestTags.SheetSearch).performTextInput("GBP")
+        onNodeWithTag(TestTags.SHEET_FROM).performClick()
+        onNodeWithTag(TestTags.SHEET_SEARCH).performTextInput("GBP")
 
         onNodeWithTag(TestTags.sheetCurrency("GBP")).assertExists()
         onNodeWithTag(TestTags.sheetCurrency("USD")).assertDoesNotExist()
@@ -121,11 +121,11 @@ class PairSheetContentTest {
             }
         }
 
-        onNodeWithTag(TestTags.SheetFrom).performClick()
-        onNodeWithTag(TestTags.SheetBack).performClick()
+        onNodeWithTag(TestTags.SHEET_FROM).performClick()
+        onNodeWithTag(TestTags.SHEET_BACK).performClick()
 
-        onNodeWithTag(TestTags.SheetFrom).assertExists()
-        onNodeWithTag(TestTags.SheetDone).assertExists()
+        onNodeWithTag(TestTags.SHEET_FROM).assertExists()
+        onNodeWithTag(TestTags.SHEET_DONE).assertExists()
     }
 
     @Test
@@ -141,7 +141,7 @@ class PairSheetContentTest {
             }
         }
 
-        onNodeWithTag(TestTags.SheetFrom).performClick()
+        onNodeWithTag(TestTags.SHEET_FROM).performClick()
 
         onNodeWithContentDescription("EUR, Euro, selected").assertExists()
     }
@@ -162,9 +162,9 @@ class PairSheetContentTest {
             }
         }
 
-        onNodeWithTag(TestTags.SheetTo).performClick()
+        onNodeWithTag(TestTags.SHEET_TO).performClick()
         onNodeWithTag(TestTags.sheetCurrency("GBP")).performClick()
-        onNodeWithTag(TestTags.SheetDone).performClick()
+        onNodeWithTag(TestTags.SHEET_DONE).performClick()
 
         assertEquals(CurrencyPair(base = "EUR", quote = "GBP"), committed)
         assertTrue(dismissed)

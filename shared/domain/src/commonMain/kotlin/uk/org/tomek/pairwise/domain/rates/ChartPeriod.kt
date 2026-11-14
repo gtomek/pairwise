@@ -4,13 +4,19 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 
-/** The chart ranges offered on the detail screen. */
-enum class ChartPeriod {
-    W1,
-    M1,
-    M3,
-    Y1,
-    Y5,
+/** A weekly chart shows seven days plus the anchor day. */
+private const val W1_LOOKBACK_DAYS = 8
+
+/** A five-year chart shows five calendar years. */
+private const val Y5_LOOKBACK_YEARS = 5
+
+/** The chart ranges offered on the detail screen, with their length in months (0 = weekly). */
+enum class ChartPeriod(val months: Int) {
+    W1(0),
+    M1(1),
+    M3(3),
+    Y1(12),
+    Y5(60),
 }
 
 /** Server-side downsampling applied to long ranges. */
@@ -28,9 +34,9 @@ data class SeriesWindow(val start: LocalDate, val end: LocalDate, val group: Rat
  * years is ~1,300, while the chart only draws a handful of pixels per point.
  */
 fun ChartPeriod.windowEndingAt(end: LocalDate): SeriesWindow = when (this) {
-    ChartPeriod.W1 -> SeriesWindow(end.minus(8, DateTimeUnit.DAY), end, null)
-    ChartPeriod.M1 -> SeriesWindow(end.minus(1, DateTimeUnit.MONTH), end, null)
-    ChartPeriod.M3 -> SeriesWindow(end.minus(3, DateTimeUnit.MONTH), end, null)
+    ChartPeriod.W1 -> SeriesWindow(end.minus(W1_LOOKBACK_DAYS, DateTimeUnit.DAY), end, null)
+    ChartPeriod.M1 -> SeriesWindow(end.minus(months, DateTimeUnit.MONTH), end, null)
+    ChartPeriod.M3 -> SeriesWindow(end.minus(months, DateTimeUnit.MONTH), end, null)
     ChartPeriod.Y1 -> SeriesWindow(end.minus(1, DateTimeUnit.YEAR), end, RateGroup.Week)
-    ChartPeriod.Y5 -> SeriesWindow(end.minus(5, DateTimeUnit.YEAR), end, RateGroup.Month)
+    ChartPeriod.Y5 -> SeriesWindow(end.minus(Y5_LOOKBACK_YEARS, DateTimeUnit.YEAR), end, RateGroup.Month)
 }

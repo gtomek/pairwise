@@ -34,9 +34,9 @@ class WidgetConfigScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag(WidgetTestTags.FromPicker).performClick()
+        composeRule.onNodeWithTag(WidgetTestTags.FROM_PICKER).performClick()
         composeRule.onNodeWithTag(WidgetTestTags.currency("GBP")).performClick()
-        composeRule.onNodeWithTag(WidgetTestTags.Save).performClick()
+        composeRule.onNodeWithTag(WidgetTestTags.SAVE).performClick()
 
         assertEquals(CurrencyPair("GBP", "CHF"), saved)
     }
@@ -56,9 +56,9 @@ class WidgetConfigScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag(WidgetTestTags.ToPicker).performClick()
+        composeRule.onNodeWithTag(WidgetTestTags.TO_PICKER).performClick()
         composeRule.onNodeWithTag(WidgetTestTags.currency("GBP")).performClick()
-        composeRule.onNodeWithTag(WidgetTestTags.Save).performClick()
+        composeRule.onNodeWithTag(WidgetTestTags.SAVE).performClick()
 
         assertEquals(CurrencyPair("EUR", "GBP"), saved)
     }
@@ -79,7 +79,7 @@ class WidgetConfigScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag(WidgetTestTags.Cancel).performClick()
+        composeRule.onNodeWithTag(WidgetTestTags.CANCEL).performClick()
 
         assertTrue(cancelled)
         assertEquals(null, saved)

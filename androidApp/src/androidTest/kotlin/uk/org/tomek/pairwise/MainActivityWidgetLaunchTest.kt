@@ -29,12 +29,12 @@ class MainActivityWidgetLaunchTest {
 
         scenario.use { scenario ->
             composeRule.waitUntil(timeoutMillis = 10_000) {
-                composeRule.onAllNodesWithTag(TestTags.RatesScreen)
+                composeRule.onAllNodesWithTag(TestTags.RATES_SCREEN)
                     .fetchSemanticsNodes()
                     .isNotEmpty()
             }
-            composeRule.onNodeWithTag(TestTags.RatesScreen).assertExists()
-            composeRule.onNodeWithTag(TestTags.DetailScreen).assertDoesNotExist()
+            composeRule.onNodeWithTag(TestTags.RATES_SCREEN).assertExists()
+            composeRule.onNodeWithTag(TestTags.DETAIL_SCREEN).assertDoesNotExist()
         }
     }
 
@@ -44,11 +44,11 @@ class MainActivityWidgetLaunchTest {
 
         scenario.use { scenario ->
             composeRule.waitUntil(timeoutMillis = 10_000) {
-                composeRule.onAllNodesWithTag(TestTags.DetailScreen)
+                composeRule.onAllNodesWithTag(TestTags.DETAIL_SCREEN)
                     .fetchSemanticsNodes()
                     .isNotEmpty()
             }
-            composeRule.onNodeWithTag(TestTags.DetailScreen).assertExists()
+            composeRule.onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
         }
     }
 
@@ -58,12 +58,12 @@ class MainActivityWidgetLaunchTest {
 
         scenario.use { scenario ->
             composeRule.waitUntil(timeoutMillis = 10_000) {
-                composeRule.onAllNodesWithTag(TestTags.RatesScreen)
+                composeRule.onAllNodesWithTag(TestTags.RATES_SCREEN)
                     .fetchSemanticsNodes()
                     .isNotEmpty()
             }
-            composeRule.onNodeWithTag(TestTags.RatesScreen).assertExists()
-            composeRule.onNodeWithTag(TestTags.DetailScreen).assertDoesNotExist()
+            composeRule.onNodeWithTag(TestTags.RATES_SCREEN).assertExists()
+            composeRule.onNodeWithTag(TestTags.DETAIL_SCREEN).assertDoesNotExist()
         }
     }
 
@@ -73,7 +73,7 @@ class MainActivityWidgetLaunchTest {
 
         scenario.use { scenario ->
             composeRule.waitUntil(timeoutMillis = 10_000) {
-                composeRule.onAllNodesWithTag(TestTags.RatesScreen)
+                composeRule.onAllNodesWithTag(TestTags.RATES_SCREEN)
                     .fetchSemanticsNodes()
                     .isNotEmpty()
             }
@@ -87,11 +87,11 @@ class MainActivityWidgetLaunchTest {
             }
 
             composeRule.waitUntil(timeoutMillis = 10_000) {
-                composeRule.onAllNodesWithTag(TestTags.DetailScreen)
+                composeRule.onAllNodesWithTag(TestTags.DETAIL_SCREEN)
                     .fetchSemanticsNodes()
                     .isNotEmpty()
             }
-            composeRule.onNodeWithTag(TestTags.DetailScreen).assertExists()
+            composeRule.onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
         }
     }
 

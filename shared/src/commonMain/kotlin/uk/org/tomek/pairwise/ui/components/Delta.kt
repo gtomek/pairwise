@@ -9,12 +9,13 @@ import uk.org.tomek.pairwise.ui.format.formatDelta
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
-enum class DeltaTone { Up, Down, Flat }
+/** Changes below this percentage are treated as flat, matching the formatter's threshold. */
+internal const val DELTA_THRESHOLD = 0.0005
 
 fun deltaTone(pct: Double?): DeltaTone = when {
     pct == null || !pct.isFinite() -> DeltaTone.Flat
-    pct > 0.0005 -> DeltaTone.Up
-    pct < -0.0005 -> DeltaTone.Down
+    pct > DELTA_THRESHOLD -> DeltaTone.Up
+    pct < -DELTA_THRESHOLD -> DeltaTone.Down
     else -> DeltaTone.Flat
 }
 

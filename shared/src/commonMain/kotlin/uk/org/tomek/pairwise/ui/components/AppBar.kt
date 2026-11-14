@@ -159,13 +159,13 @@ fun RatesAppBar(
                 icon = PairwiseIcons.Swap,
                 contentDescription = swapLabel,
                 onClick = onSwap,
-                modifier = Modifier.testTag(TestTags.RatesSwap),
+                modifier = Modifier.testTag(TestTags.RATES_SWAP),
             )
             PairPill(
                 pair = pair,
                 onClick = onOpenPair,
                 contentDescription = pairLabel,
-                modifier = Modifier.testTag(TestTags.RatesPair),
+                modifier = Modifier.testTag(TestTags.RATES_PAIR),
             )
         }
     }
@@ -222,7 +222,7 @@ fun DetailAppBar(
         BackButton(
             onClick = onBack,
             label = backLabel,
-            modifier = Modifier.testTag(TestTags.DetailBack),
+            modifier = Modifier.testTag(TestTags.DETAIL_BACK),
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -232,13 +232,13 @@ fun DetailAppBar(
                 icon = PairwiseIcons.Swap,
                 contentDescription = swapLabel,
                 onClick = onSwap,
-                modifier = Modifier.testTag(TestTags.DetailSwap),
+                modifier = Modifier.testTag(TestTags.DETAIL_SWAP),
             )
             PairPill(
                 pair = pair,
                 onClick = onOpenPair,
                 contentDescription = pairLabel,
-                modifier = Modifier.testTag(TestTags.DetailPair),
+                modifier = Modifier.testTag(TestTags.DETAIL_PAIR),
             )
         }
     }

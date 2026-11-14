@@ -125,6 +125,9 @@ import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
+/** Upper bound for the convert card; values above it are treated as a typo. */
+private const val MAX_CONVERTIBLE_AMOUNT = 1e12
+
 /**
  * Stateful entry point: resolves the view model and hands its state to the stateless screen.
  *
@@ -196,7 +199,7 @@ internal fun RateDetailScreen(
     val periodTitle = state.period.title()
 
     Box(
-        modifier = modifier.fillMaxSize().testTag(TestTags.DetailScreen),
+        modifier = modifier.fillMaxSize().testTag(TestTags.DETAIL_SCREEN),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(modifier = Modifier.widthIn(max = DETAIL_MAX_WIDTH).fillMaxSize()) {
@@ -211,7 +214,7 @@ internal fun RateDetailScreen(
             )
 
             LazyColumn(
-                modifier = Modifier.weight(1f).testTag(TestTags.DetailList),
+                modifier = Modifier.weight(1f).testTag(TestTags.DETAIL_LIST),
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
                 item {
@@ -241,7 +244,7 @@ internal fun RateDetailScreen(
                         onRetry = onRetry,
                         modifier = Modifier
                             .padding(start = 16.dp, end = 16.dp, top = 16.dp)
-                            .testTag(TestTags.DetailChart),
+                            .testTag(TestTags.DETAIL_CHART),
                     )
                 }
                 item {
@@ -481,7 +484,7 @@ private fun ChartCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = chartNote(state, periodTitle),
+                text = chartNote(state),
                 style = PairwiseType.ChartNote,
                 color = colors.muted,
                 textAlign = TextAlign.End,
@@ -526,7 +529,7 @@ private fun ChartCard(
 }
 
 @Composable
-private fun chartNote(state: RateDetailUiState, periodTitle: String): String = when {
+private fun chartNote(state: RateDetailUiState): String = when {
     state.seriesStatus is DetailLoad.Loading -> stringResource(Res.string.chart_loading)
 
     state.seriesStatus is DetailLoad.Failed -> stringResource(Res.string.chart_unavailable)
@@ -594,7 +597,7 @@ private fun ChartMessage(text: String, onRetry: () -> Unit) {
             color = colors.accent,
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
-                .testTag(TestTags.DetailRetry)
+                .testTag(TestTags.DETAIL_RETRY)
                 .clickable(onClick = onRetry)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
         )
@@ -666,9 +669,10 @@ private fun ConvertBlock(
 
     val parsed = parseAmount(state.amount)
     val amount = (parsed as? ParsedAmount.Valid)?.value
-    val valid = amount != null && amount >= 0 && amount <= 1e12
+        ?.takeIf { it >= 0 && it <= MAX_CONVERTIBLE_AMOUNT }
+    val valid = amount != null
     val rate = state.rate
-    val converted = if (amount != null && amount >= 0 && amount <= 1e12 && rate != null) {
+    val converted = if (amount != null && rate != null) {
         amount * rate
     } else {
         null
@@ -705,7 +709,7 @@ private fun ConvertBlock(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier
                     .weight(1f)
-                    .testTag(TestTags.DetailAmount)
+                    .testTag(TestTags.DETAIL_AMOUNT)
                     .onFocusChanged { focused = it.isFocused },
             )
             Text(
@@ -767,7 +771,7 @@ private fun TableBlock(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .testTag(TestTags.DetailTableToggle)
+                .testTag(TestTags.DETAIL_TABLE_TOGGLE)
                 .then(if (enabled) Modifier.clickable(onClick = onToggle) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -798,7 +802,7 @@ private fun TableBlock(
                     .clip(shape)
                     .border(1.dp, colors.line, shape)
                     .background(colors.surface)
-                    .testTag(TestTags.DetailTable),
+                    .testTag(TestTags.DETAIL_TABLE),
             ) {
                 Text(
                     text = stringResource(

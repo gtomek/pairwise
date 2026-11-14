@@ -158,7 +158,7 @@ internal fun ExchangeRatesScreen(
     val onQueryChange = { value: String -> query = value }
     val onShowMore = { visibleCount += RATES_PAGE_SIZE }
 
-    Column(modifier = modifier.fillMaxSize().testTag(TestTags.RatesScreen)) {
+    Column(modifier = modifier.fillMaxSize().testTag(TestTags.RATES_SCREEN)) {
         RatesAppBar(
             pair = state.pair,
             onSwap = onSwap,
@@ -173,7 +173,7 @@ internal fun ExchangeRatesScreen(
                 onRefresh = onRefresh,
                 modifier = Modifier.weight(1f),
             ) {
-                LazyColumn(modifier = Modifier.fillMaxSize().testTag(TestTags.RatesList)) {
+                LazyColumn(modifier = Modifier.fillMaxSize().testTag(TestTags.RATES_LIST)) {
                     headerItems(
                         state = state,
                         data = data,
@@ -232,7 +232,7 @@ internal fun ExchangeRatesScreen(
                     onRefresh = onRefresh,
                     modifier = Modifier.weight(1f - SUMMARY_PANE_WEIGHT).fillMaxHeight(),
                 ) {
-                    LazyColumn(modifier = Modifier.fillMaxSize().testTag(TestTags.RatesList)) {
+                    LazyColumn(modifier = Modifier.fillMaxSize().testTag(TestTags.RATES_LIST)) {
                         bodyItems(
                             state = state,
                             query = query,
@@ -278,7 +278,7 @@ private fun LazyListScope.headerItems(
                 label = stringResource(Res.string.rates_search_label),
                 placeholder = stringResource(Res.string.rates_search_placeholder),
                 modifier = Modifier.padding(horizontal = 16.dp),
-                testTag = TestTags.RatesSearch,
+                testTag = TestTags.RATES_SEARCH,
             )
         }
     }
@@ -327,7 +327,7 @@ private fun LazyListScope.bodyItems(
                     title = stringResource(Res.string.rates_error_title),
                     message = stringResource(Res.string.rates_error_load),
                     onRetry = onRetry,
-                    retryTestTag = TestTags.RatesRetry,
+                    retryTestTag = TestTags.RATES_RETRY,
                 )
             }
         }
@@ -339,7 +339,7 @@ private fun LazyListScope.bodyItems(
                         title = stringResource(Res.string.rates_error_title),
                         message = stringResource(Res.string.rates_error_refresh),
                         onRetry = onRetry,
-                        retryTestTag = TestTags.RatesRetry,
+                        retryTestTag = TestTags.RATES_RETRY,
                     )
                 }
             }
@@ -596,7 +596,7 @@ private fun ShowMoreButton(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.background)
-            .testTag(TestTags.RatesShowMore)
+            .testTag(TestTags.RATES_SHOW_MORE)
             .clickable(onClick = onClick)
             .padding(vertical = 2.dp),
         contentAlignment = Alignment.Center,

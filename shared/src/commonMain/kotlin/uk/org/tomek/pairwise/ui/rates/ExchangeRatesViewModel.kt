@@ -106,101 +106,106 @@ class ExchangeRatesViewModel(
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _state.update { it.startLoading() }
+            loadCurrenciesIfNeeded(baseCurrency)
+            loadRates(baseCurrency)
+        }
+    }
 
-            if (!currenciesLoaded) {
-                repository.getCurrencies()
-                    .onSuccess { currencies ->
-                        // An empty list is treated as a valid (if unhelpful) answer so we do
-                        // not hammer the endpoint on every retry.
-                        currenciesLoaded = true
-                        val options = currencies
-                            .map { CurrencyOption(code = it.code, name = it.name) }
-                            .sortedWith { left, right -> CurrencyPriority.compare(left.code, right.code) }
-                        _state.update {
-                            it.withCurrencies(
-                                options.ifEmpty {
-                                    listOf(CurrencyOption(baseCurrency, baseCurrency))
-                                },
-                            )
-                        }
-                    }
+    private suspend fun loadCurrenciesIfNeeded(baseCurrency: String) {
+        if (currenciesLoaded) return
+
+        repository.getCurrencies()
+            .onSuccess { currencies ->
+                // An empty list is treated as a valid (if unhelpful) answer so we do
+                // not hammer the endpoint on every retry.
+                currenciesLoaded = true
+                val options = currencies
+                    .map { CurrencyOption(code = it.code, name = it.name) }
+                    .sortedWith { left, right -> CurrencyPriority.compare(left.code, right.code) }
+                _state.update {
+                    it.withCurrencies(
+                        options.ifEmpty {
+                            listOf(CurrencyOption(baseCurrency, baseCurrency))
+                        },
+                    )
+                }
             }
+    }
 
-            repository.getBoard(baseCurrency)
-                .onSuccess { board ->
-                    _state.update { current ->
-                        // A response for a base the user has already left must not overwrite
-                        // the rates on screen.
-                        if (current.baseCurrency != baseCurrency) return@update current
+    private suspend fun loadRates(baseCurrency: String) {
+        repository.getBoard(baseCurrency)
+            .onSuccess { board ->
+                _state.update { current ->
+                    // A response for a base the user has already left must not overwrite
+                    // the rates on screen.
+                    if (current.baseCurrency != baseCurrency) return@update current
 
-                        val names = current.availableCurrencies.associate { option ->
-                            option.code to option.name
-                        }
-                        ExchangeRatesUiState.Data(
-                            baseCurrency = baseCurrency,
-                            quoteCurrency = current.quoteCurrency,
-                            availableCurrencies = current.availableCurrencies,
-                            date = board.maxOfOrNull { it.date },
-                            rates = board
-                                .filter { it.code != baseCurrency }
-                                .map { row ->
-                                    ExchangeRateUi(
-                                        code = row.code,
-                                        name = names[row.code] ?: row.code,
-                                        rate = row.rate,
-                                        deltaPct = row.deltaPct,
-                                    )
-                                },
-                        )
+                    val names = current.availableCurrencies.associate { option ->
+                        option.code to option.name
                     }
-                }
-                .onFailure {
-                    _state.update { current ->
-                        if (current.baseCurrency != baseCurrency) return@update current
-
-                        when (current) {
-                            // Same base by construction, so the last good rates stay visible
-                            // with an inline error instead of flashing the full error screen.
-                            is ExchangeRatesUiState.Data ->
-                                current.copy(isRefreshing = false, refreshFailed = true)
-
-                            is ExchangeRatesUiState.Loading,
-                            is ExchangeRatesUiState.Error,
-                            ->
-                                ExchangeRatesUiState.Error(
-                                    baseCurrency = baseCurrency,
-                                    quoteCurrency = current.quoteCurrency,
-                                    availableCurrencies = current.availableCurrencies,
+                    ExchangeRatesUiState.Data(
+                        baseCurrency = baseCurrency,
+                        quoteCurrency = current.quoteCurrency,
+                        availableCurrencies = current.availableCurrencies,
+                        date = board.maxOfOrNull { it.date },
+                        rates = board
+                            .filter { it.code != baseCurrency }
+                            .map { row ->
+                                ExchangeRateUi(
+                                    code = row.code,
+                                    name = names[row.code] ?: row.code,
+                                    rate = row.rate,
+                                    deltaPct = row.deltaPct,
                                 )
-                        }
+                            },
+                    )
+                }
+            }
+            .onFailure {
+                _state.update { current ->
+                    if (current.baseCurrency != baseCurrency) return@update current
+
+                    when (current) {
+                        // Same base by construction, so the last good rates stay visible
+                        // with an inline error instead of flashing the full error screen.
+                        is ExchangeRatesUiState.Data ->
+                            current.copy(isRefreshing = false, refreshFailed = true)
+
+                        is ExchangeRatesUiState.Loading,
+                        is ExchangeRatesUiState.Error,
+                        ->
+                            ExchangeRatesUiState.Error(
+                                baseCurrency = baseCurrency,
+                                quoteCurrency = current.quoteCurrency,
+                                availableCurrencies = current.availableCurrencies,
+                            )
                     }
                 }
-        }
+            }
     }
+}
 
-    /** Kicks a load off while keeping the data already on screen, if there is any. */
-    private fun ExchangeRatesUiState.startLoading(): ExchangeRatesUiState = when (this) {
-        is ExchangeRatesUiState.Data -> copy(isRefreshing = true, refreshFailed = false)
+/** Kicks a load off while keeping the data already on screen, if there is any. */
+private fun ExchangeRatesUiState.startLoading(): ExchangeRatesUiState = when (this) {
+    is ExchangeRatesUiState.Data -> copy(isRefreshing = true, refreshFailed = false)
 
-        is ExchangeRatesUiState.Loading,
-        is ExchangeRatesUiState.Error,
-        -> ExchangeRatesUiState.Loading(
-            baseCurrency = baseCurrency,
-            quoteCurrency = quoteCurrency,
-            availableCurrencies = availableCurrencies,
-        )
-    }
+    is ExchangeRatesUiState.Loading,
+    is ExchangeRatesUiState.Error,
+    -> ExchangeRatesUiState.Loading(
+        baseCurrency = baseCurrency,
+        quoteCurrency = quoteCurrency,
+        availableCurrencies = availableCurrencies,
+    )
+}
 
-    private fun ExchangeRatesUiState.withCurrencies(currencies: List<CurrencyOption>): ExchangeRatesUiState =
-        when (this) {
-            is ExchangeRatesUiState.Loading -> copy(availableCurrencies = currencies)
-            is ExchangeRatesUiState.Error -> copy(availableCurrencies = currencies)
-            is ExchangeRatesUiState.Data -> copy(availableCurrencies = currencies)
-        }
+private fun ExchangeRatesUiState.withCurrencies(currencies: List<CurrencyOption>): ExchangeRatesUiState = when (this) {
+    is ExchangeRatesUiState.Loading -> copy(availableCurrencies = currencies)
+    is ExchangeRatesUiState.Error -> copy(availableCurrencies = currencies)
+    is ExchangeRatesUiState.Data -> copy(availableCurrencies = currencies)
+}
 
-    private fun ExchangeRatesUiState.withPair(base: String, quote: String): ExchangeRatesUiState = when (this) {
-        is ExchangeRatesUiState.Loading -> copy(baseCurrency = base, quoteCurrency = quote)
-        is ExchangeRatesUiState.Error -> copy(baseCurrency = base, quoteCurrency = quote)
-        is ExchangeRatesUiState.Data -> copy(baseCurrency = base, quoteCurrency = quote)
-    }
+private fun ExchangeRatesUiState.withPair(base: String, quote: String): ExchangeRatesUiState = when (this) {
+    is ExchangeRatesUiState.Loading -> copy(baseCurrency = base, quoteCurrency = quote)
+    is ExchangeRatesUiState.Error -> copy(baseCurrency = base, quoteCurrency = quote)
+    is ExchangeRatesUiState.Data -> copy(baseCurrency = base, quoteCurrency = quote)
 }

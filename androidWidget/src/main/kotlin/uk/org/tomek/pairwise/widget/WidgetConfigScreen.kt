@@ -97,14 +97,14 @@ internal fun WidgetConfigScreen(
                     selected = base,
                     currencies = currencies,
                     onSelect = { base = it },
-                    testTag = WidgetTestTags.FromPicker,
+                    testTag = WidgetTestTags.FROM_PICKER,
                 )
                 CurrencyPicker(
                     label = stringResource(R.string.widget_config_to),
                     selected = quote,
                     currencies = currencies,
                     onSelect = { quote = it },
-                    testTag = WidgetTestTags.ToPicker,
+                    testTag = WidgetTestTags.TO_PICKER,
                 )
             }
 
@@ -117,7 +117,7 @@ internal fun WidgetConfigScreen(
             ) {
                 TextButton(
                     onClick = onCancel,
-                    modifier = Modifier.testTag(WidgetTestTags.Cancel),
+                    modifier = Modifier.testTag(WidgetTestTags.CANCEL),
                 ) {
                     Text(
                         text = stringResource(R.string.widget_config_cancel),
@@ -126,7 +126,7 @@ internal fun WidgetConfigScreen(
                 }
                 Button(
                     onClick = { onSave(CurrencyPair(base, quote)) },
-                    modifier = Modifier.testTag(WidgetTestTags.Save),
+                    modifier = Modifier.testTag(WidgetTestTags.SAVE),
                 ) {
                     Text(
                         text = stringResource(R.string.widget_config_save),

@@ -39,8 +39,8 @@ class RateDetailScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.DetailScreen).assertExists()
-        onNodeWithTag(TestTags.DetailChart).assertExists()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_CHART).assertExists()
         onNodeWithText("EUR / CHF · past week").assertExists()
     }
 
@@ -94,9 +94,9 @@ class RateDetailScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.DetailBack).performClick()
-        onNodeWithTag(TestTags.DetailSwap).performClick()
-        onNodeWithTag(TestTags.DetailPair).performClick()
+        onNodeWithTag(TestTags.DETAIL_BACK).performClick()
+        onNodeWithTag(TestTags.DETAIL_SWAP).performClick()
+        onNodeWithTag(TestTags.DETAIL_PAIR).performClick()
 
         assertTrue(backed)
         assertTrue(swapped)
@@ -125,9 +125,9 @@ class RateDetailScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.DetailList)
-            .performScrollToNode(hasTestTag(TestTags.DetailAmount))
-        onNodeWithTag(TestTags.DetailAmount).performTextReplacement("250")
+        onNodeWithTag(TestTags.DETAIL_LIST)
+            .performScrollToNode(hasTestTag(TestTags.DETAIL_AMOUNT))
+        onNodeWithTag(TestTags.DETAIL_AMOUNT).performTextReplacement("250")
 
         assertEquals("250", amount)
     }
@@ -154,10 +154,10 @@ class RateDetailScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.DetailList)
-            .performScrollToNode(hasTestTag(TestTags.DetailTableToggle))
-        onNodeWithTag(TestTags.DetailTableToggle).performClick()
-        onNodeWithTag(TestTags.DetailTable).assertDoesNotExist()
+        onNodeWithTag(TestTags.DETAIL_LIST)
+            .performScrollToNode(hasTestTag(TestTags.DETAIL_TABLE_TOGGLE))
+        onNodeWithTag(TestTags.DETAIL_TABLE_TOGGLE).performClick()
+        onNodeWithTag(TestTags.DETAIL_TABLE).assertDoesNotExist()
 
         assertTrue(toggled)
     }
@@ -182,9 +182,9 @@ class RateDetailScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.DetailList)
-            .performScrollToNode(hasTestTag(TestTags.DetailTable))
-        onNodeWithTag(TestTags.DetailTable).assertExists()
+        onNodeWithTag(TestTags.DETAIL_LIST)
+            .performScrollToNode(hasTestTag(TestTags.DETAIL_TABLE))
+        onNodeWithTag(TestTags.DETAIL_TABLE).assertExists()
     }
 
     @Test
@@ -211,7 +211,7 @@ class RateDetailScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.DetailRetry).performClick()
+        onNodeWithTag(TestTags.DETAIL_RETRY).performClick()
 
         assertTrue(retried)
     }

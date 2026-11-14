@@ -25,14 +25,6 @@ import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
-/**
- * How much horizontal room the window has, using the Material 3 window size class cut-offs.
- *
- * The thresholds match `WindowWidthSizeClass` so the app can switch to
- * `androidx.compose.material3.adaptive` later without re-measuring anything.
- */
-enum class PairwiseWidthClass { Compact, Medium, Expanded }
-
 private val CompactMaxWidth = 520.dp
 private val MediumMaxWidth = 720.dp
 private val MediumMinWidth = 600.dp

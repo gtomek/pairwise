@@ -77,6 +77,8 @@ val LightPairwiseColors = PairwiseColors(
 )
 
 /** Derives the dark palette from the light tokens instead of duplicating every value. */
+// Blend ratios are design tokens; naming each one would not add clarity.
+@Suppress("MagicNumber")
 fun PairwiseColors.deriveDark(): PairwiseColors {
     val darkBackground = hero
     val darkAccent = lerp(accent, Color.White, 0.38f)

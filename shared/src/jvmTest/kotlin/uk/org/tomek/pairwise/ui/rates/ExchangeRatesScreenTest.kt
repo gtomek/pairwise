@@ -32,10 +32,10 @@ class ExchangeRatesScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.RatesScreen).assertExists()
-        onNodeWithTag(TestTags.RatesSearch).assertExists()
-        onNodeWithTag(TestTags.RatesSwap).assertExists()
-        onNodeWithTag(TestTags.RatesPair).assertExists()
+        onNodeWithTag(TestTags.RATES_SCREEN).assertExists()
+        onNodeWithTag(TestTags.RATES_SEARCH).assertExists()
+        onNodeWithTag(TestTags.RATES_SWAP).assertExists()
+        onNodeWithTag(TestTags.RATES_PAIR).assertExists()
         onNodeWithTag(TestTags.rateRow("CHF")).assertExists()
         onNodeWithTag(TestTags.rateRow("GBP")).assertExists()
         onNodeWithTag(TestTags.rateRow("PLN")).assertExists()
@@ -59,7 +59,7 @@ class ExchangeRatesScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.RatesRetry).performClick()
+        onNodeWithTag(TestTags.RATES_RETRY).performClick()
 
         assertTrue(retried)
     }
@@ -79,7 +79,7 @@ class ExchangeRatesScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.RatesSearch).performTextInput("GBP")
+        onNodeWithTag(TestTags.RATES_SEARCH).performTextInput("GBP")
 
         onNodeWithTag(TestTags.rateRow("GBP")).assertExists()
         onNodeWithTag(TestTags.rateRow("USD")).assertDoesNotExist()
@@ -110,15 +110,15 @@ class ExchangeRatesScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.RatesList)
+        onNodeWithTag(TestTags.RATES_LIST)
             .performScrollToNode(hasTestTag(TestTags.rateRow("A31")))
         onNodeWithTag(TestTags.rateRow("A31")).assertExists()
 
-        onNodeWithTag(TestTags.RatesList)
-            .performScrollToNode(hasTestTag(TestTags.RatesShowMore))
-        onNodeWithTag(TestTags.RatesShowMore).performClick()
+        onNodeWithTag(TestTags.RATES_LIST)
+            .performScrollToNode(hasTestTag(TestTags.RATES_SHOW_MORE))
+        onNodeWithTag(TestTags.RATES_SHOW_MORE).performClick()
 
-        onNodeWithTag(TestTags.RatesList)
+        onNodeWithTag(TestTags.RATES_LIST)
             .performScrollToNode(hasTestTag(TestTags.rateRow("A39")))
         onNodeWithTag(TestTags.rateRow("A32")).assertExists()
         onNodeWithTag(TestTags.rateRow("A39")).assertExists()
@@ -144,8 +144,8 @@ class ExchangeRatesScreenTest {
         }
 
         onNodeWithTag(TestTags.rateRow("USD")).performClick()
-        onNodeWithTag(TestTags.RatesSwap).performClick()
-        onNodeWithTag(TestTags.RatesPair).performClick()
+        onNodeWithTag(TestTags.RATES_SWAP).performClick()
+        onNodeWithTag(TestTags.RATES_PAIR).performClick()
 
         assertEquals("USD", selected)
         assertTrue(swapped)

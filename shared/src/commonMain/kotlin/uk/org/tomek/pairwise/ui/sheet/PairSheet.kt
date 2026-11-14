@@ -221,7 +221,7 @@ private fun PairOverview(
     Column(
         modifier = Modifier
             .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
-            .testTag(TestTags.Sheet),
+            .testTag(TestTags.SHEET),
     ) {
         Row(
             modifier = Modifier
@@ -261,7 +261,7 @@ private fun PairOverview(
                 name = nameOf(pair.base),
                 onClick = { onChooseRole(SheetRole.From) },
                 shape = shape,
-                testTag = TestTags.SheetFrom,
+                testTag = TestTags.SHEET_FROM,
             )
             RoleRow(
                 label = stringResource(Res.string.sheet_to),
@@ -269,7 +269,7 @@ private fun PairOverview(
                 name = nameOf(pair.quote),
                 onClick = { onChooseRole(SheetRole.To) },
                 shape = shape,
-                testTag = TestTags.SheetTo,
+                testTag = TestTags.SHEET_TO,
             )
         }
 
@@ -280,7 +280,7 @@ private fun PairOverview(
                 .height(48.dp)
                 .clip(shape)
                 .background(colors.accent)
-                .testTag(TestTags.SheetDone)
+                .testTag(TestTags.SHEET_DONE)
                 .clickable(onClick = onDone),
             contentAlignment = Alignment.Center,
         ) {
@@ -373,7 +373,7 @@ private fun CurrencyPicker(
     Column(
         modifier = Modifier
             .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
-            .testTag(TestTags.Sheet),
+            .testTag(TestTags.SHEET),
     ) {
         Row(
             modifier = Modifier
@@ -386,7 +386,7 @@ private fun CurrencyPicker(
                 icon = PairwiseIcons.ChevronLeft,
                 contentDescription = stringResource(Res.string.common_back),
                 onClick = onBack,
-                modifier = Modifier.testTag(TestTags.SheetBack),
+                modifier = Modifier.testTag(TestTags.SHEET_BACK),
             )
             Text(
                 text = title,
@@ -405,7 +405,7 @@ private fun CurrencyPicker(
             onValueChange = onQueryChange,
             label = stringResource(Res.string.rates_search_label),
             placeholder = stringResource(Res.string.rates_search_placeholder),
-            testTag = TestTags.SheetSearch,
+            testTag = TestTags.SHEET_SEARCH,
         )
         Spacer(Modifier.height(6.dp))
 

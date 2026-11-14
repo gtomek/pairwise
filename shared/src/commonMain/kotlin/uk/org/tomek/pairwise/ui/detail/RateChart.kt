@@ -206,7 +206,7 @@ fun RateChart(
             }
 
             // Date labels: first and last observation only.
-            val firstLabel = formatAxisDate(points.first().date, period.months(), months, locale)
+            val firstLabel = formatAxisDate(points.first().date, period.months, months, locale)
             val firstMeasured = textMeasurer.measure(firstLabel, axisStyle)
             drawText(
                 textLayoutResult = firstMeasured,
@@ -216,7 +216,7 @@ fun RateChart(
                 ),
             )
 
-            val lastLabel = formatAxisDate(points.last().date, period.months(), months, locale)
+            val lastLabel = formatAxisDate(points.last().date, period.months, months, locale)
             val lastMeasured = textMeasurer.measure(lastLabel, axisStyle)
             drawText(
                 textLayoutResult = lastMeasured,
@@ -306,6 +306,12 @@ fun RateChart(
 
 private const val TICK_COUNT = 4
 
+/** Vertical padding added to the value range so the line never touches the chart edges. */
+private const val RANGE_PADDING_RATIO = 0.08
+
+/** Fallback padding for a perfectly flat series, where the span is zero. */
+private const val FLAT_RANGE_PADDING_RATIO = 0.01
+
 private data class ChartGeometry(
     val width: Float,
     val height: Float,
@@ -348,14 +354,14 @@ private fun buildGeometry(
     var maxValue = points.maxOf { it.rate }
 
     if (min == maxValue) {
-        val padding = abs(min) * 0.01
-        val usable = if (padding == 0.0) 0.01 else padding
+        val padding = abs(min) * FLAT_RANGE_PADDING_RATIO
+        val usable = if (padding == 0.0) FLAT_RANGE_PADDING_RATIO else padding
         min -= usable
         maxValue += usable
     } else {
         val span = maxValue - min
-        min -= span * 0.08
-        maxValue += span * 0.08
+        min -= span * RANGE_PADDING_RATIO
+        maxValue += span * RANGE_PADDING_RATIO
     }
 
     val xs = points.mapIndexed { index, _ ->
@@ -378,14 +384,6 @@ private fun buildGeometry(
         xs = xs,
         ys = ys,
     )
-}
-
-private fun ChartPeriod.months(): Int = when (this) {
-    ChartPeriod.W1 -> 0
-    ChartPeriod.M1 -> 1
-    ChartPeriod.M3 -> 3
-    ChartPeriod.Y1 -> 12
-    ChartPeriod.Y5 -> 60
 }
 
 @Preview(name = "Rate Chart", heightDp = 260)

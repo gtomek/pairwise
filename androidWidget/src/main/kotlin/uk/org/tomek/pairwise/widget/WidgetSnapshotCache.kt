@@ -25,6 +25,9 @@ internal object WidgetSnapshotCache {
     private const val LEGACY_PARTS = 5
     private const val CURRENT_PARTS = 6
 
+    /** Timestamp slot; absent in five-part legacy values, which are treated as stale. */
+    private const val TIMESTAMP_INDEX = 5
+
     fun load(context: Context, pair: CurrencyPair): PairSnapshot? = loadCached(context, pair)?.snapshot
 
     fun loadCached(context: Context, pair: CurrencyPair): CachedSnapshot? {
@@ -83,7 +86,7 @@ internal object WidgetSnapshotCache {
                 date = date,
             ),
             // A five-part value predates timestamps and is treated as stale.
-            storedAtMillis = parts.getOrNull(5)?.toLongOrNull() ?: 0L,
+            storedAtMillis = parts.getOrNull(TIMESTAMP_INDEX)?.toLongOrNull() ?: 0L,
         )
     }.getOrNull()
 

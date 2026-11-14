@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package uk.org.tomek.pairwise.ui.rates
 
 import kotlinx.datetime.LocalDate

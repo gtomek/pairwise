@@ -16,6 +16,17 @@ import uk.org.tomek.pairwise.resources.month_7
 import uk.org.tomek.pairwise.resources.month_8
 import uk.org.tomek.pairwise.resources.month_9
 
+internal const val MONTHS_PER_YEAR = 12
+
+/** Short month names resolved from Compose resources for the current locale. */
+data class MonthNames(val short: List<String>) {
+    init {
+        require(short.size == MONTHS_PER_YEAR) { "Expected twelve month names" }
+    }
+
+    fun of(monthNumber: Int): String = short[monthNumber - 1]
+}
+
 @Composable
 fun rememberMonthNames(): MonthNames = MonthNames(
     short = listOf(

@@ -11,6 +11,8 @@ private val appGraph: AppGraph by lazy {
     createGraphFactory<AppGraph.Factory>().create(UserDefaultsStore())
 }
 
+// Named for Swift: the iOS host calls `MainViewController()` directly.
+@Suppress("FunctionNaming")
 fun MainViewController(
     initialBase: String? = null,
     initialQuote: String? = null,

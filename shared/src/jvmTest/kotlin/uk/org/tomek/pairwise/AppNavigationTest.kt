@@ -62,11 +62,11 @@ class AppNavigationTest {
         }
 
         onNodeWithTag(TestTags.rateRow("CHF")).performClick()
-        onNodeWithTag(TestTags.DetailScreen).assertExists()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
 
-        onNodeWithTag(TestTags.DetailBack).performClick()
-        onNodeWithTag(TestTags.RatesScreen).assertExists()
-        onNodeWithTag(TestTags.DetailScreen).assertDoesNotExist()
+        onNodeWithTag(TestTags.DETAIL_BACK).performClick()
+        onNodeWithTag(TestTags.RATES_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertDoesNotExist()
     }
 
     @Test
@@ -87,9 +87,9 @@ class AppNavigationTest {
             }
         }
 
-        onNodeWithTag(TestTags.DetailScreen).assertExists()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
         onNodeWithText("GBP / CHF").assertExists()
-        onNodeWithTag(TestTags.RatesScreen).assertDoesNotExist()
+        onNodeWithTag(TestTags.RATES_SCREEN).assertDoesNotExist()
     }
 
     @Test
@@ -110,8 +110,8 @@ class AppNavigationTest {
             }
         }
 
-        onNodeWithTag(TestTags.RatesScreen).assertExists()
-        onNodeWithTag(TestTags.DetailScreen).assertDoesNotExist()
+        onNodeWithTag(TestTags.RATES_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertDoesNotExist()
     }
 
     @Test
@@ -135,8 +135,8 @@ class AppNavigationTest {
             }
         }
 
-        onNodeWithTag(TestTags.RatesPair).performClick()
-        onNodeWithTag(TestTags.Sheet).assertExists()
+        onNodeWithTag(TestTags.RATES_PAIR).performClick()
+        onNodeWithTag(TestTags.SHEET).assertExists()
 
         runOnIdle {
             pair = CurrencyPair("GBP", "CHF")
@@ -144,8 +144,8 @@ class AppNavigationTest {
             openDetail = true
         }
 
-        onNodeWithTag(TestTags.DetailScreen).assertExists()
-        onNodeWithTag(TestTags.Sheet).assertDoesNotExist()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.SHEET).assertDoesNotExist()
     }
 
     @Test
@@ -167,14 +167,14 @@ class AppNavigationTest {
             }
         }
 
-        onNodeWithTag(TestTags.DetailScreen).assertExists()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
 
-        onNodeWithTag(TestTags.DetailBack).performClick()
-        onNodeWithTag(TestTags.RatesScreen).assertExists()
+        onNodeWithTag(TestTags.DETAIL_BACK).performClick()
+        onNodeWithTag(TestTags.RATES_SCREEN).assertExists()
 
         runOnIdle { token = 2L }
 
-        onNodeWithTag(TestTags.DetailScreen).assertExists()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
     }
 }
 

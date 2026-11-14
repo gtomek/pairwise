@@ -10,6 +10,9 @@ import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApiImpl
 import uk.org.tomek.pairwise.networking.createHttpClient
 import uk.org.tomek.pairwise.networking.repository.ExchangeRatesRepositoryImpl
 
+/** A widget fetch result that distinguishes a permanent failure from a retryable one. */
+data class WidgetSnapshotResult(val snapshot: PairSnapshot?, val retryable: Boolean)
+
 /**
  * The small, UI-free entry point widgets use to load a pair.
  *
@@ -19,9 +22,6 @@ import uk.org.tomek.pairwise.networking.repository.ExchangeRatesRepositoryImpl
  *
  * Null means the pair could not be loaded; widgets then keep their cached value.
  */
-/** A widget fetch result that distinguishes a permanent failure from a retryable one. */
-data class WidgetSnapshotResult(val snapshot: PairSnapshot?, val retryable: Boolean)
-
 object WidgetRates {
 
     /** WidgetKit gives a timeline roughly thirty seconds, so do not approach its limit. */
