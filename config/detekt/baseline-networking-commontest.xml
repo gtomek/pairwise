@@ -1,14 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>ClassSignature:ExchangeRatesRepositoryImplTest.kt:RatesStubApi : FrankfurterApi</ID>
-    <ID>FunctionExpressionBody:ExchangeRatesRepositoryImplTest.kt:ExchangeRatesRepositoryImplTest.&lt;no name provided&gt;${ throw CancellationException("Coroutine cancelled") }</ID>
-    <ID>FunctionSignature:TestSupport.kt:internal fun MockRequestHandleScope.respondJson</ID>
-    <ID>ImportOrdering:ExchangeRatesRepositoryImplTest.kt:import io.ktor.client.engine.mock.MockEngine import io.ktor.client.engine.mock.respond import io.ktor.http.HttpStatusCode import kotlinx.coroutines.CancellationException import kotlinx.coroutines.test.runTest import kotlinx.datetime.LocalDate import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApi import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApiImpl import uk.org.tomek.pairwise.networking.model.FrankfurterCurrencyResponse import uk.org.tomek.pairwise.networking.model.FrankfurterRateResponse import uk.org.tomek.pairwise.domain.model.PairRate import uk.org.tomek.pairwise.domain.model.RatePoint import uk.org.tomek.pairwise.domain.rates.ChartPeriod import uk.org.tomek.pairwise.domain.rates.RatesError import uk.org.tomek.pairwise.domain.rates.asRatesError import uk.org.tomek.pairwise.networking.repository.ExchangeRatesRepositoryImpl import uk.org.tomek.pairwise.networking.repository.isoDateMinusDays import kotlin.getOrThrow import kotlin.test.Test import kotlin.test.assertEquals import kotlin.test.assertFailsWith import kotlin.test.assertNull import kotlin.test.assertTrue</ID>
-    <ID>ImportOrdering:WidgetRatesTest.kt:import kotlin.test.Test import kotlin.test.assertFalse import kotlin.test.assertTrue import uk.org.tomek.pairwise.domain.rates.RatesError</ID>
-    <ID>Wrapping:ExchangeRatesRepositoryImplTest.kt:ExchangeRatesRepositoryImplTest$(</ID>
-    <ID>Wrapping:FrankfurterApiTest.kt:FrankfurterApiTest$(</ID>
-    <ID>Wrapping:HttpClientFactoryTest.kt:HttpClientFactoryTest$(</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

@@ -1,11 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>ArgumentListWrapping:LocalStorageStore.kt:("(key, value) =&gt; { try { globalThis.localStorage.setItem(key, value); return true } catch (e) { return false } }")</ID>
-    <ID>FunctionSignature:LocalStorageStore.kt:LocalStorageStore$override fun getString: String?</ID>
-    <ID>ImportOrdering:LocalStorageStore.kt:import kotlin.js.ExperimentalWasmJsInterop import kotlin.JsFun</ID>
-    <ID>MaxLineLength:LocalStorageStore.kt:@JsFun("(key, value) =&gt; { try { globalThis.localStorage.setItem(key, value); return true } catch (e) { return false } }")</ID>
-    <ID>MaximumLineLength:LocalStorageStore.kt:)</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

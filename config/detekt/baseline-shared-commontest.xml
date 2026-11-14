@@ -1,16 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>ClassSignature:Fakes.kt:FakePairPreferences : PairPreferences</ID>
-    <ID>FunctionSignature:Fakes.kt:FakeDetailRepository$override suspend fun getBoard: Result&lt;List&lt;BoardRate&gt;&gt;</ID>
-    <ID>FunctionSignature:Fakes.kt:FakeDetailRepository$override suspend fun getCurrencies: Result&lt;List&lt;Currency&gt;&gt;</ID>
-    <ID>FunctionSignature:Fakes.kt:FakeDetailRepository$override suspend fun getLatestRates: Result&lt;ExchangeRates&gt;</ID>
-    <ID>FunctionSignature:Fakes.kt:FakeDetailRepository$override suspend fun getSnapshot: Result&lt;PairSnapshot&gt;</ID>
-    <ID>FunctionSignature:Fakes.kt:FakeExchangeRatesRepository$override suspend fun getLatestRates: Result&lt;ExchangeRates&gt;</ID>
-    <ID>FunctionSignature:Fakes.kt:FakeExchangeRatesRepository$override suspend fun getRate: Result&lt;PairRate&gt;</ID>
-    <ID>FunctionSignature:Fakes.kt:FakeExchangeRatesRepository$override suspend fun getSnapshot: Result&lt;PairSnapshot&gt;</ID>
-    <ID>ImportOrdering:AppGraphTest.kt:import dev.zacsweers.metro.createGraphFactory import kotlin.test.Test import kotlin.test.assertNotNull import uk.org.tomek.pairwise.persistence.InMemoryKeyValueStore</ID>
-    <ID>ImportOrdering:RateDetailViewModelTest.kt:import kotlinx.coroutines.Dispatchers import kotlinx.coroutines.ExperimentalCoroutinesApi import kotlinx.coroutines.test.StandardTestDispatcher import kotlinx.coroutines.test.advanceUntilIdle import kotlinx.coroutines.test.resetMain import kotlinx.coroutines.test.runTest import kotlinx.coroutines.test.setMain import kotlinx.datetime.LocalDate import kotlin.test.AfterTest import kotlin.test.BeforeTest import kotlin.test.Test import kotlin.test.assertEquals import kotlin.test.assertIs import kotlin.test.assertNull import kotlin.test.assertTrue import uk.org.tomek.pairwise.domain.model.CurrencyPair import uk.org.tomek.pairwise.domain.model.PairRate import uk.org.tomek.pairwise.domain.model.RatePoint import uk.org.tomek.pairwise.domain.rates.ChartPeriod import uk.org.tomek.pairwise.domain.rates.RatesError import uk.org.tomek.pairwise.domain.rates.RatesException import uk.org.tomek.pairwise.testing.FakeDetailRepository</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

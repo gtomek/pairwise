@@ -1,9 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>ClassSignature:InMemoryKeyValueStore.kt:InMemoryKeyValueStore : KeyValueStore</ID>
-    <ID>ClassSignature:PairPreferences.kt:StoredPairPreferences : PairPreferences</ID>
-    <ID>ReturnCount:PairPreferences.kt:private fun parsePair: CurrencyPair?</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>
