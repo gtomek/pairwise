@@ -67,6 +67,21 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 When more than one Android device is attached, set `ANDROID_SERIAL` for the instrumentation
 tasks, for example `ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest`.
 
+### Code style (detekt)
+
+detekt (with the ktlint formatting ruleset) runs on every Gradle module and every Kotlin
+source set, including tests. It is a normal failing Gradle task, so it also drops straight
+into CI and pre-commit hooks:
+
+- Check: `./gradlew detekt` (add `--continue` to see violations from all modules at once)
+- Fix formatting in place: `./gradlew detekt -PdetektAutoCorrect=true`
+  (re-run without the flag afterwards to confirm nothing unfixable remains)
+
+Configuration lives in `config/detekt/detekt.yml`, layered on detekt's defaults.
+Pre-existing findings are recorded in the per-module baselines under `config/detekt/`, so
+only new issues fail the build. Regenerate a baseline with `./gradlew detektBaseline` after
+deliberately accepting new findings.
+
 ---
 
 ### Localization

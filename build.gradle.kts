@@ -47,6 +47,13 @@ subprojects {
         tasks.withType<Detekt>().configureEach {
             baseline = baselineFor(name)
             jvmTarget = "21"
+            // `./gradlew detekt -PdetektAutoCorrect=true` fixes ktlint formatting
+            // violations in place instead of only reporting them.
+            autoCorrect.set(
+                project.providers.gradleProperty("detektAutoCorrect")
+                    .map(String::toBoolean)
+                    .getOrElse(false)
+            )
         }
 
         tasks.withType<DetektCreateBaselineTask>().configureEach {
