@@ -1,0 +1,46 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BlankLineBetweenWhenConditions:ExchangeRatesRepositoryImpl.kt:when (this) { is ClientRequestException -&gt; if (response.status == HttpStatusCode.NotFound) RatesError.NotFound else RatesError.Http(response.status.value) is ServerResponseException -&gt; RatesError.Http(response.status.value) is HttpRequestTimeoutException, is ConnectTimeoutException -&gt; RatesError.Network is IOException -&gt; RatesError.Network else -&gt; RatesError.Unknown }</ID>
+    <ID>ClassSignature:ExchangeRatesRepositoryImpl.kt:ExchangeRatesRepositoryImpl : ExchangeRatesRepository</ID>
+    <ID>ClassSignature:FrankfurterRateResponse.kt:FrankfurterRateResponse</ID>
+    <ID>ClassSignature:WidgetRates.kt:WidgetSnapshotResult</ID>
+    <ID>FunctionExpressionBody:ExchangeRatesRepositoryImpl.kt:{ return try { Result.success(block()) } catch (e: CancellationException) { throw e } catch (e: RatesException) { // Already a typed repository error; wrapping it would erase the original reason. Result.failure(e) } catch (e: Exception) { Result.failure(RatesException(e.toRatesError(), e)) } }</ID>
+    <ID>FunctionSignature:ExchangeRatesRepositoryImpl.kt:ExchangeRatesRepositoryImpl$override suspend fun getBoard: Result&lt;List&lt;BoardRate&gt;&gt;</ID>
+    <ID>FunctionSignature:ExchangeRatesRepositoryImpl.kt:ExchangeRatesRepositoryImpl$override suspend fun getCurrencies: Result&lt;List&lt;Currency&gt;&gt;</ID>
+    <ID>FunctionSignature:ExchangeRatesRepositoryImpl.kt:ExchangeRatesRepositoryImpl$override suspend fun getHistoricalRates: Result&lt;ExchangeRates&gt;</ID>
+    <ID>FunctionSignature:ExchangeRatesRepositoryImpl.kt:ExchangeRatesRepositoryImpl$override suspend fun getLatestRates: Result&lt;ExchangeRates&gt;</ID>
+    <ID>FunctionSignature:ExchangeRatesRepositoryImpl.kt:ExchangeRatesRepositoryImpl$override suspend fun getRate: Result&lt;PairRate&gt;</ID>
+    <ID>FunctionSignature:ExchangeRatesRepositoryImpl.kt:ExchangeRatesRepositoryImpl$override suspend fun getSeries: Result&lt;List&lt;RatePoint&gt;&gt;</ID>
+    <ID>FunctionSignature:ExchangeRatesRepositoryImpl.kt:ExchangeRatesRepositoryImpl$override suspend fun getSnapshot: Result&lt;PairSnapshot&gt;</ID>
+    <ID>FunctionSignature:ExchangeRatesRepositoryImpl.kt:ExchangeRatesRepositoryImpl$override suspend fun getTimeseriesRates: Result&lt;TimeseriesRates&gt;</ID>
+    <ID>FunctionSignature:ExchangeRatesRepositoryImpl.kt:private fun isLeapYear: Boolean</ID>
+    <ID>FunctionSignature:FrankfurterApiImpl.kt:FrankfurterApiImpl$override suspend fun getCurrencies: List&lt;FrankfurterCurrencyResponse&gt;</ID>
+    <ID>FunctionSignature:FrankfurterApiImpl.kt:FrankfurterApiImpl$override suspend fun getRates: List&lt;FrankfurterRateResponse&gt;</ID>
+    <ID>FunctionSignature:WidgetRates.kt:WidgetRates$suspend fun snapshot: PairSnapshot?</ID>
+    <ID>ImportOrdering:ExchangeRatesRepositoryImpl.kt:import dev.zacsweers.metro.AppScope import dev.zacsweers.metro.ContributesBinding import dev.zacsweers.metro.Inject import dev.zacsweers.metro.SingleIn import io.ktor.client.network.sockets.ConnectTimeoutException import io.ktor.client.plugins.ClientRequestException import io.ktor.client.plugins.HttpRequestTimeoutException import io.ktor.client.plugins.ServerResponseException import io.ktor.http.HttpStatusCode import kotlinx.io.IOException import kotlin.coroutines.cancellation.CancellationException import kotlinx.datetime.LocalDate import uk.org.tomek.pairwise.domain.model.BoardRate import uk.org.tomek.pairwise.domain.model.Currency import uk.org.tomek.pairwise.domain.model.ExchangeRates import uk.org.tomek.pairwise.domain.model.PairRate import uk.org.tomek.pairwise.domain.model.PairSnapshot import uk.org.tomek.pairwise.domain.model.RatePoint import uk.org.tomek.pairwise.domain.model.TimeseriesRates import uk.org.tomek.pairwise.domain.rates.BoardBuilder import uk.org.tomek.pairwise.domain.rates.ChartPeriod import uk.org.tomek.pairwise.domain.rates.RatesError import uk.org.tomek.pairwise.domain.rates.RatesException import uk.org.tomek.pairwise.domain.rates.windowEndingAt import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApi import uk.org.tomek.pairwise.networking.model.FrankfurterRateResponse</ID>
+    <ID>ImportOrdering:WidgetRates.kt:import kotlinx.coroutines.withTimeoutOrNull import uk.org.tomek.pairwise.domain.model.PairSnapshot import uk.org.tomek.pairwise.domain.model.WidgetCurrency import uk.org.tomek.pairwise.domain.model.WidgetCurrencies import uk.org.tomek.pairwise.domain.rates.RatesError import uk.org.tomek.pairwise.domain.rates.asRatesError import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApiImpl import uk.org.tomek.pairwise.networking.createHttpClient import uk.org.tomek.pairwise.networking.repository.ExchangeRatesRepositoryImpl</ID>
+    <ID>Kdoc:WidgetRates.kt:/** * The small, UI-free entry point widgets use to load a pair. * * Android calls this from its worker and iOS calls it from the WidgetKit extension. It lives in * the networking module, not the shared UI module, so the iOS extension does not have to link * Compose or the whole application framework. * * Null means the pair could not be loaded; widgets then keep their cached value. */</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:10</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:100</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:11</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:12</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:28</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:29</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:3</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:30</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:31</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:4</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:400</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:5</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:6</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:7</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:8</ID>
+    <ID>MagicNumber:ExchangeRatesRepositoryImpl.kt:9</ID>
+    <ID>MultiLineIfElse:ExchangeRatesRepositoryImpl.kt:RatesError.Http(response.status.value)</ID>
+    <ID>MultiLineIfElse:ExchangeRatesRepositoryImpl.kt:RatesError.NotFound</ID>
+    <ID>ReturnCount:ExchangeRatesRepositoryImpl.kt:internal fun isoDateMinusDays: String?</ID>
+    <ID>TooGenericExceptionCaught:ExchangeRatesRepositoryImpl.kt:e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

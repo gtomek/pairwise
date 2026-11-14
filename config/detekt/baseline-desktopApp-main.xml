@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>Filename:main.kt:uk.org.tomek.pairwise.main.kt</ID>
+    <ID>ImportOrdering:main.kt:import androidx.compose.runtime.LaunchedEffect import androidx.compose.ui.window.Window import androidx.compose.ui.window.application import dev.zacsweers.metro.createGraphFactory import java.awt.Dimension import uk.org.tomek.pairwise.di.AppGraph import uk.org.tomek.pairwise.persistence.JavaPreferencesStore</ID>
+    <ID>MagicNumber:main.kt:360</ID>
+    <ID>MagicNumber:main.kt:480</ID>
+  </CurrentIssues>
+</SmellBaseline>

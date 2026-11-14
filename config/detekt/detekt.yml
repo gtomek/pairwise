@@ -1,0 +1,42 @@
+# Pairwise detekt configuration.
+#
+# `buildUponDefaultConfig = true` (root build.gradle.kts) means these entries are
+# overrides layered on top of detekt's default configuration, so only deviations
+# from the defaults are listed here.
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase by convention.
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    ignoreAnnotated: ['Composable', 'Preview']
+  UnusedPrivateFunction:
+    # Previews reference composables that are not used anywhere else.
+    ignoreAnnotated: ['Preview']
+  MaxLineLength:
+    maxLineLength: 120
+  WildcardImport:
+    active: false
+
+# The formatting ruleset (ktlint wrapper) is provided by the
+# `detekt-rules-ktlint-wrapper` artifact registered under `detektPlugins`.
+ktlint:
+  active: true
+  code_style: 'intellij_idea'
+  autoCorrect: true
+  # Keep ktlint's line length aligned with the rest of the codebase.
+  MaxLineLength:
+    active: true
+    maxLineLength: 120

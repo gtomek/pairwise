@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ClassSignature:ChartPeriod.kt:SeriesWindow</ID>
+    <ID>ClassSignature:Currency.kt:Currency</ID>
+    <ID>ClassSignature:CurrencyPair.kt:CurrencyPair</ID>
+    <ID>ClassSignature:Rates.kt:BoardRate</ID>
+    <ID>ClassSignature:Rates.kt:PairRate</ID>
+    <ID>ClassSignature:Rates.kt:RatePoint</ID>
+    <ID>ClassSignature:RatesError.kt:RatesException : Exception</ID>
+    <ID>ClassSignature:SeriesStats.kt:SeriesStats</ID>
+    <ID>ClassSignature:WidgetCurrency.kt:WidgetCurrency</ID>
+    <ID>FunctionSignature:BoardBuilder.kt:BoardBuilder$fun build: List&lt;BoardRate&gt;</ID>
+    <ID>FunctionSignature:ExchangeRatesRepository.kt:ExchangeRatesRepository$suspend fun getLatestRates: Result&lt;ExchangeRates&gt;</ID>
+    <ID>FunctionSignature:RatesError.kt:fun Throwable.asRatesError: RatesError</ID>
+    <ID>ImportOrdering:ExchangeRatesRepository.kt:import kotlin.time.Clock import kotlinx.datetime.LocalDate import kotlinx.datetime.TimeZone import kotlinx.datetime.todayIn import uk.org.tomek.pairwise.domain.model.BoardRate import uk.org.tomek.pairwise.domain.model.Currency import uk.org.tomek.pairwise.domain.model.ExchangeRates import uk.org.tomek.pairwise.domain.model.PairRate import uk.org.tomek.pairwise.domain.model.PairSnapshot import uk.org.tomek.pairwise.domain.model.RatePoint import uk.org.tomek.pairwise.domain.model.TimeseriesRates import uk.org.tomek.pairwise.domain.rates.ChartPeriod</ID>
+    <ID>MagicNumber:ChartPeriod.kt:3</ID>
+    <ID>MagicNumber:ChartPeriod.kt:5</ID>
+    <ID>MagicNumber:ChartPeriod.kt:8</ID>
+  </CurrentIssues>
+</SmellBaseline>

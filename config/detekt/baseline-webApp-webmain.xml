@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>Filename:main.kt:uk.org.tomek.pairwise.main.kt</ID>
+  </CurrentIssues>
+</SmellBaseline>

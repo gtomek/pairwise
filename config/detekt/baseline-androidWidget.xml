@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BlankLineBetweenWhenConditions:PairwiseWidget.kt:when { isMedium -&gt; MediumContent( pair = pair, rate = rate, delta = delta, rateFontSize = rateFontSize, deltaFontSize = deltaFontSize, ) isCompact -&gt; CompactContent( pair = pair, rate = compactRate, delta = delta, rateFontSize = compactRateFontSize, ) else -&gt; SmallContent( pair = pair, rate = rate, delta = delta, rateFontSize = rateFontSize, deltaFontSize = deltaFontSize, ) }</ID>
+    <ID>ClassSignature:WidgetSnapshotCache.kt:CachedSnapshot</ID>
+    <ID>ClassSignature:WidgetUpdateWorker.kt:WidgetUpdateWorker : CoroutineWorker</ID>
+    <ID>CyclomaticComplexMethod:WidgetFlags.kt:WidgetFlags$fun resourceFor: Int</ID>
+    <ID>FunctionSignature:PairwiseWidget.kt:@Composable internal fun CompactContent</ID>
+    <ID>FunctionSignature:PairwiseWidget.kt:@Composable internal fun MediumContent</ID>
+    <ID>FunctionSignature:PairwiseWidget.kt:@Composable internal fun SmallContent</ID>
+    <ID>FunctionSignature:PairwiseWidget.kt:@Composable private fun FlagRow</ID>
+    <ID>FunctionSignature:PairwiseWidget.kt:PairwiseWidget$override fun onCompositionError</ID>
+    <ID>FunctionSignature:PairwiseWidgetReceiver.kt:PairwiseWidgetReceiver$override fun onUpdate</ID>
+    <ID>FunctionSignature:WidgetDeepLink.kt:WidgetDeepLink$fun launchIntent: Intent?</ID>
+    <ID>FunctionSignature:WidgetDeepLink.kt:WidgetDeepLink$fun readOpenDetail: Boolean</ID>
+    <ID>FunctionSignature:WidgetSnapshotCache.kt:WidgetSnapshotCache$fun decode: PairSnapshot?</ID>
+    <ID>FunctionSignature:WidgetSnapshotCache.kt:WidgetSnapshotCache$fun isFresh: Boolean</ID>
+    <ID>FunctionSignature:WidgetSnapshotCache.kt:WidgetSnapshotCache$fun load: PairSnapshot?</ID>
+    <ID>FunctionSignature:WidgetUpdateWorker.kt:WidgetUpdateWorker.Companion$fun enqueueNow</ID>
+    <ID>ImportOrdering:PairwiseWidget.kt:import android.appwidget.AppWidgetManager import android.content.Context import android.content.Intent import android.widget.RemoteViews import androidx.compose.runtime.Composable import androidx.compose.ui.unit.Dp import androidx.compose.ui.unit.dp import androidx.compose.ui.unit.sp import androidx.datastore.preferences.core.Preferences import androidx.datastore.preferences.core.stringPreferencesKey import androidx.glance.GlanceId import androidx.glance.GlanceModifier import androidx.glance.Image import androidx.glance.ImageProvider import androidx.glance.LocalSize import androidx.glance.action.clickable import androidx.glance.currentState import androidx.glance.appwidget.GlanceAppWidget import androidx.glance.appwidget.GlanceAppWidgetManager import androidx.glance.appwidget.SizeMode import androidx.glance.appwidget.action.actionStartActivity import androidx.glance.appwidget.cornerRadius import androidx.glance.appwidget.provideContent import androidx.glance.background import androidx.glance.semantics.contentDescription import androidx.glance.semantics.semantics import androidx.glance.layout.Alignment import androidx.glance.layout.Box import androidx.glance.layout.Column import androidx.glance.layout.ContentScale import androidx.glance.layout.Row import androidx.glance.layout.Spacer import androidx.glance.layout.fillMaxSize import androidx.glance.layout.fillMaxWidth import androidx.glance.layout.height import androidx.glance.layout.padding import androidx.glance.layout.width import androidx.glance.text.FontFamily import androidx.glance.text.FontWeight import androidx.glance.text.Text import androidx.glance.text.TextAlign import androidx.glance.text.TextStyle import androidx.glance.unit.ColorProvider import uk.org.tomek.pairwise.domain.model.CurrencyPair import uk.org.tomek.pairwise.domain.model.PairSnapshot import uk.org.tomek.pairwise.ui.format.AppLocale import uk.org.tomek.pairwise.ui.format.formatConverted import uk.org.tomek.pairwise.ui.format.formatDelta import uk.org.tomek.pairwise.ui.format.formatRate</ID>
+    <ID>ImportOrdering:WidgetSnapshotCache.kt:import android.content.Context import co.touchlab.kermit.Logger import kotlin.time.Clock import kotlinx.datetime.LocalDate import uk.org.tomek.pairwise.domain.model.CurrencyPair import uk.org.tomek.pairwise.domain.model.PairSnapshot import uk.org.tomek.pairwise.persistence.SharedPreferencesStore</ID>
+    <ID>ImportOrdering:WidgetUpdateWorker.kt:import android.content.Context import androidx.glance.appwidget.GlanceAppWidgetManager import androidx.glance.appwidget.state.updateAppWidgetState import androidx.glance.appwidget.updateAll import androidx.work.BackoffPolicy import androidx.work.Constraints import androidx.work.CoroutineWorker import androidx.work.ExistingPeriodicWorkPolicy import androidx.work.ExistingWorkPolicy import androidx.work.NetworkType import androidx.work.OneTimeWorkRequestBuilder import androidx.work.PeriodicWorkRequestBuilder import androidx.work.WorkManager import androidx.work.WorkerParameters import co.touchlab.kermit.Logger import java.util.concurrent.TimeUnit import kotlin.time.Clock import uk.org.tomek.pairwise.domain.model.CurrencyPair import uk.org.tomek.pairwise.networking.widget.WidgetRates</ID>
+    <ID>MagicNumber:WidgetSnapshotCache.kt:WidgetSnapshotCache$5</ID>
+    <ID>PropertyName:WidgetTestTags.kt:WidgetTestTags$const val Cancel = "widget.config.cancel"</ID>
+    <ID>PropertyName:WidgetTestTags.kt:WidgetTestTags$const val FromPicker = "widget.config.from"</ID>
+    <ID>PropertyName:WidgetTestTags.kt:WidgetTestTags$const val Save = "widget.config.save"</ID>
+    <ID>PropertyName:WidgetTestTags.kt:WidgetTestTags$const val ToPicker = "widget.config.to"</ID>
+    <ID>ReturnCount:WidgetDeepLink.kt:WidgetDeepLink$fun readPair: CurrencyPair?</ID>
+    <ID>ReturnCount:WidgetPreferences.kt:WidgetPreferences$internal fun parsePair: CurrencyPair?</ID>
+  </CurrentIssues>
+</SmellBaseline>
