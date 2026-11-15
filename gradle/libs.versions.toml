@@ -14,15 +14,15 @@ composeMultiplatform = "1.12.2"
 detekt = "2.0.0-alpha.6"
 junit = "4.13.2"
 kotlin = "2.4.21"
-kotlin-wrappers = "2026.11.0"
+kotlin-wrappers = "2026.11.1"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
-kotlinx-serialization = "1.12.0"
+kotlinx-serialization = "1.13.0"
 kermit = "2.2.0"
 ktor = "3.6.1"
 material3 = "1.12.0-alpha03"
 metro = "1.5.2"
-robolectric = "4.16.1"
+robolectric = "4.18"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
