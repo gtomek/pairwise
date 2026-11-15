@@ -130,7 +130,7 @@ flowchart LR
 
   subgraph shared[shared]
     ui[Compose UI + ViewModels]
-    graph[AppGraph · Metro]
+    di[AppGraph · Metro]
     domain[shared:domain<br/>models, board, chart windows, stats]
     networking[shared:networking<br/>Frankfurter client + repository]
     persistence[shared:persistence<br/>KeyValueStore + preferences]
@@ -144,9 +144,9 @@ flowchart LR
   web --> ui
   ios --> ui
   ui --> domain
-  ui --> graph
-  graph --> networking
-  graph --> persistence
+  ui --> di
+  di --> networking
+  di --> persistence
   networking --> domain
   networking --> api
 ```
