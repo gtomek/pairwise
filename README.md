@@ -1,101 +1,282 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM).
+<p align="center">
+  <img src="assets/pairwise-icon.svg" width="88" height="88" alt="Pairwise app icon">
+</p>
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+<h1 align="center">Pairwise</h1>
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+<p align="center">
+  Currency rates, charts and home-screen widgets for Android, iOS, desktop and the web —
+  built from one Kotlin Multiplatform codebase.
+</p>
 
-### Running the apps
+<p align="center">
+  <a href="https://github.com/gtomek/pairwise/actions/workflows/ci.yml"><img src="https://github.com/gtomek/pairwise/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/gtomek/pairwise/releases/latest"><img src="https://img.shields.io/github/v/release/gtomek/pairwise" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/gtomek/pairwise" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.4.21">
+  <img src="https://img.shields.io/badge/Compose%20Multiplatform-1.12.2-4285F4" alt="Compose Multiplatform 1.12.2">
+</p>
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+<p align="center">
+  <a href="https://gtomek.github.io/pairwise/"><b>Try the web demo</b></a> ·
+  <a href="https://github.com/gtomek/pairwise/releases/latest">Download the Android APK</a>
+</p>
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- Desktop app:
-  - Hot reload: `./gradlew :desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :desktopApp:run`
-- Web app:
-  - Wasm target (faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
-  - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/android-rates.png" width="210" alt="Android rates board with EUR to CHF and a list of currencies"></td>
+    <td align="center"><img src="docs/screenshots/android-detail.png" width="210" alt="Android rate detail screen with a three month chart and series statistics"></td>
+    <td align="center"><img src="docs/screenshots/android-sheet.png" width="210" alt="Android currency pair bottom sheet for picking the base and quote currency"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Rates board</sub></td>
+    <td align="center"><sub>Detail, chart &amp; stats</sub></td>
+    <td align="center"><sub>Pair picker</sub></td>
+  </tr>
+</table>
+
+## Features
+
+- **Rates board** — every currency the service publishes, quoted against a base currency you
+  pick, with the change since the previous close. Search by ISO code or currency name, swap
+  the pair in one tap, and page through the list 32 rows at a time.
+- **Detail screen** — a 1W / 1M / 3M / 1Y / 5Y chart, high, low, average and spread for the
+  selected window, a converter, and a data table of the underlying closes.
+- **Home-screen widgets** — a 1×1 and a resizable wide widget on Android, plus a WidgetKit
+  widget on iOS. Both show the latest rate and change for a pair you choose, refresh in the
+  background, and deep-link into the detail screen for that pair.
+- **One UI for four platforms** — the same Compose Multiplatform screens run on Android, iOS,
+  desktop and the browser, with width-aware layouts and a dark theme; on desktop `Esc` closes
+  the detail screen or the pair sheet.
+- **Localized** — English, French and German, including number and date formatting.
+- **Resilient** — a failed load shows a retryable error instead of a blank screen, and the
+  widgets keep their last good value when a refresh fails.
+
+## Screenshots
+
+**Android** — dark theme and the converter with its data table:
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/android-dark.png" width="210" alt="Android rates board in dark theme"></td>
+    <td align="center"><img src="docs/screenshots/android-convert.png" width="210" alt="Android converter showing 100 EUR equals 110.76 USD and a data table of daily closes"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Dark theme</sub></td>
+    <td align="center"><sub>Converter &amp; data table</sub></td>
+  </tr>
+</table>
+
+**iPhone and browser:**
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/ios-rates.png" width="210" alt="Pairwise rates board on an iPhone"></td>
+    <td align="center"><img src="docs/screenshots/web-rates.png" width="420" alt="Pairwise running in a desktop browser at 1440 by 900"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>iPhone</sub></td>
+    <td align="center"><sub>Browser (Wasm)</sub></td>
+  </tr>
+</table>
+
+**Desktop** — the same screens in a resizable window, with an expanded layout:
+
+<p align="center">
+  <img src="docs/screenshots/desktop-rates.png" width="560" alt="Pairwise desktop app showing the rates board in a wide two-column layout">
+</p>
+
+The screenshots are regenerated from real builds; capture notes and commands live in
+[docs/screenshots/README.md](docs/screenshots/README.md).
+
+## Platforms
+
+| Platform | Target | Notes |
+|---|---|---|
+| Android | min 28, compile/target 37 | Compose UI, Glance widget, WorkManager refresh |
+| iOS | 18.2 | Shared Compose UI plus a SwiftUI host and a WidgetKit extension |
+| Desktop | JVM 21 | Compose for Desktop; `jpackage` installers |
+| Web | Wasm, plus a JS fallback | Compose for Web; the demo on GitHub Pages is the Wasm build |
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Language / build | Kotlin 2.4.21, Gradle 9.8.2, AGP 9.5.1, version catalog |
+| UI | Compose Multiplatform 1.12.2, Material 3, Compose resources |
+| Presentation | Lifecycle ViewModels shared across platforms |
+| DI | [Metro](https://github.com/ZacSweers/metro) 1.5.2 (compile-time, `metrox-viewmodel`) |
+| Networking | Ktor 3.6.1 (OkHttp / Darwin / CIO clients), kotlinx.serialization 1.13.0 |
+| Time & concurrency | kotlinx-datetime 0.8.0, kotlinx-coroutines 1.11.0 |
+| Storage | Shared `KeyValueStore` interface over `SharedPreferences`, `UserDefaults`, `Preferences` and `localStorage` |
+| Widgets | Glance 1.2.0 + WorkManager 2.12.0 (Android), WidgetKit + AppIntents (iOS) |
+| Logging | Kermit 2.2.0 |
+| Quality | detekt 2.0 + ktlint rules, JUnit 4, Robolectric 4.18, Compose UI tests |
+
+## Architecture
+
+The UI, view models, domain rules and networking live in `shared`; each platform only supplies
+an entry point, a storage implementation and any native integrations.
+
+```mermaid
+flowchart LR
+  subgraph apps[Platform apps]
+    android[androidApp]
+    widget[androidWidget]
+    desktop[desktopApp]
+    web[webApp]
+    ios[iosApp + PairwiseWidget]
+  end
+
+  subgraph shared[shared]
+    ui[Compose UI + ViewModels]
+    graph[AppGraph · Metro]
+    domain[shared:domain<br/>models, board, chart windows, stats]
+    networking[shared:networking<br/>Frankfurter client + repository]
+    persistence[shared:persistence<br/>KeyValueStore + preferences]
+  end
+
+  api[(api.frankfurter.dev)]
+
+  android --> ui
+  widget --> networking
+  desktop --> ui
+  web --> ui
+  ios --> ui
+  ui --> domain
+  ui --> graph
+  graph --> networking
+  graph --> persistence
+  networking --> domain
+  networking --> api
+```
+
+- **Module map** — `androidApp`, `androidWidget`, `desktopApp`, `webApp` and `iosApp` are thin
+  hosts. `shared` holds the composition root (`App.kt`), theme, screens and view models.
+  `shared:domain` is pure Kotlin, `shared:networking` owns HTTP and mapping, and
+  `shared:persistence` owns the key-value abstraction.
+- **Dependency injection** — a single `AppGraph` is generated at compile time by Metro. Each
+  platform builds it with its own `KeyValueStore`, so there is no service locator and no
+  per-platform graph.
+- **State** — view models expose immutable UI state; screens are stateless functions with
+  preview data, which is what the Compose UI tests and previews drive.
+- **Widgets** — both platforms read the same `WidgetRates` snapshot from `shared:networking`,
+  so the widget and the app always agree on the last known rate.
+
+## Getting started
+
+You need JDK 21 and Android Studio for the Android target, Xcode 16+ for iOS, and a modern
+browser for the web targets. The Gradle wrapper downloads everything else.
+
+```bash
+# Android
+./gradlew :androidApp:assembleDebug
+
+# Desktop
+./gradlew :desktopApp:run
+
+# Web
+./gradlew :webApp:wasmJsBrowserDevelopmentRun # Wasm, faster, modern browsers
+./gradlew :webApp:jsBrowserDevelopmentRun     # JS, slower, older browsers
+
+# iOS
+open iosApp/iosApp.xcodeproj       # run the iosApp scheme from Xcode
+```
+
+Run configurations for all of these are also available from the IDE's run widget.
 
 ### Home screen widgets
 
-The Android and iOS apps each ship a home screen widget showing the latest rate for one pair
-and its change since the previous observation.
+- **Android** — add the widget from the launcher, choose a pair, then resize it between the
+  1×1, square and wide layouts. WorkManager refreshes it roughly every three hours and
+  whenever the app comes to the foreground; the last good value is cached per pair. The widget
+  lives in its own [`androidWidget`](androidWidget) module and the app only depends on its
+  public refresh scheduler.
+- **iOS** — the WidgetKit extension uses an AppIntent configuration, so each widget stores its
+  own pair and no App Group is needed. Set your Apple development team on both the `iosApp` and
+  `PairwiseWidget` targets before running on a device; the simulator works without one.
+- Tapping either widget opens the detail screen and chart for that widget's pair; back returns
+  to the rates board.
+- Widget configuration offers a curated set of common currencies, while the rates board shows
+  the full catalogue from the service.
 
-- Android uses Glance and WorkManager. The widget is added at 1x1 and can be resized up to a
-  square or wide layout. Choose the pair when adding it; WorkManager refreshes it roughly every
-  three hours and whenever the app comes to the foreground. The last good value is cached per
-  pair. The Android widget lives in its own [`androidWidget`](./androidWidget) module; the app
-  only depends on its public refresh scheduler.
-- iOS uses a WidgetKit extension with an AppIntent configuration. Set your Apple development
-  team on both the `iosApp` and `PairwiseWidget` targets before running on a device; the
-  simulator works without one. Each widget stores its own pair, so no App Group is required.
-- Tapping a widget opens the rate detail screen and chart for that widget's configured pair.
-  Back returns to the rates board.
-- Both platforms use the same shared rate snapshot (`WidgetRates` in `shared/networking`). The
-  flag images come from [flagcdn.com](https://flagcdn.com) and are attributed in
-  [assets/flag-attribution.md](./assets/flag-attribution.md).
-- Widget configuration offers a curated set of common currencies, while the main rates board
-  continues to show the full service catalogue.
+## Testing
 
-### Running tests
+Tests are plain Gradle tasks, so they run the same locally and in CI:
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+| Suite | Command |
+|---|---|
+| Shared Compose UI + unit tests (desktop runner) | `./gradlew :shared:jvmTest` |
+| Android host tests | `./gradlew :shared:testAndroidHostTest` |
+| Android widget unit and Glance content tests | `./gradlew :androidWidget:testDebugUnitTest` |
+| Android app instrumentation tests | `./gradlew :androidApp:connectedDebugAndroidTest` |
+| Android widget instrumentation tests | `./gradlew :androidWidget:connectedDebugAndroidTest` |
+| Web tests | `./gradlew :shared:wasmJsTest` / `./gradlew :shared:jsTest` |
+| iOS tests (simulator) | `./gradlew :shared:iosSimulatorArm64Test` |
+| iOS widget formatter tests | run the `PairwiseWidgetTests` scheme in Xcode |
 
-- Shared Compose UI tests (desktop runner): `./gradlew :shared:jvmTest`
-- Android host tests: `./gradlew :shared:testAndroidHostTest`
-- Android widget unit tests, including Glance content tests:
-  `./gradlew :androidWidget:testDebugUnitTest`
-- Android app instrumentation tests (requires a device or emulator):
-  `./gradlew :androidApp:connectedDebugAndroidTest`
-- Android widget instrumentation tests (requires a device or emulator):
-  `./gradlew :androidWidget:connectedDebugAndroidTest`
-- Web tests:
-  - Wasm target: `./gradlew :shared:wasmJsTest`
-  - JS target: `./gradlew :shared:jsTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
-- iOS widget formatter tests: run the `PairwiseWidgetTests` scheme in Xcode
+With more than one Android device attached, set `ANDROID_SERIAL` for the instrumentation
+tasks, for example
+`ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest`.
 
-When more than one Android device is attached, set `ANDROID_SERIAL` for the instrumentation
-tasks, for example `ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest`.
+## Code style
 
-### Code style (detekt)
-
-detekt (with the ktlint formatting ruleset) runs on every Gradle module and every Kotlin
-source set, including tests. It is a normal failing Gradle task, so it also drops straight
-into CI and pre-commit hooks:
+detekt, with the ktlint formatting ruleset, runs on every module and every Kotlin source set,
+tests included. It is a normal failing Gradle task, so it drops straight into CI and
+pre-commit hooks:
 
 - Check: `./gradlew detekt` (add `--continue` to see violations from all modules at once)
-- Fix formatting in place: `./gradlew detekt -PdetektAutoCorrect=true`
-  (re-run without the flag afterwards to confirm nothing unfixable remains)
+- Fix formatting in place: `./gradlew detekt -PdetektAutoCorrect=true`, then re-run without the
+  flag to confirm nothing unfixable remains
 
-Configuration lives in `config/detekt/detekt.yml`, layered on detekt's defaults.
-Pre-existing findings are recorded in the per-module baselines under `config/detekt/`, so
-only new issues fail the build. Regenerate a baseline with `./gradlew detektBaseline` after
-deliberately accepting new findings.
+Configuration lives in [`config/detekt/detekt.yml`](config/detekt/detekt.yml), layered on
+detekt's defaults. Pre-existing findings are recorded in the per-module baselines under
+`config/detekt/`, so only new issues fail the build. Regenerate a baseline with
+`./gradlew detektBaseline` after deliberately accepting new findings.
 
----
+## Continuous integration
 
-### Localization
+[`ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and every pull request:
+
+| Job | What it does |
+|---|---|
+| JVM & Android host tests | `:shared:jvmTest`, `:shared:testAndroidHostTest`, `:androidWidget:testDebugUnitTest`; uploads reports on failure |
+| detekt & lint | `./gradlew detekt` plus Android lint, with both reports uploaded on failure |
+| Android debug build | Assembles the app and widget debug APKs |
+| Android instrumentation | Runs the Compose and Glance instrumentation suites on an API 35 emulator (non-blocking while the network-backed launch test is flaky) |
+| iOS simulator build | `xcodebuild` for the simulator plus the `PairwiseWidgetTests` scheme |
+
+[`deploy-web.yml`](.github/workflows/deploy-web.yml) builds the Wasm distribution and publishes
+it to GitHub Pages on every push to `main` that touches the app or shared code.
+
+## Versioning and releases
+
+The version lives in one place, `version` in [`gradle.properties`](gradle.properties), and is
+used for every platform:
+
+- Android reads it as `versionName` and derives `versionCode` as
+  `major * 10000 + minor * 100 + patch` (so `0.1.0` → `100`).
+- iOS keeps `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
+  [`iosApp/Configuration/Config.xcconfig`](iosApp/Configuration/Config.xcconfig).
+- Desktop passes it to `jpackage`, which rejects versions starting with `0`, so `0.x` bundles
+  as its `1.x` equivalent while the app itself still reports `0.x`.
+
+Releases follow semantic versioning from `0.1.0`. A release is a tag plus a GitHub Release
+carrying the Android APK; the web demo redeploys from the same commit.
+
+## Localization
 
 User-facing text lives in Compose Multiplatform resources under
-[/shared/src/commonMain/composeResources](./shared/src/commonMain/composeResources):
+[`shared/src/commonMain/composeResources`](shared/src/commonMain/composeResources):
 
 - `values/strings.xml` — English, and the fallback for any locale without a translation.
 - `values-fr/strings.xml` — French.
 - `values-de/strings.xml` — German.
 
-The app follows the device language. On Android 13+ users can also pick a language for
-Pairwise alone under *Settings → Apps → Pairwise → Language*, which is driven by
-`androidApp/src/main/res/xml/locales_config.xml`.
+The app follows the device language, and on Android 13+ users can pick a language for Pairwise
+alone under *Settings → Apps → Pairwise → Language*, driven by
+`androidApp/src/main/res/xml/locales_config.xml`. Number separators and chart month names are
+localized in the shared formatting layer (`AppLocale`, `RateFormatter`, `MonthNames`).
 
 To add a language:
 
@@ -103,22 +284,22 @@ To add a language:
 2. Translate the values, keeping the `name` attributes and `%1$s` placeholders unchanged.
 3. Add the language code to `androidApp/src/main/res/xml/locales_config.xml`.
 
-`TranslationParityTest` fails the build if a locale is missing a key, drops a
-placeholder, or defines a blank string.
+`TranslationParityTest` fails the build if a locale is missing a key, drops a placeholder, or
+defines a blank string.
 
-A few strings intentionally live outside these files: the desktop window title and the
-web `<title>` are the brand name, the Android launcher label is
+A few strings intentionally live outside these files: the desktop window title and the web
+`<title>` are the brand name, the Android launcher label is
 `androidApp/src/main/res/values/strings.xml`, and the iOS display name is set through
 `INFOPLIST_KEY_CFBundleDisplayName` in the Xcode project.
 
-Not localized yet: decimal separators (`4,31` in French and German) and the ISO date
-returned by the rates API. Both need platform number/date formatters.
+## Data and attribution
 
----
+Rates come from [Frankfurter](https://frankfurter.dev), which blends reference rates published
+by central banks and publishes them for working days, usually around 16:00 CET. Weekend and
+holiday values repeat the previous close, and the numbers are indicative rather than tradeable.
+Flag images come from [flagcdn.com](https://flagcdn.com) and are attributed in
+[assets/flag-attribution.md](assets/flag-attribution.md).
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+## License
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+[MIT](LICENSE) © 2026 gtomek
