@@ -140,9 +140,7 @@ internal fun PairwiseWidgetContent(
     val deltaFontSize = if (isCompact) 9 else 13
     val compactRateFontSize = when {
         compactRate.length >= 10 -> 10
-        compactRate.length >= 9 -> 11
-        compactRate.length >= 8 -> 12
-        else -> 14
+        else -> 11
     }
     val outerPadding = if (isCompact) 3.dp else 6.dp
     val horizontalPadding = if (isCompact) 4.dp else 10.dp
@@ -206,9 +204,8 @@ internal fun PairwiseWidgetContent(
 internal fun CompactContent(pair: CurrencyPair, rate: String, delta: String, rateFontSize: Int) {
     FlagRow(
         pair = pair,
-        flagWidth = 24.dp,
+        flagWidth = 20.dp,
         flagHeight = 16.dp,
-        gap = 4.dp,
     )
     Spacer(GlanceModifier.height(4.dp))
     RateText(rate = rate, fontSize = rateFontSize)
@@ -245,7 +242,7 @@ internal fun MediumContent(pair: CurrencyPair, rate: String, delta: String, rate
 }
 
 @Composable
-internal fun FlagRow(pair: CurrencyPair, flagWidth: Dp = 30.dp, flagHeight: Dp = 20.dp, gap: Dp = 6.dp) {
+internal fun FlagRow(pair: CurrencyPair, flagWidth: Dp = 24.dp, flagHeight: Dp = 20.dp, gap: Dp = 4.dp) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Flag(code = pair.base, width = flagWidth, height = flagHeight)
         Spacer(GlanceModifier.width(gap))
@@ -272,7 +269,7 @@ internal fun RateText(rate: String, fontSize: Int) {
             color = WIDGET_TEXT,
             fontSize = fontSize.sp,
             fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         ),
         maxLines = 1,

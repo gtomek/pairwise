@@ -11,6 +11,7 @@ import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.ui.format.AppLocale
 
 private val PreviewPair = CurrencyPair(base = "EUR", quote = "CHF")
+private val PreviewPair2 = CurrencyPair(base = "PLN", quote = "EUR")
 
 private val PreviewSnapshot = PairSnapshot(
     base = PreviewPair.base,
@@ -43,12 +44,12 @@ private fun PairwiseWidgetContentPreview() {
  * The 1x1 cell, where the regular flag and rate sizes do not fit and the compact step is used.
  */
 @OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 100, heightDp = 100)
+@Preview(widthDp = 60, heightDp = 100)
 @Composable
 private fun PairwiseWidgetContentCompactPreview() {
     PairwiseWidgetContent(
         context = LocalContext.current,
-        pair = PreviewPair,
+        pair = PreviewPair2,
         snapshot = PreviewSnapshot,
         locale = AppLocale.English,
         launchIntent = null,
@@ -126,10 +127,10 @@ private fun MediumContentPreview() {
 }
 
 @OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 100, heightDp = 40)
+@Preview(widthDp = 60, heightDp = 40)
 @Composable
 private fun FlagRowPreview() {
-    FlagRow(pair = CurrencyPair(base = "EUR", quote = "CHF"))
+    FlagRow(pair = CurrencyPair(base = "USD", quote = "EUR"))
 }
 
 @OptIn(ExperimentalGlancePreviewApi::class)
