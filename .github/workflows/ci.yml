@@ -94,15 +94,37 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm" ACTION=="add" SUBSYSTEM=="misc" KERNEL=="kvm" RUN+="/bin/chmod 666 /dev/kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Verify KVM is usable
+        run: |
+          ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          df -h /
       - name: Run instrumentation tests on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: aosp_atd # Automated Test Device: no Play services, fast headless boot
           arch: x86_64
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          cores: 2
+          ram-size: 4096M
+          emulator-boot-timeout: 1200
           disable-animations: true
-          script: ./gradlew :androidApp:connectedDebugAndroidTest :androidWidget:connectedDebugAndroidTest
+          emulator-options: >-
+            -no-window -no-snapshot -noaudio -no-boot-anim
+            -camera-back none -camera-front none -gpu swiftshader
+          script: |
+            adb shell getprop ro.build.version.sdk
+            ./gradlew :androidApp:connectedDebugAndroidTest \
+                      :androidWidget:connectedDebugAndroidTest --continue
+      - name: Upload instrumentation artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-instrumentation
+          path: |
+            **/build/reports/androidTests/**
+            **/build/outputs/androidTest-results/**
+          if-no-files-found: ignore
 
   ios-build:
     name: iOS simulator build
