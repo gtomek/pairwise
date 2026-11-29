@@ -163,6 +163,10 @@ flowchart LR
 - **Widgets** — both platforms read the same `WidgetRates` snapshot from `shared:networking`,
   so the widget and the app always agree on the last known rate.
 
+The reasoning behind these choices is recorded in the [architecture decision records](docs/adr/README.md).
+The [KMP best-practice review](docs/kmp-audit.md) compares the decisions with current Kotlin
+Multiplatform guidance and lists follow-ups.
+
 ## Getting started
 
 You need JDK 21 and Android Studio for the Android target, Xcode 16+ for iOS, and a modern
