@@ -74,6 +74,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Verify platform version parity
+        run: ./gradlew verifyVersion
       - name: detekt
         run: ./gradlew detekt
       - name: Android lint

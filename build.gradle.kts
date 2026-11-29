@@ -94,3 +94,54 @@ subprojects {
         }
     }
 }
+
+/** Fails when the human version, platform build numbers, or an optional release tag disagree. */
+tasks.register("verifyVersion") {
+    group = "verification"
+    description = "Checks semantic versioning and Android/iOS version parity."
+
+    val iosConfig = rootProject.file("iosApp/Configuration/Config.xcconfig")
+    val releaseTag = providers.gradleProperty("releaseTag")
+    val version = project.version.toString()
+    inputs.file(rootProject.file("gradle.properties"))
+    inputs.file(iosConfig)
+
+    doLast {
+        require(version.matches(Regex("""\d+\.\d+\.\d+"""))) {
+            "Expected a plain MAJOR.MINOR.PATCH version in gradle.properties, but found '$version'."
+        }
+
+        val (major, minor, patch) = version.split('.').map(String::toInt)
+        require(minor in 0..99 && patch in 0..99) {
+            "The Android versionCode formula requires minor and patch to stay below 100; found '$version'."
+        }
+        val versionCode = major * 10_000 + minor * 100 + patch
+
+        val iosValues = iosConfig.readLines()
+            .map { it.trim() }
+            .filter { '=' in it && !it.startsWith("//") }
+            .associate { line ->
+                line.substringBefore('=').trim() to line.substringAfter('=').trim()
+            }
+        check(iosValues["MARKETING_VERSION"] == version) {
+            "iOS MARKETING_VERSION is '${iosValues["MARKETING_VERSION"]}', expected '$version'."
+        }
+        check(iosValues["CURRENT_PROJECT_VERSION"] == versionCode.toString()) {
+            "iOS CURRENT_PROJECT_VERSION is '${iosValues["CURRENT_PROJECT_VERSION"]}', " +
+                "expected '$versionCode' to match Android."
+        }
+
+        if (releaseTag.isPresent) {
+            check(releaseTag.get() == "v$version") {
+                "Release tag '${releaseTag.get()}' does not match project version 'v$version'."
+            }
+        }
+
+        val desktopVersion = version.split('.').mapIndexed { index, part ->
+            if (index == 0 && part == "0") "1" else part
+        }.joinToString(".")
+        logger.lifecycle(
+            "Verified version $version (Android/iOS build $versionCode; desktop package $desktopVersion)",
+        )
+    }
+}

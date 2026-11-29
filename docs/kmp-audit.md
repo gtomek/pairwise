@@ -1,8 +1,8 @@
 # KMP best-practice review
 
 - **Date:** 2026-11-29
-- **Revised:** 2026-11-29 (third pass: completed the CI matrix, switched Pages to the
-  compatibility package, removed unused frameworks, and added platform-store coverage)
+- **Revised:** 2026-11-29 (fourth pass: added version parity checks and tag-driven Android
+  releases with disposable test signing)
 - **Scope:** the Kotlin Multiplatform structure, platform boundaries, and delivery choices in
   this repository, compared with current Kotlin and JetBrains guidance.
 - **Out of scope:** UI design quality, API choice, product scope, and line-level code review.
@@ -20,13 +20,13 @@ plugin is the current AGP 9 path, platform services use interfaces and DI rather
 `expect`/`actual` classes, and the iOS widget is kept off the Compose framework.
 
 The findings below are mostly trade-offs that should be explicit rather than violations. The
-remaining items worth fixing independently of this documentation are version duplication, a
-network-dependent instrumentation test, and unsigned release artifacts.
+remaining items worth fixing independently of this documentation are a network-dependent
+instrumentation test and the lack of a durable production signing identity.
 
 This revision fixed the findings it could address directly: all shared-module test targets run in
 CI, the deployed browser package now selects Wasm or JS automatically, unused iOS frameworks are
-gone, browser-storage fallback semantics are shared and tested, and `SharedPreferencesStore` has
-Android host coverage.
+gone, browser-storage fallback semantics are shared and tested, `SharedPreferencesStore` has
+Android host coverage, version parity is enforced, and tagged commits produce signed test APKs.
 
 ## Method and sources
 
@@ -55,11 +55,11 @@ against:
 | Configuration seam | ⚠️ Trade-off | The API base URL is a default constructor argument in common code |
 | Navigation | ⚠️ Trade-off | Hand-rolled; no iOS back gesture, URL routing, or Navigation 3 scenes |
 | Adaptive layout | ⚠️ Trade-off | Custom width classes instead of `material3.adaptive`; one `BoxWithConstraints` |
-| Versioning | ❌ Gap | The version is duplicated in `Config.xcconfig` with no parity check |
+| Versioning | ✅ Aligned | `verifyVersion` checks semantic syntax, Android/iOS parity, and the build-number range |
 | Offline behavior | ⚠️ Trade-off | No app-level cache; only the pair and widget snapshots persist |
 | Test coverage shape | ⚠️ Trade-off | Strong JVM coverage; Android host tests now cover the platform store; instrumentation depends on the real network |
 | CI test coverage | ✅ Aligned | Every shared module runs on JVM, Android host, JS, Wasm, and the iOS simulator; desktop and Android release builds are checked |
-| Release artifacts | ❌ Gap | The release APK is unsigned and signing is a manual step |
+| Release artifacts | ⚠️ Trade-off | CI publishes signed test APKs using a disposable debug key, not a durable production identity |
 | Build hygiene | ⚠️ Trade-off | Android resources/host-test setup in pure modules; no declared Java toolchain; Material 3 pinned to a pre-release |
 | Web delivery | ✅ Aligned | The deployed compatibility package selects Wasm or JS automatically |
 | Widget configuration | ⚠️ Trade-off | A curated 33-currency list with bundled flags, separate from the service catalogue |
@@ -233,21 +233,22 @@ Revisit if the app gains foldable-specific layouts or more than one adaptive scr
 
 **ADR:** [0011](adr/0011-local-adaptive-width-classes.md).
 
-### 10. Versioning — gap
+### 10. Versioning — aligned
 
 `gradle.properties` is the human source of truth for the version. The root build propagates it to
-every project; Android derives `versionCode`; desktop uses it for `jpackage`. iOS, however, reads
-`MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` from
-`iosApp/Configuration/Config.xcconfig`, which duplicates the same number.
+every project; Android derives `versionCode`; desktop uses it for `jpackage`. iOS reads
+`MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` from `iosApp/Configuration/Config.xcconfig`,
+which still duplicates the same values but no longer does so unchecked.
 
-Nothing checks that the two values agree. A release can ship an Android build and an iOS build
-with different marketing versions without any task failing.
+The root `verifyVersion` task fails if the semantic version is malformed, minor or patch exceeds
+the range supported by the Android formula, or the iOS marketing/build versions disagree. Normal
+CI runs the task, and the release workflow additionally requires the tag to equal `v$version`.
+The current `0.1.1` release therefore maps consistently to Android `versionCode=101` and iOS
+`CURRENT_PROJECT_VERSION=101`. Desktop's documented leading-zero package mapping remains a
+separate platform exception.
 
-This is a real gap against the "single source of truth" principle in [ADR-0018](adr/0018-single-semantic-version.md).
-The cheapest fix is a Gradle verification task (or a CI step) that parses both files and fails on
-a mismatch. Generating the xcconfig from `gradle.properties` is the stronger fix.
-
-**ADR:** [0018](adr/0018-single-semantic-version.md).
+**ADR:** [0022](adr/0022-tag-driven-android-releases.md), which supersedes
+[0018](adr/0018-single-semantic-version.md).
 
 ### 11. Offline behavior — trade-off
 
@@ -287,17 +288,20 @@ Three caveats:
 
 **ADR:** [0016](adr/0016-jvm-first-testing-strategy.md).
 
-### 13. Release artifacts — gap
+### 13. Release artifacts — trade-off
 
-The release build enables R8 minification and resource shrinking, but there is no signing config.
-`docs/screenshots/README.md` documents signing the unsigned APK with the debug keystore for local
-capture. A real release therefore depends on a manual step outside Gradle.
+The release build enables R8 minification and resource shrinking. `release-android.yml` builds it
+from an annotated version tag after version checks, tests, detekt, and lint. The workflow generates
+a debug keystore in runner-local temporary storage, signs the APK, verifies its signature and
+version metadata, publishes it with a SHA-256 checksum, and deletes the key.
 
-This is acceptable for a demo project with GitHub Releases, but it is a release-engineering gap,
-not a deliberate architectural advantage. The fix is a CI signing configuration sourced from
-secrets, or an explicit statement that releases are published only from a maintainer machine.
+This is a deliberate disposable-test strategy, not a production signing solution. No secrets are
+required, but every run may sign with a different identity, so upgrades over an installation signed
+with another key are unsupported. A durable release key and protected secrets remain necessary
+before the project promises supported upgrades or store distribution.
 
-**ADR:** [0018](adr/0018-single-semantic-version.md).
+**ADR:** [0022](adr/0022-tag-driven-android-releases.md), which supersedes
+[0018](adr/0018-single-semantic-version.md).
 
 ### 14. Build hygiene — trade-off
 
@@ -495,19 +499,18 @@ These are code or CI changes, not documentation changes. None of them blocks the
 Priority reflects value and risk, not effort.
 
 Completed in this revision: unused iOS frameworks, the CI module/target matrix, the compatibility
-web package, browser-storage fallback coherence and tests, and `SharedPreferencesStore` host tests.
+web package, browser-storage fallback coherence and tests, `SharedPreferencesStore` host tests,
+version parity checks, and tag-driven Android releases with disposable test signing.
 
-- **P1 — Check version parity.** Add a Gradle verification task or CI step comparing
-  `gradle.properties` with `iosApp/Configuration/Config.xcconfig`.
 - **P1 — Make the instrumentation job blocking.** Replace the real network in
   `MainActivityWidgetLaunchTest` with a `MockEngine` or a local fixture, then remove
   `continue-on-error` from the CI job.
 - **P2 — Split the three screen files carrying accepted findings.** `ExchangeRatesScreen`,
   `PairSheet`, and `RateDetailScreen` are the largest files in `shared`; extracting their sections
   would clear the `shared` detekt baseline.
-- **P2 — Decide how release artifacts are signed.** Either a CI signing configuration backed by
-  secrets or an explicit maintainer-machine release process. CI now assembles the unsigned release
-  variant, so signing is the remaining release step.
+- **P2 — Choose a durable production signing identity.** The CI release workflow now signs test
+  APKs with a disposable debug key, but supported upgrades and store distribution need a stable
+  release key and protected secrets.
 - **P2 — Declare the Java toolchain.** Add `jvmToolchain(21)` to the root build or a convention
   plugin; the Foojay resolver is already configured.
 - **P3 — Remove Android resource settings from pure modules.** Drop `androidResources` and the

@@ -1,11 +1,11 @@
 # ADR-0018: Use one semantic version and a manual release process
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0022
 - **Recorded:** 2026-11-29
 - **Decided:** 2026-11-14
 - **Deciders:** gtomek
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** [ADR-0022](0022-tag-driven-android-releases.md)
 
 ## Context
 

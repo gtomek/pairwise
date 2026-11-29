@@ -38,9 +38,35 @@ fun semanticVersionCode(version: String): Int {
     return major * 10_000 + minor * 100 + patch
 }
 
+// Optional release signing. The release workflow points these at a disposable debug keystore;
+// without them, local release builds stay unsigned.
+val releaseStoreFile = providers.gradleProperty("pairwiseReleaseStoreFile")
+    .orElse(providers.environmentVariable("PAIRWISE_RELEASE_STORE_FILE"))
+    .getOrElse("")
+val releaseStorePassword = providers.gradleProperty("pairwiseReleaseStorePassword")
+    .orElse(providers.environmentVariable("PAIRWISE_RELEASE_STORE_PASSWORD"))
+    .getOrElse("")
+val releaseKeyAlias = providers.gradleProperty("pairwiseReleaseKeyAlias")
+    .orElse(providers.environmentVariable("PAIRWISE_RELEASE_KEY_ALIAS"))
+    .getOrElse("")
+val releaseKeyPassword = providers.gradleProperty("pairwiseReleaseKeyPassword")
+    .orElse(providers.environmentVariable("PAIRWISE_RELEASE_KEY_PASSWORD"))
+    .getOrElse("")
+
 android {
     namespace = "uk.org.tomek.pairwise"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+
+    signingConfigs {
+        if (releaseStoreFile.isNotBlank()) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "uk.org.tomek.pairwise"
@@ -59,6 +85,9 @@ android {
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
+            if (releaseStoreFile.isNotBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

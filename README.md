@@ -247,7 +247,7 @@ detekt's defaults. Pre-existing findings are recorded in the per-module baseline
 |---|---|
 | JVM, Android host & desktop build | `jvmTest`, `testAndroidHostTest`, and widget unit tests across every module, then `:desktopApp:compileKotlin`; uploads reports on failure |
 | Web tests & compatibility build | `jsTest`, `wasmJsTest`, then `:webApp:composeCompatibilityBrowserDistribution` |
-| detekt & lint | `./gradlew detekt` plus Android lint, with both reports uploaded on failure |
+| detekt & lint | `./gradlew verifyVersion` and `./gradlew detekt` plus Android lint, with reports uploaded on failure |
 | Android builds | Assembles debug and minified release app APKs plus the debug widget APK |
 | Android instrumentation | Runs the Compose and Glance instrumentation suites on an API 35 emulator (non-blocking while the network-backed launch test is flaky) |
 | iOS simulator build | `iosSimulatorArm64Test`, then `xcodebuild` for the simulator plus the `PairwiseWidgetTests` scheme |
@@ -262,15 +262,34 @@ The version lives in one place, `version` in [`gradle.properties`](gradle.proper
 used for every platform:
 
 - Android reads it as `versionName` and derives `versionCode` as
-  `major * 10000 + minor * 100 + patch` (so `0.1.0` → `100`).
+  `major * 10000 + minor * 100 + patch` (so `0.1.1` → `101`).
 - iOS keeps `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
   [`iosApp/Configuration/Config.xcconfig`](iosApp/Configuration/Config.xcconfig).
 - Desktop passes it to `jpackage`, which rejects versions starting with `0`, so `0.x` bundles
   as its `1.x` equivalent while the app itself still reports `0.x`.
 
-Releases follow semantic versioning from `0.1.0`. A release is a tag plus a GitHub Release
-carrying the Android APK. The web demo is deployed from `main` by a separate workflow, not from
-the release tag.
+`./gradlew verifyVersion` checks the semantic version, Android/iOS parity, and the minor/patch
+range used by the build-number formula. It runs in CI and in the release workflow.
+
+## Android releases
+
+Releases are tag-driven and currently intended for testing:
+
+1. Wait for `main` to be green, then update `gradle.properties` and `Config.xcconfig` to the new
+   semantic version and matching build number.
+2. Commit and push that change to `main`, then create and push an annotated `vX.Y.Z` tag.
+3. [`release-android.yml`](.github/workflows/release-android.yml) verifies that the tagged commit
+   is on `main`, checks the tag and platform versions, runs tests and static analysis, and builds
+   the release APK.
+4. The workflow generates a **disposable debug keystore**, signs the APK, verifies its signature
+   and version metadata, and publishes it with a SHA-256 checksum to the GitHub Release.
+
+Debug signing requires no secrets, but each CI run may use a different key. **Upgrades over
+installations signed with another key are not supported.** This is a temporary test-signing
+strategy; a durable release key will be required before public distribution is supported.
+
+The web demo remains deployed from `main` by its separate workflow, not from the Android release
+tag. Desktop packaging is not part of this release workflow.
 
 ## Localization
 
