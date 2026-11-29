@@ -290,7 +290,8 @@ installations signed with another key are not supported.** This is a temporary t
 strategy; a durable release key will be required before public distribution is supported.
 
 The web demo remains deployed from `main` by its separate workflow, not from the Android release
-tag. Desktop packaging is not part of this release workflow.
+tag. Desktop packaging is not part of this release workflow. The F-Droid submission recipe and
+review checklist are in [`docs/fdroid/README.md`](docs/fdroid/README.md).
 
 ## Localization
 
