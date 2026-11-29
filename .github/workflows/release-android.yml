@@ -28,7 +28,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Require an annotated tag whose commit is on main
         run: |
-          test "$(git cat-file -t "$GITHUB_REF")" = tag
+          git fetch --force --no-tags origin \
+            "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          test "$(git cat-file -t "refs/tags/${GITHUB_REF_NAME}")" = tag
+
           git fetch origin main
           git merge-base --is-ancestor "$(git rev-parse HEAD)" origin/main
       - name: Verify platform versions and the release tag
