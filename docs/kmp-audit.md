@@ -1,6 +1,8 @@
 # KMP best-practice review
 
 - **Date:** 2026-11-29
+- **Revised:** 2026-11-29 (second pass: added web delivery, widget configuration, CI coverage,
+  documentation consistency, static-analysis debt, and deep-link parity)
 - **Scope:** the Kotlin Multiplatform structure, platform boundaries, and delivery choices in
   this repository, compared with current Kotlin and JetBrains guidance.
 - **Out of scope:** UI design quality, API choice, product scope, and line-level code review.
@@ -21,6 +23,9 @@ The findings below are mostly trade-offs that should be explicit rather than vio
 items are worth fixing independently of this documentation: unused iOS framework declarations,
 version duplication, a network-dependent instrumentation test, unsigned release artifacts, and
 missing platform-store tests.
+
+This revision also fixed the two gaps it could fix without code changes: CI now runs the module,
+web, and shared iOS test suites, and the README no longer contradicts the ADRs.
 
 ## Method and sources
 
@@ -52,8 +57,14 @@ against:
 | Versioning | ❌ Gap | The version is duplicated in `Config.xcconfig` with no parity check |
 | Offline behavior | ⚠️ Trade-off | No app-level cache; only the pair and widget snapshots persist |
 | Test coverage shape | ⚠️ Trade-off | Strong JVM coverage; the shared Android host task is empty; instrumentation depends on the real network |
+| CI test coverage | ❌ Gap (fixed) | The module, web, and shared iOS suites were not run; this revision wires them into CI |
 | Release artifacts | ❌ Gap | The release APK is unsigned and signing is a manual step |
-| Build hygiene | ⚠️ Trade-off | Android resources/host-test setup in pure modules; no declared Java toolchain |
+| Build hygiene | ⚠️ Trade-off | Android resources/host-test setup in pure modules; no declared Java toolchain; Material 3 pinned to a pre-release |
+| Web delivery | ⚠️ Trade-off | Wasm is primary with a JS fallback; two browser targets and two web test suites |
+| Widget configuration | ⚠️ Trade-off | A curated 33-currency list with bundled flags, separate from the service catalogue |
+| Static-analysis debt | ⚠️ Trade-off | Four findings are accepted in the `shared` detekt baseline |
+| Documentation consistency | ❌ Gap (fixed) | The README repeated claims the ADRs had corrected; this revision aligns them |
+| Deep-link parity | ⚠️ Trade-off | iOS registers a `pairwise://` scheme; Android only reads widget intent extras |
 | Localization | ✅ Aligned | Compose resources, typed accessors, and a parity test |
 | Dependency injection | ✅ Aligned | Compile-time Metro graph with no service locator |
 | Networking engines | ✅ Aligned | Correct engine per target; the fetch engine is used for both web targets |
@@ -290,10 +301,10 @@ secrets, or an explicit statement that releases are published only from a mainta
 
 ### 14. Build hygiene — trade-off
 
-`shared:domain`, `shared:networking`, and `shared:persistence` enable
-`androidResources { enable = true }` and `withHostTest { isIncludeAndroidResources = true }`.
-None of them ships Android resources, and none has dedicated Android host test sources. The
-settings are harmless but add configuration and build work that the modules do not need.
+`shared:domain` and `shared:networking` enable `androidResources { enable = true }`, and all three
+pure modules configure `withHostTest { isIncludeAndroidResources = true }`. None of them ships
+Android resources, and none has dedicated Android host test sources. The settings are harmless
+but add configuration and build work that the modules do not need.
 
 `shared` needs resources for Compose Multiplatform resources; `androidWidget` needs them for
 Glance and its layouts.
@@ -364,9 +375,127 @@ refresh keeps the last good value, and permanent errors do not keep WorkManager 
 
 **ADR:** [0014](adr/0014-widgets-as-separate-platform-surfaces.md).
 
+### 19. Web delivery — trade-off
+
+`shared` and `webApp` declare both `js` and `wasmJs` browser targets. The deployed demo is the
+Wasm distribution (`deploy-web.yml` builds `:webApp:wasmJsBrowserDistribution`), and the JS bundle
+remains as a fallback for browsers without the Wasm features Compose needs.
+
+The cost is the largest single multiplier in the build: the browser code is compiled twice, two
+web test suites exist, and `PlatformBackHandler` and `LocalStorageStore` are duplicated across
+`jsMain` and `wasmJsMain`. The Wasm `localStorage` calls are hand-written `@JsFun` bindings
+because the Wasm target has no browser bindings library.
+
+The trade is deliberate: a public demo should run on the fast path without excluding older
+browsers. Revisit if Wasm support becomes universal or the JS fallback goes unused.
+
+**ADR:** [0019](adr/0019-web-wasm-primary-js-fallback.md).
+
+### 20. Widget configuration — trade-off
+
+Widgets are configured in a platform surface outside the app, often before the app has run or the
+service has been contacted. The picker therefore uses a built-in list, `WidgetCurrencies`: 33
+currencies, each with a bundled flag, ordered with `CurrencyPriority`. The rates board keeps
+showing the full service catalogue.
+
+This keeps configuration offline and instant and guarantees every entry has a flag. It also
+creates a second currency catalogue that can drift from the service, and the curated names are
+English-only. A currency the service adds is unavailable in a widget until the list and the flag
+assets are updated.
+
+**ADR:** [0020](adr/0020-curated-widget-currency-list.md).
+
+### 21. CI test coverage — gap
+
+Before this revision, `ci.yml` ran `:shared:jvmTest`, `:shared:testAndroidHostTest`, and
+`:androidWidget:testDebugUnitTest`. That covered less than it appeared to:
+
+- `:shared:jvmTest` runs only the `shared` module's own tests. The domain, networking, and
+  persistence test tasks (`:shared:domain:jvmTest`, `:shared:networking:jvmTest`,
+  `:shared:persistence:jvmTest`) are separate and were never invoked, so `BoardBuilderTest`,
+  `ExchangeRatesRepositoryImplTest`, `StoredPairPreferencesTest`, and the rest did not run in CI.
+- `:shared:jsTest`, `:shared:wasmJsTest`, and `:shared:iosSimulatorArm64Test` were documented in
+  the README and passed locally but were not in any workflow.
+
+The iOS job built the app and ran the Swift widget tests, but never the shared Kotlin tests for
+the iOS target. The only web workflow was `deploy-web.yml`, which builds the Wasm distribution
+without running tests.
+
+**Fixed in this revision:** `ci.yml` now runs the three module test tasks in the JVM job,
+`:shared:wasmJsTest` and `:shared:jsTest` in a dedicated web job, and
+`:shared:iosSimulatorArm64Test` in the iOS job. All of them passed locally before the workflow
+change.
+
+**ADR:** [0016](adr/0016-jvm-first-testing-strategy.md),
+[0019](adr/0019-web-wasm-primary-js-fallback.md).
+
+### 22. Documentation consistency — gap
+
+Correcting the ADRs exposed two places where the README still repeated the old claims:
+
+- the release section said the web demo "redeploys from the same commit", while `deploy-web.yml`
+  deploys from `main` on path changes;
+- the testing table listed `:shared:testAndroidHostTest` as a suite without noting that it has no
+  test sources.
+
+Neither is a code defect, but the README is the most-read document and it disagreed with the
+records. Both are corrected in the same change as this revision. The general lesson is that the
+README and the ADR index need to be updated together.
+
+**ADR:** [0016](adr/0016-jvm-first-testing-strategy.md),
+[0018](adr/0018-single-semantic-version.md).
+
+### 23. Static-analysis debt — trade-off
+
+Detekt runs with `buildUponDefaultConfig` and per-source-set baselines. Most baselines are empty,
+but `config/detekt/baseline-shared-commonmain.xml` accepts four findings:
+
+- `LongMethod` in `ExchangeRatesScreen.kt` (`bodyItems`);
+- `TooManyFunctions` in `ExchangeRatesScreen.kt`;
+- `TooManyFunctions` in `PairSheet.kt`;
+- `TooManyFunctions` in `RateDetailScreen.kt`.
+
+These are real, known debt rather than noise: the three screen files have grown into the largest
+files in the module. The baseline keeps the build green, which is the right default, but the
+findings should be paid down rather than left indefinitely.
+
+**ADR:** [0017](adr/0017-detekt-ktlint-quality-gate.md).
+
+### 24. Deep-link parity — trade-off
+
+The two widget platforms deliver a tapped pair differently:
+
+- iOS registers the `pairwise` URL scheme in `Info.plist` and routes `pairwise://pair/BASE/QUOTE`
+  through `onOpenURL` in the SwiftUI host.
+- Android has no `VIEW` intent filter and no URL scheme. The widget passes the pair as intent
+  extras on the package launch intent, and `MainActivity` reads and consumes them.
+
+Both paths work, and the Android approach avoids adding a public URL surface the app does not
+otherwise support. The asymmetry means the same deep link cannot be used from an external source
+on both platforms, and the two mechanisms have to be maintained separately. It is consistent with
+the decision to have no deep-link graph ([ADR-0010](adr/0010-hand-rolled-navigation.md)), so it is
+recorded rather than fixed.
+
+**ADR:** [0010](adr/0010-hand-rolled-navigation.md),
+[0014](adr/0014-widgets-as-separate-platform-surfaces.md).
+
+### 25. Dependency versions — trade-off
+
+Most dependencies are current and aligned through the version catalog. One stands out: Material 3
+is pinned to `1.12.0-alpha03` while Compose Multiplatform is `1.12.2`. Compose Multiplatform
+versions Material 3 separately from the core artifacts, so the pin is not automatically wrong, but
+it does put a pre-release in the dependency graph of a released app.
+
+The follow-up is to move to the stable Material 3 line when it exists, and to re-check the pin on
+each Compose Multiplatform upgrade. The build already centralises versions in
+`gradle/libs.versions.toml`, so the change is a one-line edit.
+
+**ADR:** [0002](adr/0002-kotlin-multiplatform-shared-compose-ui.md).
+
 ## Follow-up backlog
 
 These are code or CI changes, not documentation changes. None of them blocks the ADR set.
+Priority reflects value and risk, not effort.
 
 - **P1 — Remove unused iOS frameworks.** Delete the `binaries.framework` blocks from
   `shared:domain` and `shared:persistence`. Cuts Kotlin/Native link work with no consumer impact.
@@ -375,17 +504,25 @@ These are code or CI changes, not documentation changes. None of them blocks the
 - **P1 — Make the instrumentation job blocking.** Replace the real network in
   `MainActivityWidgetLaunchTest` with a `MockEngine` or a local fixture, then remove
   `continue-on-error` from the CI job.
-- **P2 — Add platform-store tests.** Cover `SharedPreferencesStore`, `UserDefaultsStore`, and
-  `LocalStorageStore` directly, or move storage that has no testable behavior behind the in-memory
-  contract. This would also give `:shared:testAndroidHostTest` a purpose.
-- **P2 — Add a configuration seam for the API base URL.** A generated config module or a small
-  `expect`/`actual` value, when a second environment appears.
+- **P2 — Add `SharedPreferencesStore` tests.** This is the one platform store with non-obvious
+  semantics (`apply()` versus `commit()`). The other stores are thin wrappers; cover them only if
+  they grow behavior. This would also give `:shared:testAndroidHostTest` a purpose.
+- **P2 — Split the three screen files carrying accepted findings.** `ExchangeRatesScreen`,
+  `PairSheet`, and `RateDetailScreen` are the largest files in `shared`; extracting their sections
+  would clear the `shared` detekt baseline.
 - **P2 — Decide how release artifacts are signed.** Either a CI signing configuration backed by
   secrets or an explicit maintainer-machine release process.
-- **P2 — Remove Android resource settings from pure modules.** Drop `androidResources` and the
-  host-test resource flag where the module has neither.
 - **P2 — Declare the Java toolchain.** Add `jvmToolchain(21)` to the root build or a convention
   plugin; the Foojay resolver is already configured.
+- **P3 — Remove Android resource settings from pure modules.** Drop `androidResources` and the
+  host-test resource flag where the module has neither. Cosmetic build hygiene.
+- **P3 — Add a configuration seam for the API base URL.** A generated config module or a small
+  `expect`/`actual` value, when a second environment actually appears.
+- **P3 — Decide on Android deep-link parity.** Register the same `pairwise://` scheme with a
+  `VIEW` intent filter, or keep the intent-extras path and leave the asymmetry documented in
+  finding 24.
+- **P3 — Move Material 3 off the pre-release pin.** Switch to the stable Material 3 line when it
+  exists, and re-check the pin on each Compose Multiplatform upgrade.
 - **P3 — Consider a Compose-free umbrella framework for the iOS widget.** Only if the extension
   starts needing more than the `WidgetRates` facade.
 - **P3 — Consider baseline profiles and a Compose stability configuration.** Performance work,
@@ -401,6 +538,8 @@ Review this audit when any of the following happens:
 - a second API environment or a second backend,
 - widgets needing app-owned data (which would force an App Group decision on iOS),
 - adding Intel-Mac simulator support (`iosX64`),
+- the JS fallback going unused or Wasm support becoming universal (which would collapse the web
+  targets),
 - the shared module gaining feature-sized sections that warrant feature modules.
 
 ## What this review does not claim

@@ -18,9 +18,10 @@ both sides of that arrangement:
 - the supported way to give a KMP module an Android library variant is the
   `com.android.kotlin.multiplatform.library` plugin with an `androidLibrary { }` block.
 
-The project needs more than a compile target from that block. The shared modules enable Android
-resources, set the JVM target to 21, and configure host-test resources. A configuration that only
-produces a variant would not cover those needs.
+The project needs more than a compile target from that block. `shared`, `shared:domain`, and
+`shared:networking` enable Android resources; every shared module sets the JVM target to 21 and
+configures host-test resources. A configuration that only produces a variant would not cover
+those needs.
 
 The project has used the plugin since the first commit (`17be154`, 2026-07-11), so the decision is
 recorded retroactively.

@@ -73,16 +73,18 @@ decision.
 | [0016](0016-jvm-first-testing-strategy.md) | Use a JVM-first test strategy with thin device suites | Accepted | 2026-11-14 |
 | [0017](0017-detekt-ktlint-quality-gate.md) | Gate quality with detekt and the ktlint ruleset | Accepted | 2026-11-14 |
 | [0018](0018-single-semantic-version.md) | Use one semantic version and a manual release process | Accepted | 2026-11-14 |
+| [0019](0019-web-wasm-primary-js-fallback.md) | Ship the web build as Wasm with a JS fallback | Accepted | 2026-07-11 |
+| [0020](0020-curated-widget-currency-list.md) | Offer a curated currency list in widget configuration | Accepted | 2026-11-13 |
 
 ## Retroactive records
 
-Records 0002–0018 describe decisions that were already implemented before this directory
+Records 0002–0020 describe decisions that were already implemented before this directory
 existed. They are marked **Accepted** and carry a `Decided` date taken from the commit that
 introduced the decision where one exists. The `Recorded` date is 2026-11-29 for all of them.
 If a decision cannot be dated from history, use `—` and explain it in Context.
 
-`Decided` is the commit date that introduced the decision. For 0002–0004 it is the earliest
-scaffold or split commit; the Context explains the nuance.
+`Decided` is the commit date that introduced the decision. For 0002, 0004, and 0019 it is the
+initial scaffold commit; for 0003 it is the first module split. The Context explains the nuance.
 
 Retroactive records are a reconstruction, not a transcript. If one misstates the original
 reasoning, correct it with a new ADR rather than editing history.

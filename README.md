@@ -210,8 +210,9 @@ Tests are plain Gradle tasks, so they run the same locally and in CI:
 
 | Suite | Command |
 |---|---|
-| Shared Compose UI + unit tests (desktop runner) | `./gradlew :shared:jvmTest` |
-| Android host tests | `./gradlew :shared:testAndroidHostTest` |
+| Shared Compose UI tests (desktop runner) | `./gradlew :shared:jvmTest` |
+| Shared logic unit tests (domain, networking, persistence) | `./gradlew :shared:domain:jvmTest :shared:networking:jvmTest :shared:persistence:jvmTest` |
+| Android host task (no dedicated tests today) | `./gradlew :shared:testAndroidHostTest` |
 | Android widget unit and Glance content tests | `./gradlew :androidWidget:testDebugUnitTest` |
 | Android app instrumentation tests | `./gradlew :androidApp:connectedDebugAndroidTest` |
 | Android widget instrumentation tests | `./gradlew :androidWidget:connectedDebugAndroidTest` |
@@ -244,11 +245,12 @@ detekt's defaults. Pre-existing findings are recorded in the per-module baseline
 
 | Job | What it does |
 |---|---|
-| JVM & Android host tests | `:shared:jvmTest`, `:shared:testAndroidHostTest`, `:androidWidget:testDebugUnitTest`; uploads reports on failure |
+| JVM & Android host tests | The shared Compose UI, domain, networking, persistence, Android host, and widget unit suites; uploads reports on failure |
+| Web tests | `:shared:wasmJsTest` and `:shared:jsTest` |
 | detekt & lint | `./gradlew detekt` plus Android lint, with both reports uploaded on failure |
 | Android debug build | Assembles the app and widget debug APKs |
 | Android instrumentation | Runs the Compose and Glance instrumentation suites on an API 35 emulator (non-blocking while the network-backed launch test is flaky) |
-| iOS simulator build | `xcodebuild` for the simulator plus the `PairwiseWidgetTests` scheme |
+| iOS simulator build | `:shared:iosSimulatorArm64Test`, then `xcodebuild` for the simulator plus the `PairwiseWidgetTests` scheme |
 
 [`deploy-web.yml`](.github/workflows/deploy-web.yml) builds the Wasm distribution and publishes
 it to GitHub Pages on every push to `main` that touches the app or shared code.
@@ -266,7 +268,8 @@ used for every platform:
   as its `1.x` equivalent while the app itself still reports `0.x`.
 
 Releases follow semantic versioning from `0.1.0`. A release is a tag plus a GitHub Release
-carrying the Android APK; the web demo redeploys from the same commit.
+carrying the Android APK. The web demo is deployed from `main` by a separate workflow, not from
+the release tag.
 
 ## Localization
 
