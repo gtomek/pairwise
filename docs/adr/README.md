@@ -73,8 +73,9 @@ decision.
 | [0016](0016-jvm-first-testing-strategy.md) | Use a JVM-first test strategy with thin device suites | Accepted | 2026-11-14 |
 | [0017](0017-detekt-ktlint-quality-gate.md) | Gate quality with detekt and the ktlint ruleset | Accepted | 2026-11-14 |
 | [0018](0018-single-semantic-version.md) | Use one semantic version and a manual release process | Accepted | 2026-11-14 |
-| [0019](0019-web-wasm-primary-js-fallback.md) | Ship the web build as Wasm with a JS fallback | Accepted | 2026-07-11 |
+| [0019](0019-web-wasm-primary-js-fallback.md) | Ship the web build as Wasm with a JS fallback | Superseded by ADR-0021 | 2026-07-11 |
 | [0020](0020-curated-widget-currency-list.md) | Offer a curated currency list in widget configuration | Accepted | 2026-11-13 |
+| [0021](0021-web-compatibility-distribution.md) | Publish the Compose compatibility browser distribution | Accepted | 2026-11-29 |
 
 ## Retroactive records
 

@@ -1,11 +1,11 @@
 # ADR-0019: Ship the web build as Wasm with a JS fallback
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0021
 - **Recorded:** 2026-11-29
 - **Decided:** 2026-07-11
 - **Deciders:** gtomek
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** [ADR-0021](0021-web-compatibility-distribution.md)
 
 ## Context
 

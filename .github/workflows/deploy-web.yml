@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build Wasm distribution
+    name: Check and build compatibility distribution
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -34,12 +34,14 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build the Compose web app
-        run: ./gradlew :webApp:wasmJsBrowserDistribution
+      - name: Run the web tests
+        run: ./gradlew jsTest wasmJsTest
+      - name: Build the JS and Wasm compatibility package
+        run: ./gradlew :webApp:composeCompatibilityBrowserDistribution
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: webApp/build/dist/wasmJs/productionExecutable
+          path: webApp/build/dist/composeWebCompatibility/productionExecutable
 
   deploy:
     name: Deploy to GitHub Pages
