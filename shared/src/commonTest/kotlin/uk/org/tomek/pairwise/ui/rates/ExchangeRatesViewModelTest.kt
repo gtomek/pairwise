@@ -66,6 +66,27 @@ class ExchangeRatesViewModelTest {
     }
 
     @Test
+    fun slowCurrencyMetadataDoesNotBlockTheRatesBoard() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val repository = FakeExchangeRatesRepository().apply { currenciesGate = gate }
+
+        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        runCurrent()
+
+        // Rates can render before the catalogue arrives, using ISO codes as labels.
+        val board = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals(listOf("USD", "CHF", "PLN"), board.rates.map { it.code })
+        assertEquals("USD", board.rates.first().name)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        val named = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals("United States Dollar", named.rates.first { it.code == "USD" }.name)
+        assertEquals("Swiss Franc", named.rates.first { it.code == "CHF" }.name)
+    }
+
+    @Test
     fun boardRowForTheBaseCurrencyIsNotListed() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
 

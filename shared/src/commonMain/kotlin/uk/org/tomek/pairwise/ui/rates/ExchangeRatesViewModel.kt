@@ -40,6 +40,7 @@ class ExchangeRatesViewModel(
     val state: StateFlow<ExchangeRatesUiState> = _state.asStateFlow()
 
     private var currenciesLoaded = false
+    private var currenciesJob: Job? = null
     private var loadJob: Job? = null
 
     init {
@@ -102,16 +103,26 @@ class ExchangeRatesViewModel(
     }
 
     private fun loadBoard(baseCurrency: String) {
+        // Rates and currency metadata are independent: a slow catalogue must not hide usable
+        // rates, and rows can start with ISO-code labels.
+        ensureCurrenciesLoaded()
+
         // A new request supersedes an in-flight one.
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _state.update { it.startLoading() }
-            loadCurrenciesIfNeeded(baseCurrency)
             loadRates(baseCurrency)
         }
     }
 
-    private suspend fun loadCurrenciesIfNeeded(baseCurrency: String) {
+    private fun ensureCurrenciesLoaded() {
+        if (currenciesLoaded || currenciesJob?.isActive == true) return
+        currenciesJob = viewModelScope.launch {
+            loadCurrenciesIfNeeded()
+        }
+    }
+
+    private suspend fun loadCurrenciesIfNeeded() {
         if (currenciesLoaded) return
 
         repository.getCurrencies()
@@ -125,7 +136,7 @@ class ExchangeRatesViewModel(
                 _state.update {
                     it.withCurrencies(
                         options.ifEmpty {
-                            listOf(CurrencyOption(baseCurrency, baseCurrency))
+                            listOf(CurrencyOption(it.baseCurrency, it.baseCurrency))
                         },
                     )
                 }
@@ -200,8 +211,16 @@ private fun ExchangeRatesUiState.startLoading(): ExchangeRatesUiState = when (th
 
 private fun ExchangeRatesUiState.withCurrencies(currencies: List<CurrencyOption>): ExchangeRatesUiState = when (this) {
     is ExchangeRatesUiState.Loading -> copy(availableCurrencies = currencies)
+
     is ExchangeRatesUiState.Error -> copy(availableCurrencies = currencies)
-    is ExchangeRatesUiState.Data -> copy(availableCurrencies = currencies)
+
+    is ExchangeRatesUiState.Data -> {
+        val names = currencies.associate { it.code to it.name }
+        copy(
+            availableCurrencies = currencies,
+            rates = rates.map { rate -> rate.copy(name = names[rate.code] ?: rate.name) },
+        )
+    }
 }
 
 private fun ExchangeRatesUiState.withPair(base: String, quote: String): ExchangeRatesUiState = when (this) {
