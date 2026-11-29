@@ -9,15 +9,8 @@ plugins {
 }
 
 kotlin {
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64()
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "Persistence"
-            isStatic = true
-        }
-    }
+    iosArm64()
+    iosSimulatorArm64()
 
     jvm()
 
@@ -54,6 +47,11 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+        }
+        sourceSets.getByName("androidHostTest").dependencies {
+            implementation(libs.androidx.test.core)
+            implementation(libs.junit4)
+            implementation(libs.robolectric)
         }
         jsMain.dependencies {
             implementation(libs.wrappers.browser)
