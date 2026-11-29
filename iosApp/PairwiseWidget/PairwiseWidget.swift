@@ -46,23 +46,28 @@ struct PairwiseTimelineProvider: AppIntentTimelineProvider {
         let pair = pair(for: configuration)
         if let fetched = await WidgetRateClient.fetch(base: pair.base, quote: pair.quote) {
             WidgetRateCache.save(fetched)
-            return timeline(entry: WidgetRateEntry(rate: fetched))
+            return timeline(entry: WidgetRateEntry(rate: fetched), interval: Self.refreshInterval)
         }
 
         let cached = WidgetRateCache.load(base: pair.base, quote: pair.quote)
             .map(WidgetRateEntry.init(rate:))
-        return timeline(entry: cached ?? .empty(base: pair.base, quote: pair.quote))
+        return timeline(
+            entry: cached ?? .empty(base: pair.base, quote: pair.quote),
+            interval: Self.retryInterval
+        )
     }
 
     private func pair(for configuration: PairSelectionIntent) -> (base: String, quote: String) {
         (configuration.base?.id ?? "EUR", configuration.quote?.id ?? "CHF")
     }
 
-    private func timeline(entry: WidgetRateEntry) -> Timeline<WidgetRateEntry> {
-        let next = Calendar.current.date(byAdding: .hour, value: 3, to: Date())
-            ?? Date().addingTimeInterval(3 * 60 * 60)
+    private func timeline(entry: WidgetRateEntry, interval: TimeInterval) -> Timeline<WidgetRateEntry> {
+        let next = Date().addingTimeInterval(interval)
         return Timeline(entries: [entry], policy: .after(next))
     }
+
+    private static let refreshInterval: TimeInterval = 3 * 60 * 60
+    private static let retryInterval: TimeInterval = 15 * 60
 }
 
 #Preview(as: .systemSmall) {
