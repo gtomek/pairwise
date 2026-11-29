@@ -96,7 +96,7 @@ The screenshots are regenerated from real builds; capture notes and commands liv
 | Android | min 28, compile/target 37 | Compose UI, Glance widget, WorkManager refresh |
 | iOS | 18.2 | Shared Compose UI plus a SwiftUI host and a WidgetKit extension |
 | Desktop | JVM 21 | Compose for Desktop; `jpackage` installers |
-| Web | Wasm, plus a JS fallback | Compose for Web; the demo on GitHub Pages is the Wasm build |
+| Web | Wasm with automatic JS fallback | Compose for Web; GitHub Pages ships the compatibility package |
 
 ## Tech stack
 
@@ -182,6 +182,7 @@ browser for the web targets. The Gradle wrapper downloads everything else.
 # Web
 ./gradlew :webApp:wasmJsBrowserDevelopmentRun # Wasm, faster, modern browsers
 ./gradlew :webApp:jsBrowserDevelopmentRun     # JS, slower, older browsers
+./gradlew :webApp:composeCompatibilityBrowserDistribution # deployable Wasm+JS package
 
 # iOS
 open iosApp/iosApp.xcodeproj       # run the iosApp scheme from Xcode
@@ -210,14 +211,13 @@ Tests are plain Gradle tasks, so they run the same locally and in CI:
 
 | Suite | Command |
 |---|---|
-| Shared Compose UI tests (desktop runner) | `./gradlew :shared:jvmTest` |
-| Shared logic unit tests (domain, networking, persistence) | `./gradlew :shared:domain:jvmTest :shared:networking:jvmTest :shared:persistence:jvmTest` |
-| Android host task (no dedicated tests today) | `./gradlew :shared:testAndroidHostTest` |
+| Shared JVM tests (Compose UI, domain, networking, persistence) | `./gradlew jvmTest` |
+| Shared Android host tests (all modules, including the Robolectric store test) | `./gradlew testAndroidHostTest` |
 | Android widget unit and Glance content tests | `./gradlew :androidWidget:testDebugUnitTest` |
 | Android app instrumentation tests | `./gradlew :androidApp:connectedDebugAndroidTest` |
 | Android widget instrumentation tests | `./gradlew :androidWidget:connectedDebugAndroidTest` |
-| Web tests | `./gradlew :shared:wasmJsTest` / `./gradlew :shared:jsTest` |
-| iOS tests (simulator) | `./gradlew :shared:iosSimulatorArm64Test` |
+| Web tests on every shared module | `./gradlew jsTest wasmJsTest` |
+| iOS tests on every shared module (simulator) | `./gradlew iosSimulatorArm64Test` |
 | iOS widget formatter tests | run the `PairwiseWidgetTests` scheme in Xcode |
 
 With more than one Android device attached, set `ANDROID_SERIAL` for the instrumentation
@@ -245,15 +245,16 @@ detekt's defaults. Pre-existing findings are recorded in the per-module baseline
 
 | Job | What it does |
 |---|---|
-| JVM & Android host tests | The shared Compose UI, domain, networking, persistence, Android host, and widget unit suites; uploads reports on failure |
-| Web tests | `:shared:wasmJsTest` and `:shared:jsTest` |
+| JVM, Android host & desktop build | `jvmTest`, `testAndroidHostTest`, and widget unit tests across every module, then `:desktopApp:compileKotlin`; uploads reports on failure |
+| Web tests & compatibility build | `jsTest`, `wasmJsTest`, then `:webApp:composeCompatibilityBrowserDistribution` |
 | detekt & lint | `./gradlew detekt` plus Android lint, with both reports uploaded on failure |
-| Android debug build | Assembles the app and widget debug APKs |
+| Android builds | Assembles debug and minified release app APKs plus the debug widget APK |
 | Android instrumentation | Runs the Compose and Glance instrumentation suites on an API 35 emulator (non-blocking while the network-backed launch test is flaky) |
-| iOS simulator build | `:shared:iosSimulatorArm64Test`, then `xcodebuild` for the simulator plus the `PairwiseWidgetTests` scheme |
+| iOS simulator build | `iosSimulatorArm64Test`, then `xcodebuild` for the simulator plus the `PairwiseWidgetTests` scheme |
 
-[`deploy-web.yml`](.github/workflows/deploy-web.yml) builds the Wasm distribution and publishes
-it to GitHub Pages on every push to `main` that touches the app or shared code.
+[`deploy-web.yml`](.github/workflows/deploy-web.yml) runs the web tests, builds the Wasm+JS
+compatibility package, and publishes it to GitHub Pages on every push to `main` that touches the
+app or shared code.
 
 ## Versioning and releases
 

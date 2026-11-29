@@ -1,8 +1,8 @@
 # KMP best-practice review
 
 - **Date:** 2026-11-29
-- **Revised:** 2026-11-29 (second pass: added web delivery, widget configuration, CI coverage,
-  documentation consistency, static-analysis debt, and deep-link parity)
+- **Revised:** 2026-11-29 (third pass: completed the CI matrix, switched Pages to the
+  compatibility package, removed unused frameworks, and added platform-store coverage)
 - **Scope:** the Kotlin Multiplatform structure, platform boundaries, and delivery choices in
   this repository, compared with current Kotlin and JetBrains guidance.
 - **Out of scope:** UI design quality, API choice, product scope, and line-level code review.
@@ -19,13 +19,14 @@ per platform, with shared business logic split into separate modules. The Androi
 plugin is the current AGP 9 path, platform services use interfaces and DI rather than
 `expect`/`actual` classes, and the iOS widget is kept off the Compose framework.
 
-The findings below are mostly trade-offs that should be explicit rather than violations. Several
-items are worth fixing independently of this documentation: unused iOS framework declarations,
-version duplication, a network-dependent instrumentation test, unsigned release artifacts, and
-missing platform-store tests.
+The findings below are mostly trade-offs that should be explicit rather than violations. The
+remaining items worth fixing independently of this documentation are version duplication, a
+network-dependent instrumentation test, and unsigned release artifacts.
 
-This revision also fixed the two gaps it could fix without code changes: CI now runs the module,
-web, and shared iOS test suites, and the README no longer contradicts the ADRs.
+This revision fixed the findings it could address directly: all shared-module test targets run in
+CI, the deployed browser package now selects Wasm or JS automatically, unused iOS frameworks are
+gone, browser-storage fallback semantics are shared and tested, and `SharedPreferencesStore` has
+Android host coverage.
 
 ## Method and sources
 
@@ -50,17 +51,17 @@ against:
 | Platform abstractions | ✅ Aligned | Interfaces plus DI; `expect`/`actual` is limited to two small boundaries |
 | Host thinness | ✅ Aligned | Application modules contain entry points, graph construction, and platform storage only |
 | iOS framework strategy | ⚠️ Trade-off | `Shared` and `Networking` are separate frameworks with overlapping Kotlin dependencies |
-| Unused iOS frameworks | ❌ Gap | `Domain` and `Persistence` declare frameworks that nothing links |
+| Unused iOS frameworks | ✅ Aligned | Only `Shared` and `Networking` declare frameworks; nothing else produces an unused artifact |
 | Configuration seam | ⚠️ Trade-off | The API base URL is a default constructor argument in common code |
 | Navigation | ⚠️ Trade-off | Hand-rolled; no iOS back gesture, URL routing, or Navigation 3 scenes |
 | Adaptive layout | ⚠️ Trade-off | Custom width classes instead of `material3.adaptive`; one `BoxWithConstraints` |
 | Versioning | ❌ Gap | The version is duplicated in `Config.xcconfig` with no parity check |
 | Offline behavior | ⚠️ Trade-off | No app-level cache; only the pair and widget snapshots persist |
-| Test coverage shape | ⚠️ Trade-off | Strong JVM coverage; the shared Android host task is empty; instrumentation depends on the real network |
-| CI test coverage | ❌ Gap (fixed) | The module, web, and shared iOS suites were not run; this revision wires them into CI |
+| Test coverage shape | ⚠️ Trade-off | Strong JVM coverage; Android host tests now cover the platform store; instrumentation depends on the real network |
+| CI test coverage | ✅ Aligned | Every shared module runs on JVM, Android host, JS, Wasm, and the iOS simulator; desktop and Android release builds are checked |
 | Release artifacts | ❌ Gap | The release APK is unsigned and signing is a manual step |
 | Build hygiene | ⚠️ Trade-off | Android resources/host-test setup in pure modules; no declared Java toolchain; Material 3 pinned to a pre-release |
-| Web delivery | ⚠️ Trade-off | Wasm is primary with a JS fallback; two browser targets and two web test suites |
+| Web delivery | ✅ Aligned | The deployed compatibility package selects Wasm or JS automatically |
 | Widget configuration | ⚠️ Trade-off | A curated 33-currency list with bundled flags, separate from the service catalogue |
 | Static-analysis debt | ⚠️ Trade-off | Four findings are accepted in the `shared` detekt baseline |
 | Documentation consistency | ❌ Gap (fixed) | The README repeated claims the ADRs had corrected; this revision aligns them |
@@ -266,12 +267,12 @@ would be the likely direction.
 
 ### 12. Test coverage shape — trade-off
 
-The shared Compose UI tests run on the JVM desktop target (`:shared:jvmTest`), which avoids an
-emulator and gives fast, deterministic runs. The shared Android host task
-(`:shared:testAndroidHostTest`) exists and runs in CI, but it has no dedicated test sources today;
-the Robolectric-backed Glance content test lives in `androidWidget`, alongside plain JVM tests for
-widget preference parsing and snapshot encoding. Web tests run on JS and Wasm, and iOS tests run on
-the simulator. Instrumentation suites are thin and cover the app/widget launch paths.
+The shared Compose UI tests run on the JVM desktop target (`jvmTest`), which avoids an
+emulator and gives fast, deterministic runs. Every shared module's tests run on the Android host
+through `testAndroidHostTest`; the new Robolectric-backed `SharedPreferencesStoreTest` lives in
+`shared:persistence`, while the Glance content test and plain JVM widget tests live in
+`androidWidget`. Web tests run on JS and Wasm, and iOS tests run on the simulator. Instrumentation
+suites are thin and cover the app/widget launch paths.
 
 Three caveats:
 
@@ -280,10 +281,9 @@ Three caveats:
 - `MainActivityWidgetLaunchTest` uses the real network, which is why the CI instrumentation job is
   `continue-on-error`. A `MockEngine`-backed repository or a local HTTP fixture would make the job
   blocking and trustworthy.
-- The platform stores themselves (`SharedPreferencesStore`, `UserDefaultsStore`,
-  `LocalStorageStore`) have no platform-specific tests. The shared preference logic is tested
-  against `InMemoryKeyValueStore`, but no test exercises any of the platform stores directly. A
-  broken platform store would only surface at runtime.
+- `UserDefaultsStore` and the successful path of `LocalStorageStore` remain thin wrappers. Browser
+  fallback coherence is covered by common tests, but the platform adapters themselves are not
+  exercised against a real browser or `NSUserDefaults`.
 
 **ADR:** [0016](adr/0016-jvm-first-testing-strategy.md).
 
@@ -375,21 +375,24 @@ refresh keeps the last good value, and permanent errors do not keep WorkManager 
 
 **ADR:** [0014](adr/0014-widgets-as-separate-platform-surfaces.md).
 
-### 19. Web delivery — trade-off
+### 19. Web delivery — aligned
 
 `shared` and `webApp` declare both `js` and `wasmJs` browser targets. The deployed demo is the
-Wasm distribution (`deploy-web.yml` builds `:webApp:wasmJsBrowserDistribution`), and the JS bundle
-remains as a fallback for browsers without the Wasm features Compose needs.
+Compose compatibility package: `deploy-web.yml` builds
+`:webApp:composeCompatibilityBrowserDistribution`, which contains both applications and selects
+Wasm or JS when the page loads. CI builds and tests the same package on pull requests.
 
 The cost is the largest single multiplier in the build: the browser code is compiled twice, two
-web test suites exist, and `PlatformBackHandler` and `LocalStorageStore` are duplicated across
-`jsMain` and `wasmJsMain`. The Wasm `localStorage` calls are hand-written `@JsFun` bindings
-because the Wasm target has no browser bindings library.
+web test suites exist, and `PlatformBackHandler` and `LocalStorageStore` exist once per target.
+The platform wrappers are now small adapters over a shared `WebStorageKeyValueStore`; the Wasm
+`localStorage` calls remain hand-written `@JsFun` bindings because the Wasm target has no browser
+bindings library.
 
 The trade is deliberate: a public demo should run on the fast path without excluding older
 browsers. Revisit if Wasm support becomes universal or the JS fallback goes unused.
 
-**ADR:** [0019](adr/0019-web-wasm-primary-js-fallback.md).
+**ADR:** [0021](adr/0021-web-compatibility-distribution.md), which supersedes
+[0019](adr/0019-web-wasm-primary-js-fallback.md).
 
 ### 20. Widget configuration — trade-off
 
@@ -405,29 +408,23 @@ assets are updated.
 
 **ADR:** [0020](adr/0020-curated-widget-currency-list.md).
 
-### 21. CI test coverage — gap
+### 21. CI test coverage — aligned
 
-Before this revision, `ci.yml` ran `:shared:jvmTest`, `:shared:testAndroidHostTest`, and
-`:androidWidget:testDebugUnitTest`. That covered less than it appeared to:
+Earlier revisions invoked only the umbrella `shared` tasks for the web and iOS targets, and later
+only the four JVM module tasks. That covered less than it appeared to: the domain, networking, and
+persistence modules have their own Android host, JS, Wasm, and iOS test tasks, and none of those
+ran in CI. The iOS job built the app and ran the Swift widget tests but never the shared Kotlin
+tests for the iOS target. The only web workflow built the Wasm distribution without running tests
+or a JS application.
 
-- `:shared:jvmTest` runs only the `shared` module's own tests. The domain, networking, and
-  persistence test tasks (`:shared:domain:jvmTest`, `:shared:networking:jvmTest`,
-  `:shared:persistence:jvmTest`) are separate and were never invoked, so `BoardBuilderTest`,
-  `ExchangeRatesRepositoryImplTest`, `StoredPairPreferencesTest`, and the rest did not run in CI.
-- `:shared:jsTest`, `:shared:wasmJsTest`, and `:shared:iosSimulatorArm64Test` were documented in
-  the README and passed locally but were not in any workflow.
-
-The iOS job built the app and ran the Swift widget tests, but never the shared Kotlin tests for
-the iOS target. The only web workflow was `deploy-web.yml`, which builds the Wasm distribution
-without running tests.
-
-**Fixed in this revision:** `ci.yml` now runs the three module test tasks in the JVM job,
-`:shared:wasmJsTest` and `:shared:jsTest` in a dedicated web job, and
-`:shared:iosSimulatorArm64Test` in the iOS job. All of them passed locally before the workflow
-change.
+**Fixed:** `ci.yml` now selects tasks by name across every module (`jvmTest`,
+`testAndroidHostTest`, `jsTest`, `wasmJsTest`, `iosSimulatorArm64Test`). The JVM job also compiles
+the desktop entry point, the Android job assembles the minified release variant, and the web job
+builds the compatibility package. `deploy-web.yml` runs the web tests before building and
+publishing it. All affected suites and builds passed locally before the workflow change.
 
 **ADR:** [0016](adr/0016-jvm-first-testing-strategy.md),
-[0019](adr/0019-web-wasm-primary-js-fallback.md).
+[0021](adr/0021-web-compatibility-distribution.md).
 
 ### 22. Documentation consistency — gap
 
@@ -497,21 +494,20 @@ each Compose Multiplatform upgrade. The build already centralises versions in
 These are code or CI changes, not documentation changes. None of them blocks the ADR set.
 Priority reflects value and risk, not effort.
 
-- **P1 — Remove unused iOS frameworks.** Delete the `binaries.framework` blocks from
-  `shared:domain` and `shared:persistence`. Cuts Kotlin/Native link work with no consumer impact.
+Completed in this revision: unused iOS frameworks, the CI module/target matrix, the compatibility
+web package, browser-storage fallback coherence and tests, and `SharedPreferencesStore` host tests.
+
 - **P1 — Check version parity.** Add a Gradle verification task or CI step comparing
   `gradle.properties` with `iosApp/Configuration/Config.xcconfig`.
 - **P1 — Make the instrumentation job blocking.** Replace the real network in
   `MainActivityWidgetLaunchTest` with a `MockEngine` or a local fixture, then remove
   `continue-on-error` from the CI job.
-- **P2 — Add `SharedPreferencesStore` tests.** This is the one platform store with non-obvious
-  semantics (`apply()` versus `commit()`). The other stores are thin wrappers; cover them only if
-  they grow behavior. This would also give `:shared:testAndroidHostTest` a purpose.
 - **P2 — Split the three screen files carrying accepted findings.** `ExchangeRatesScreen`,
   `PairSheet`, and `RateDetailScreen` are the largest files in `shared`; extracting their sections
   would clear the `shared` detekt baseline.
 - **P2 — Decide how release artifacts are signed.** Either a CI signing configuration backed by
-  secrets or an explicit maintainer-machine release process.
+  secrets or an explicit maintainer-machine release process. CI now assembles the unsigned release
+  variant, so signing is the remaining release step.
 - **P2 — Declare the Java toolchain.** Add `jvmToolchain(21)` to the root build or a convention
   plugin; the Foojay resolver is already configured.
 - **P3 — Remove Android resource settings from pure modules.** Drop `androidResources` and the
