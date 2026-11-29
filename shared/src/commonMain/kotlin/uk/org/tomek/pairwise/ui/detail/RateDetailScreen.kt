@@ -147,16 +147,9 @@ fun RateDetailScreen(
     viewModel: RateDetailViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var opened by remember { mutableStateOf(false) }
 
     LaunchedEffect(pair) {
-        if (opened) {
-            // Reopening would discard the typed amount and the expanded table.
-            viewModel.updatePair(pair)
-        } else {
-            viewModel.open(pair)
-            opened = true
-        }
+        viewModel.show(pair)
     }
 
     RateDetailScreen(

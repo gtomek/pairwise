@@ -1,10 +1,12 @@
 package uk.org.tomek.pairwise.ui.detail
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
@@ -56,7 +58,7 @@ class RateDetailViewModelTest {
         )
         val model = viewModel(repository)
 
-        model.open(pair)
+        model.show(pair)
         advanceUntilIdle()
 
         val state = model.state.value
@@ -79,7 +81,7 @@ class RateDetailViewModelTest {
         )
         val model = viewModel(repository)
 
-        model.open(pair)
+        model.show(pair)
         advanceUntilIdle()
 
         assertEquals(latestDate, repository.seriesEndDates.single())
@@ -93,7 +95,7 @@ class RateDetailViewModelTest {
         )
         val model = viewModel(repository)
 
-        model.open(pair)
+        model.show(pair)
         advanceUntilIdle()
 
         model.selectPeriod(ChartPeriod.Y5)
@@ -107,12 +109,69 @@ class RateDetailViewModelTest {
     }
 
     @Test
+    fun changingPeriodWhileLatestLoadsStillCompletesTheLatestRequest() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val repository = FakeDetailRepository(
+            rate = Result.success(PairRate(pair.base, pair.quote, latestDate, 1.10)),
+            series = Result.success(series),
+        ).apply { rateGate = gate }
+        val model = viewModel(repository)
+
+        model.show(pair)
+        runCurrent()
+        assertIs<DetailLoad.Loading>(model.state.value.latestStatus)
+
+        model.selectPeriod(ChartPeriod.Y5)
+        runCurrent()
+        assertIs<DetailLoad.Loading>(model.state.value.latestStatus)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        val state = model.state.value
+        assertEquals(ChartPeriod.Y5, state.period)
+        assertEquals(1.10, state.rate)
+        assertIs<DetailLoad.Loaded>(state.latestStatus)
+        assertIs<DetailLoad.Loaded>(state.seriesStatus)
+        assertEquals(1, repository.rateCalls.size)
+    }
+
+    @Test
+    fun reopeningTheSamePairKeepsControlsAndDoesNotReload() = runTest(dispatcher) {
+        val repository = FakeDetailRepository(
+            rate = Result.success(PairRate(pair.base, pair.quote, latestDate, 1.10)),
+            series = Result.success(series),
+        )
+        val model = viewModel(repository)
+
+        model.show(pair)
+        advanceUntilIdle()
+        model.onAmountChange("250")
+        model.selectPeriod(ChartPeriod.Y1)
+        model.toggleTable()
+        advanceUntilIdle()
+        val rateCalls = repository.rateCalls.size
+        val seriesCalls = repository.seriesCalls.size
+
+        // A composition recreation calls show() again with the same pair.
+        model.show(pair)
+        advanceUntilIdle()
+
+        val state = model.state.value
+        assertEquals("250", state.amount)
+        assertEquals(ChartPeriod.Y1, state.period)
+        assertTrue(state.tableOpen)
+        assertEquals(rateCalls, repository.rateCalls.size)
+        assertEquals(seriesCalls, repository.seriesCalls.size)
+    }
+
+    @Test
     fun sameCurrencyUsesAFlatSyntheticSeries() = runTest(dispatcher) {
         val repository = FakeDetailRepository()
         val model = viewModel(repository)
         val same = CurrencyPair("CHF", "CHF")
 
-        model.open(same)
+        model.show(same)
         advanceUntilIdle()
 
         val state = model.state.value
@@ -125,14 +184,14 @@ class RateDetailViewModelTest {
     }
 
     @Test
-    fun updatePairKeepsControlsButClearsTheData() = runTest(dispatcher) {
+    fun switchingPairKeepsControlsButClearsTheData() = runTest(dispatcher) {
         val repository = FakeDetailRepository(
             rate = Result.success(PairRate(pair.base, pair.quote, latestDate, 1.10)),
             series = Result.success(series),
         )
         val model = viewModel(repository)
 
-        model.open(pair)
+        model.show(pair)
         advanceUntilIdle()
 
         model.onAmountChange("250")
@@ -141,7 +200,7 @@ class RateDetailViewModelTest {
         advanceUntilIdle()
 
         val next = CurrencyPair("EUR", "GBP")
-        model.updatePair(next)
+        model.show(next)
         advanceUntilIdle()
 
         val state = model.state.value
@@ -153,46 +212,21 @@ class RateDetailViewModelTest {
     }
 
     @Test
-    fun updatePairIgnoresAnUnchangedPair() = runTest(dispatcher) {
+    fun showIgnoresAnUnchangedPair() = runTest(dispatcher) {
         val repository = FakeDetailRepository(
             rate = Result.success(PairRate(pair.base, pair.quote, latestDate, 1.10)),
             series = Result.success(series),
         )
         val model = viewModel(repository)
 
-        model.open(pair)
+        model.show(pair)
         advanceUntilIdle()
         val callsAfterOpen = repository.rateCalls.size
 
-        model.updatePair(pair)
+        model.show(pair)
         advanceUntilIdle()
 
         assertEquals(callsAfterOpen, repository.rateCalls.size)
-    }
-
-    @Test
-    fun openResetsTheTransientControls() = runTest(dispatcher) {
-        val repository = FakeDetailRepository(
-            rate = Result.success(PairRate(pair.base, pair.quote, latestDate, 1.10)),
-            series = Result.success(series),
-        )
-        val model = viewModel(repository)
-
-        model.open(pair)
-        advanceUntilIdle()
-
-        model.onAmountChange("999")
-        model.selectPeriod(ChartPeriod.Y1)
-        model.toggleTable()
-        advanceUntilIdle()
-
-        model.open(CurrencyPair("EUR", "JPY"))
-        advanceUntilIdle()
-
-        val state = model.state.value
-        assertEquals(DEFAULT_AMOUNT, state.amount)
-        assertEquals(ChartPeriod.W1, state.period)
-        assertTrue(!state.tableOpen)
     }
 
     @Test
@@ -203,7 +237,7 @@ class RateDetailViewModelTest {
         )
         val model = viewModel(repository)
 
-        model.open(pair)
+        model.show(pair)
         advanceUntilIdle()
 
         val state = model.state.value
@@ -224,7 +258,7 @@ class RateDetailViewModelTest {
         )
         val model = viewModel(repository)
 
-        model.open(pair)
+        model.show(pair)
         advanceUntilIdle()
 
         val state = model.state.value
@@ -243,7 +277,7 @@ class RateDetailViewModelTest {
         )
         val model = viewModel(repository)
 
-        model.open(pair)
+        model.show(pair)
         advanceUntilIdle()
         assertIs<DetailLoad.Failed>(model.state.value.latestStatus)
 
@@ -268,7 +302,7 @@ class RateDetailViewModelTest {
         )
         val model = viewModel(repository)
 
-        model.open(pair)
+        model.show(pair)
         advanceUntilIdle()
 
         val state = model.state.value

@@ -35,35 +35,43 @@ class RateDetailViewModel(private val repository: ExchangeRatesRepository) : Vie
     private val _state = MutableStateFlow(RateDetailUiState())
     val state: StateFlow<RateDetailUiState> = _state.asStateFlow()
 
-    private var job: Job? = null
+    private var latestJob: Job? = null
+    private var seriesJob: Job? = null
+    private var opened = false
 
-    /** Called when the detail screen is opened; resets the transient controls. */
-    fun open(pair: CurrencyPair) {
-        job?.cancel()
-        _state.value = RateDetailUiState(pair = pair)
-        load(pair)
-    }
-
-    /** Called when the pair changes while the detail screen is already open. */
-    fun updatePair(pair: CurrencyPair) {
-        if (pair == _state.value.pair) return
-        job?.cancel()
-        _state.update {
-            it.copy(
-                pair = pair,
-                latest = null,
-                latestStatus = DetailLoad.Loading,
-                series = emptyList(),
-                stats = null,
-                seriesStatus = DetailLoad.Loading,
-            )
+    /**
+     * The screen's single entry point, safe to call again after composition recreation.
+     *
+     * The first call initializes a fresh screen. Later calls preserve the transient controls
+     * while switching pairs, and reopening the same pair is a no-op.
+     */
+    fun show(pair: CurrencyPair) {
+        if (opened) {
+            if (pair == _state.value.pair) return
+            cancelRequests()
+            _state.update {
+                it.copy(
+                    pair = pair,
+                    latest = null,
+                    latestStatus = DetailLoad.Loading,
+                    series = emptyList(),
+                    stats = null,
+                    seriesStatus = DetailLoad.Loading,
+                )
+            }
+        } else {
+            cancelRequests()
+            _state.value = RateDetailUiState(pair = pair)
+            opened = true
         }
         load(pair)
     }
 
     fun selectPeriod(period: ChartPeriod) {
         if (period == _state.value.period) return
-        job?.cancel()
+        // Only the chart belongs to the period. Cancelling the latest-rate request here
+        // would leave its status stuck on Loading until the next retry.
+        seriesJob?.cancel()
         _state.update {
             it.copy(
                 period = period,
@@ -76,7 +84,7 @@ class RateDetailViewModel(private val repository: ExchangeRatesRepository) : Vie
     }
 
     fun retry() {
-        job?.cancel()
+        cancelRequests()
         _state.update {
             it.copy(
                 latest = null,
@@ -97,8 +105,13 @@ class RateDetailViewModel(private val repository: ExchangeRatesRepository) : Vie
         _state.update { it.copy(tableOpen = !it.tableOpen) }
     }
 
+    private fun cancelRequests() {
+        latestJob?.cancel()
+        seriesJob?.cancel()
+    }
+
     private fun load(pair: CurrencyPair) {
-        job = viewModelScope.launch {
+        latestJob = viewModelScope.launch {
             if (pair.base == pair.quote) {
                 // A currency against itself needs no request and cannot fail.
                 val latest = PairRate(base = pair.base, quote = pair.quote, date = today(), rate = 1.0)
@@ -137,7 +150,8 @@ class RateDetailViewModel(private val repository: ExchangeRatesRepository) : Vie
     private fun loadSeries(pair: CurrencyPair, period: ChartPeriod, endDate: LocalDate? = null) {
         val end = endDate ?: _state.value.latest?.date ?: today()
 
-        job = viewModelScope.launch {
+        seriesJob?.cancel()
+        seriesJob = viewModelScope.launch {
             if (pair.base == pair.quote) {
                 // A currency against itself is a flat line; no request can improve on that.
                 val window = period.windowEndingAt(end)
