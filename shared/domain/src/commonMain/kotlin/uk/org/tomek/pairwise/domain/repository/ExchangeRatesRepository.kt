@@ -5,11 +5,9 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import uk.org.tomek.pairwise.domain.model.BoardRate
 import uk.org.tomek.pairwise.domain.model.Currency
-import uk.org.tomek.pairwise.domain.model.ExchangeRates
 import uk.org.tomek.pairwise.domain.model.PairRate
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.RatePoint
-import uk.org.tomek.pairwise.domain.model.TimeseriesRates
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import kotlin.time.Clock
 
@@ -45,19 +43,4 @@ interface ExchangeRatesRepository {
         period: ChartPeriod,
         endDate: LocalDate,
     ): Result<List<RatePoint>>
-
-    suspend fun getLatestRates(baseCurrency: String? = null, symbols: List<String>? = null): Result<ExchangeRates>
-
-    suspend fun getHistoricalRates(
-        date: String,
-        baseCurrency: String? = null,
-        symbols: List<String>? = null,
-    ): Result<ExchangeRates>
-
-    suspend fun getTimeseriesRates(
-        startDate: String,
-        endDate: String? = null,
-        baseCurrency: String? = null,
-        symbols: List<String>? = null,
-    ): Result<TimeseriesRates>
 }

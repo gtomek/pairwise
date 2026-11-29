@@ -13,11 +13,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.io.IOException
 import uk.org.tomek.pairwise.domain.model.BoardRate
 import uk.org.tomek.pairwise.domain.model.Currency
-import uk.org.tomek.pairwise.domain.model.ExchangeRates
 import uk.org.tomek.pairwise.domain.model.PairRate
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.RatePoint
-import uk.org.tomek.pairwise.domain.model.TimeseriesRates
 import uk.org.tomek.pairwise.domain.rates.BoardBuilder
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.rates.RatesError
@@ -28,17 +26,8 @@ import uk.org.tomek.pairwise.networking.api.remote.FrankfurterApi
 import uk.org.tomek.pairwise.networking.model.FrankfurterRateResponse
 import kotlin.coroutines.cancellation.CancellationException
 
-/** Frankfurter's default base currency when the caller does not pick one. */
-private const val FRANKFURTER_DEFAULT_BASE_CURRENCY = "EUR"
-
 /** Seven calendar days are enough to include the previous trading day around a weekend. */
 private const val BOARD_WINDOW_DAYS = 7
-
-/**
- * How far back to look when the requested date has no observation. Providers can skip
- * weekends and holidays, so the newest earlier rate is the closest useful answer.
- */
-private const val HISTORY_LOOKBACK_DAYS = 7
 
 @Inject
 @SingleIn(AppScope::class)
@@ -85,12 +74,6 @@ class ExchangeRatesRepositoryImpl(private val api: FrankfurterApi) : ExchangeRat
             .sortedBy { it.date }
             .distinctBy { it.date }
     }
-
-    override suspend fun getLatestRates(baseCurrency: String?, symbols: List<String>?): Result<ExchangeRates> =
-        runCatchingCancelable {
-            val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
-            api.getRates(base = base, quotes = symbols).toExchangeRates(base)
-        }
 
     /**
      * Builds the rates board for [base] from a seven-day window ending at the service's
@@ -149,52 +132,6 @@ class ExchangeRatesRepositoryImpl(private val api: FrankfurterApi) : ExchangeRat
                 date = snapshot.date,
             )
         }
-
-    override suspend fun getHistoricalRates(
-        date: String,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> = runCatchingCancelable {
-        val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
-        val exact = api.getRates(date = date, base = base, quotes = symbols)
-        val rows = exact.ifEmpty {
-            // The requested date may be a weekend or holiday for every provider.
-            // Widen the window backwards and keep the newest observation on or
-            // before the requested date.
-            val windowStart = isoDateMinusDays(date, HISTORY_LOOKBACK_DAYS)
-            if (windowStart == null) {
-                emptyList()
-            } else {
-                api.getRates(from = windowStart, to = date, base = base, quotes = symbols)
-                    .filter { it.date <= date }
-            }
-        }
-        rows.toExchangeRates(base)
-    }
-
-    override suspend fun getTimeseriesRates(
-        startDate: String,
-        endDate: String?,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<TimeseriesRates> = runCatchingCancelable {
-        val base = baseCurrency ?: FRANKFURTER_DEFAULT_BASE_CURRENCY
-        val rows = api.getRates(
-            from = startDate,
-            to = endDate,
-            base = base,
-            quotes = symbols,
-        )
-        TimeseriesRates(
-            baseCurrency = base,
-            startDate = startDate,
-            endDate = endDate ?: rows.maxOfOrNull { it.date } ?: startDate,
-            ratesByDate = rows
-                .filter { it.rate.isFinite() }
-                .groupBy { it.date }
-                .mapValues { (_, dayRows) -> dayRows.associate { it.quote to it.rate } },
-        )
-    }
 }
 
 private fun FrankfurterRateResponse.toPairRate(base: String): PairRate? {
@@ -208,23 +145,9 @@ private fun FrankfurterRateResponse.toPairRate(base: String): PairRate? {
 }
 
 /**
- * Collapses v2's flat rows into the latest observation per quote, keeping the newest date.
- */
-private fun List<FrankfurterRateResponse>.toExchangeRates(base: String): ExchangeRates {
-    val latestByQuote = filter { it.rate.isFinite() }
-        .groupBy { it.quote }
-        .mapValues { (_, rows) -> rows.maxBy { it.date } }
-    return ExchangeRates(
-        baseCurrency = base,
-        date = latestByQuote.values.maxOfOrNull { it.date }.orEmpty(),
-        rates = latestByQuote.mapValues { (_, row) -> row.rate },
-    )
-}
-
-/**
  * Subtracts [days] from an ISO `yyyy-MM-dd` [date], returning null when it cannot be parsed.
  *
- * Only used to widen a historical lookup; the API itself accepts ISO dates.
+ * Used to widen the board window; the API itself accepts ISO dates.
  */
 // Calendar arithmetic and fixed ISO field widths; see daysInMonth/isLeapYear.
 @Suppress("MagicNumber")

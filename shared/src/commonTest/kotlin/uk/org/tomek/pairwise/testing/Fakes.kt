@@ -7,11 +7,9 @@ import uk.org.tomek.pairwise.domain.model.Currency
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.DEFAULT_BASE_CURRENCY
 import uk.org.tomek.pairwise.domain.model.DEFAULT_QUOTE_CURRENCY
-import uk.org.tomek.pairwise.domain.model.ExchangeRates
 import uk.org.tomek.pairwise.domain.model.PairRate
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.RatePoint
-import uk.org.tomek.pairwise.domain.model.TimeseriesRates
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.pairwise.persistence.PairPreferences
@@ -73,8 +71,12 @@ internal class FakeExchangeRatesRepository(
     /** When set, `getBoard` suspends until completed, exposing the in-flight state. */
     var boardGate: CompletableDeferred<Unit>? = null
 
+    /** When set, `getCurrencies` suspends until completed. */
+    var currenciesGate: CompletableDeferred<Unit>? = null
+
     override suspend fun getCurrencies(): Result<List<Currency>> {
         currenciesRequests += 1
+        currenciesGate?.await()
         return currenciesResult
     }
 
@@ -95,22 +97,6 @@ internal class FakeExchangeRatesRepository(
         boardGate?.await()
         return boardResult
     }
-
-    override suspend fun getLatestRates(baseCurrency: String?, symbols: List<String>?): Result<ExchangeRates> =
-        error("getLatestRates is not used by this test")
-
-    override suspend fun getHistoricalRates(
-        date: String,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> = error("getHistoricalRates is not used by this test")
-
-    override suspend fun getTimeseriesRates(
-        startDate: String,
-        endDate: String?,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<TimeseriesRates> = error("getTimeseriesRates is not used by this test")
 }
 
 /** Repository fake for the detail view model. */
@@ -125,10 +111,14 @@ internal class FakeDetailRepository(
     val seriesCalls = mutableListOf<Triple<String, String, ChartPeriod>>()
     val seriesEndDates = mutableListOf<LocalDate>()
 
+    /** When set, `getRate` suspends until completed, exposing an in-flight latest request. */
+    var rateGate: CompletableDeferred<Unit>? = null
+
     override suspend fun getCurrencies(): Result<List<Currency>> = Result.success(emptyList())
 
     override suspend fun getRate(base: String, quote: String): Result<PairRate> {
         rateCalls += base to quote
+        rateGate?.await()
         return rate
     }
 
@@ -147,20 +137,4 @@ internal class FakeDetailRepository(
         seriesEndDates += endDate
         return series
     }
-
-    override suspend fun getLatestRates(baseCurrency: String?, symbols: List<String>?): Result<ExchangeRates> =
-        error("getLatestRates is not used by this test")
-
-    override suspend fun getHistoricalRates(
-        date: String,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<ExchangeRates> = error("getHistoricalRates is not used by this test")
-
-    override suspend fun getTimeseriesRates(
-        startDate: String,
-        endDate: String?,
-        baseCurrency: String?,
-        symbols: List<String>?,
-    ): Result<TimeseriesRates> = error("getTimeseriesRates is not used by this test")
 }
