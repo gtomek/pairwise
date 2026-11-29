@@ -103,6 +103,7 @@ tasks.register("verifyVersion") {
     val iosConfig = rootProject.file("iosApp/Configuration/Config.xcconfig")
     val releaseTag = providers.gradleProperty("releaseTag")
     val version = project.version.toString()
+    val declaredVersionCode = providers.gradleProperty("versionCode")
     inputs.file(rootProject.file("gradle.properties"))
     inputs.file(iosConfig)
 
@@ -115,7 +116,15 @@ tasks.register("verifyVersion") {
         require(minor in 0..99 && patch in 0..99) {
             "The Android versionCode formula requires minor and patch to stay below 100; found '$version'."
         }
-        val versionCode = major * 10_000 + minor * 100 + patch
+        val expectedVersionCode = major * 10_000 + minor * 100 + patch
+        check(declaredVersionCode.isPresent) {
+            "gradle.properties must declare the explicit versionCode used by Android, iOS, and F-Droid."
+        }
+        val versionCode = declaredVersionCode.get().toIntOrNull()
+            ?: error("versionCode must be an integer, but was '${declaredVersionCode.get()}'.")
+        check(versionCode == expectedVersionCode) {
+            "versionCode is '$versionCode', expected '$expectedVersionCode' for version '$version'."
+        }
 
         val iosValues = iosConfig.readLines()
             .map { it.trim() }

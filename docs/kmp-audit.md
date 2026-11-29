@@ -241,11 +241,12 @@ every project; Android derives `versionCode`; desktop uses it for `jpackage`. iO
 which still duplicates the same values but no longer does so unchecked.
 
 The root `verifyVersion` task fails if the semantic version is malformed, minor or patch exceeds
-the range supported by the Android formula, or the iOS marketing/build versions disagree. Normal
-CI runs the task, and the release workflow additionally requires the tag to equal `v$version`.
-The current `0.1.1` release therefore maps consistently to Android `versionCode=101` and iOS
-`CURRENT_PROJECT_VERSION=101`. Desktop's documented leading-zero package mapping remains a
-separate platform exception.
+the range supported by the Android formula, or the explicit `versionCode` and iOS marketing/build
+versions disagree. Normal CI runs the task, and the release workflow additionally requires the tag
+to equal `v$version`. The current `0.1.2` release therefore maps consistently to Android
+`versionCode=102` and iOS `CURRENT_PROJECT_VERSION=102`. Keeping `versionCode` literally in
+`gradle.properties` also lets F-Droid’s update checker read it without running Gradle. Desktop's
+documented leading-zero package mapping remains a separate platform exception.
 
 **ADR:** [0022](adr/0022-tag-driven-android-releases.md), which supersedes
 [0018](adr/0018-single-semantic-version.md).

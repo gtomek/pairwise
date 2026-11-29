@@ -1,0 +1,13 @@
+Pairwise shows current exchange rates, historical charts and conversion for the currencies you care about, with the same interface on your phone, desktop and browser.
+
+Features:
+- A sortable rates board with daily changes and search.
+- Detail charts for week, month, three months, year and five-year ranges, plus series statistics and a converter.
+- A home screen widget that follows the pair you choose and keeps the last known rate.
+- Light and dark themes, responsive layouts and English, French and German localization.
+
+Rates come from Frankfurter, an open-source API that publishes reference rates from central banks. The service is free and does not require an account or API key. Currency flags come from the MIT-licensed flag-icons set.
+
+Pairwise contains no advertising, analytics, crash reporting or proprietary tracking libraries. It requests network access only to load exchange-rate data. Chart and table data stay in memory; only the selected pair and widget snapshots are stored locally.
+
+Pairwise is free software under the MIT license. Source code and issue tracking are available from the project page.

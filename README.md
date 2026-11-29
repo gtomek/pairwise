@@ -258,25 +258,26 @@ app or shared code.
 
 ## Versioning and releases
 
-The version lives in one place, `version` in [`gradle.properties`](gradle.properties), and is
-used for every platform:
+The version and integer build number live in one place, `version` and `versionCode` in
+[`gradle.properties`](gradle.properties), and are used for every platform:
 
-- Android reads it as `versionName` and derives `versionCode` as
-  `major * 10000 + minor * 100 + patch` (so `0.1.1` → `101`).
+- Android reads them as `versionName` and `versionCode` (so `0.1.2` → `102`). The build number is
+  explicit so tooling such as F-Droid’s update checker can read it without running Gradle.
 - iOS keeps `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
   [`iosApp/Configuration/Config.xcconfig`](iosApp/Configuration/Config.xcconfig).
-- Desktop passes it to `jpackage`, which rejects versions starting with `0`, so `0.x` bundles
-  as its `1.x` equivalent while the app itself still reports `0.x`.
+- Desktop passes the semantic version to `jpackage`, which rejects versions starting with `0`, so
+  `0.x` bundles as its `1.x` equivalent while the app itself still reports `0.x`.
 
-`./gradlew verifyVersion` checks the semantic version, Android/iOS parity, and the minor/patch
-range used by the build-number formula. It runs in CI and in the release workflow.
+`./gradlew verifyVersion` checks the semantic version, that `versionCode` matches
+`major * 10000 + minor * 100 + patch`, Android/iOS parity, and the optional release tag. It runs in
+CI and in the release workflow.
 
 ## Android releases
 
 Releases are tag-driven and currently intended for testing:
 
-1. Wait for `main` to be green, then update `gradle.properties` and `Config.xcconfig` to the new
-   semantic version and matching build number.
+1. Wait for `main` to be green, then update `version`, `versionCode`, and `Config.xcconfig` to the
+   new release values.
 2. Commit and push that change to `main`, then create and push an annotated `vX.Y.Z` tag.
 3. [`release-android.yml`](.github/workflows/release-android.yml) verifies that the tagged commit
    is on `main`, checks the tag and platform versions, runs tests and static analysis, and builds

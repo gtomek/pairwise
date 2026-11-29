@@ -85,7 +85,7 @@ jobs:
         run: |
           test -f "$APK_SOURCE"
           VERSION="$(sed -n 's/^version=//p' gradle.properties)"
-          VERSION_CODE="$(awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }' <<< "$VERSION")"
+          VERSION_CODE="$(sed -n 's/^versionCode=//p' gradle.properties)"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           APK="$RUNNER_TEMP/pairwise-$VERSION-android.apk"
 

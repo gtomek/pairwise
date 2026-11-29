@@ -1,0 +1,1 @@
+Version 0.1.2 prepares Pairwise for F-Droid distribution. It adds store metadata, makes the Android version code explicit for update checks, and includes the release build and signing fixes from 0.1.1.

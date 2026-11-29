@@ -30,13 +30,11 @@ dependencies {
 }
 
 /**
- * Derives the Android `versionCode` from the semantic version in gradle.properties:
- * `0.1.0` -> `100` (major * 10_000 + minor * 100 + patch).
+ * The explicit build number from gradle.properties. The root `verifyVersion` task checks that it
+ * matches the semantic version, while keeping a literal value available to tooling such as
+ * F-Droid's update checker.
  */
-fun semanticVersionCode(version: String): Int {
-    val (major, minor, patch) = version.split('.').map { it.substringBefore('-').toInt() }
-    return major * 10_000 + minor * 100 + patch
-}
+val appVersionCode = providers.gradleProperty("versionCode").get().toInt()
 
 // Optional release signing. The release workflow points these at a disposable debug keystore;
 // without them, local release builds stay unsigned.
@@ -72,7 +70,7 @@ android {
         applicationId = "uk.org.tomek.pairwise"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = semanticVersionCode(project.version.toString())
+        versionCode = appVersionCode
         versionName = project.version.toString()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
