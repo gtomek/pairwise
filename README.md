@@ -13,8 +13,8 @@
   <a href="https://github.com/gtomek/pairwise/actions/workflows/ci.yml"><img src="https://github.com/gtomek/pairwise/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="https://github.com/gtomek/pairwise/releases/latest"><img src="https://img.shields.io/github/v/release/gtomek/pairwise" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/gtomek/pairwise" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.4.21">
-  <img src="https://img.shields.io/badge/Compose%20Multiplatform-1.12.2-4285F4" alt="Compose Multiplatform 1.12.2">
+  <img src="https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.5.0">
+  <img src="https://img.shields.io/badge/Compose%20Multiplatform-1.13.0-4285F4" alt="Compose Multiplatform 1.13.0">
 </p>
 
 <p align="center">
@@ -102,16 +102,16 @@ The screenshots are regenerated from real builds; capture notes and commands liv
 
 | Area | Choice |
 |---|---|
-| Language / build | Kotlin 2.4.21, Gradle 9.8.2, AGP 9.5.1, version catalog |
-| UI | Compose Multiplatform 1.12.2, Material 3, Compose resources |
+| Language / build | Kotlin 2.5.0, Gradle 9.8.2, AGP 9.5.3, version catalog |
+| UI | Compose Multiplatform 1.13.0, Material 3, Compose resources |
 | Presentation | Lifecycle ViewModels shared across platforms |
-| DI | [Metro](https://github.com/ZacSweers/metro) 1.5.2 (compile-time, `metrox-viewmodel`) |
-| Networking | Ktor 3.6.1 (OkHttp / Darwin / CIO clients), kotlinx.serialization 1.13.0 |
+| DI | [Metro](https://github.com/ZacSweers/metro) 1.6.1 (compile-time, `metrox-viewmodel`) |
+| Networking | Ktor 3.6.2 (OkHttp / Darwin / CIO clients), kotlinx.serialization 1.13.0 |
 | Time & concurrency | kotlinx-datetime 0.8.0, kotlinx-coroutines 1.11.0 |
 | Storage | Shared `KeyValueStore` interface over `SharedPreferences`, `UserDefaults`, `Preferences` and `localStorage` |
 | Widgets | Glance 1.2.0 + WorkManager 2.12.0 (Android), WidgetKit + AppIntents (iOS) |
 | Logging | Kermit 2.2.0 |
-| Quality | detekt 2.0 + ktlint rules, JUnit 4, Robolectric 4.18, Compose UI tests |
+| Quality | detekt 2.0 + ktlint rules, JUnit 4, Robolectric 4.18.1, Compose UI tests |
 
 ## Architecture
 

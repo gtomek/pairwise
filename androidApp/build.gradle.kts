@@ -53,7 +53,11 @@ val releaseKeyPassword = providers.gradleProperty("pairwiseReleaseKeyPassword")
 
 android {
     namespace = "uk.org.tomek.pairwise"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     signingConfigs {
         if (releaseStoreFile.isNotBlank()) {
