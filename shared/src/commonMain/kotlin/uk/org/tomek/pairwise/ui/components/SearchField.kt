@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,6 +52,7 @@ fun PairwiseSearchField(
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     val borderColor = if (focused) colors.accent else colors.line
+    val textState = rememberBridgedTextFieldState(value, onValueChange)
 
     Column(modifier) {
         Text(
@@ -62,9 +64,8 @@ fun PairwiseSearchField(
         )
         Spacer(Modifier.height(6.dp))
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
+            state = textState,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = PairwiseType.SearchInput.copy(color = colors.ink),
             cursorBrush = SolidColor(colors.accent),
             modifier = Modifier
@@ -75,7 +76,7 @@ fun PairwiseSearchField(
                 .onFocusChanged { focused = it.isFocused }
                 .border(1.dp, borderColor, shape)
                 .background(colors.surface, shape),
-            decorationBox = { innerTextField ->
+            decorator = { innerTextField ->
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
@@ -90,7 +91,7 @@ fun PairwiseSearchField(
                     )
                     Spacer(Modifier.width(9.dp))
                     Box(modifier = Modifier.weight(1f)) {
-                        if (value.isEmpty()) {
+                        if (textState.text.isEmpty()) {
                             Text(
                                 text = placeholder,
                                 style = PairwiseType.SearchInput,

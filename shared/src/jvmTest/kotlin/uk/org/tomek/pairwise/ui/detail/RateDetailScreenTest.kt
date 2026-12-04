@@ -128,6 +128,7 @@ class RateDetailScreenTest {
         onNodeWithTag(TestTags.DETAIL_LIST)
             .performScrollToNode(hasTestTag(TestTags.DETAIL_AMOUNT))
         onNodeWithTag(TestTags.DETAIL_AMOUNT).performTextReplacement("250")
+        waitForIdle()
 
         assertEquals("250", amount)
     }

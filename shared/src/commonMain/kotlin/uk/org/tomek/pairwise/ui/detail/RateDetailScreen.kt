@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -109,6 +110,7 @@ import uk.org.tomek.pairwise.ui.components.DetailAppBar
 import uk.org.tomek.pairwise.ui.components.SectionHeader
 import uk.org.tomek.pairwise.ui.components.StatCell
 import uk.org.tomek.pairwise.ui.components.message
+import uk.org.tomek.pairwise.ui.components.rememberBridgedTextFieldState
 import uk.org.tomek.pairwise.ui.format.AppLocale
 import uk.org.tomek.pairwise.ui.format.MonthNames
 import uk.org.tomek.pairwise.ui.format.ParsedAmount
@@ -659,6 +661,7 @@ private fun ConvertBlock(
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(16.dp)
     var focused by remember { mutableStateOf(false) }
+    val amountFieldState = rememberBridgedTextFieldState(state.amount, onAmountChange)
 
     val parsed = parseAmount(state.amount)
     val amount = (parsed as? ParsedAmount.Valid)?.value
@@ -692,9 +695,8 @@ private fun ConvertBlock(
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             BasicTextField(
-                value = state.amount,
-                onValueChange = onAmountChange,
-                singleLine = true,
+                state = amountFieldState,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = PairwiseType.Amount.copy(
                     color = if (valid) colors.ink else colors.down,
                 ),

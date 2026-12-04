@@ -3,14 +3,14 @@
 package uk.org.tomek.pairwise.ui.format
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.platform.LocalLocale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.log10
 import kotlin.math.round
 
 @Composable
-fun rememberAppLocale(): AppLocale = AppLocale.of(Locale.current.language)
+fun rememberAppLocale(): AppLocale = AppLocale.of(LocalLocale.current.language)
 
 fun formatRate(value: Double, locale: AppLocale = AppLocale.English): String {
     if (!value.isFinite()) return "—"
