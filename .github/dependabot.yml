@@ -1,0 +1,62 @@
+# Keeps the Gradle version catalog and CI actions current.
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Warsaw
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      # Kotlin, its compiler plugins and the kotlinx libraries move together.
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin"
+          - "org.jetbrains.kotlin.*"
+          - "org.jetbrains.kotlin-wrappers"
+          - "org.jetbrains.kotlin-wrappers.*"
+          - "org.jetbrains.kotlinx"
+          - "org.jetbrains.kotlinx.*"
+      # Compose Multiplatform and its Jetpack-based siblings share a release train.
+      compose:
+        patterns:
+          - "org.jetbrains.compose"
+          - "org.jetbrains.compose.*"
+          - "org.jetbrains.androidx"
+          - "org.jetbrains.androidx.*"
+          - "androidx.compose"
+          - "androidx.compose.*"
+      androidx:
+        patterns:
+          - "androidx.*"
+      android-gradle-plugin:
+        patterns:
+          - "com.android"
+          - "com.android.*"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Warsaw
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      # One PR for all workflow action bumps.
+      actions:
+        patterns:
+          - "*"
