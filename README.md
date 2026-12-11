@@ -261,7 +261,7 @@ app or shared code.
 The version and integer build number live in one place, `version` and `versionCode` in
 [`gradle.properties`](gradle.properties), and are used for every platform:
 
-- Android reads them as `versionName` and `versionCode` (so `0.1.3` → `103`). The build number is
+- Android reads them as `versionName` and `versionCode` (so `0.1.4` → `104`). The build number is
   explicit so tooling such as F-Droid’s update checker can read it without running Gradle.
 - iOS keeps `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
   [`iosApp/Configuration/Config.xcconfig`](iosApp/Configuration/Config.xcconfig).
@@ -292,7 +292,9 @@ so installations of that build must be uninstalled before installing 0.1.3 or la
 
 The web demo remains deployed from `main` by its separate workflow, not from the Android release
 tag. Desktop packaging is not part of this release workflow. The F-Droid submission recipe and
-review checklist are in [`docs/fdroid/README.md`](docs/fdroid/README.md).
+review checklist are in [`docs/fdroid/README.md`](docs/fdroid/README.md). F-Droid publishes the
+upstream-signed APK: the recipe uses `Binaries` and `AllowedAPKSigningKeys`, and the unsigned
+F-Droid rebuild is compared with the GitHub APK using `apksigcopier`.
 
 ## Localization
 

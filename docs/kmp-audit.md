@@ -1,8 +1,8 @@
 # KMP best-practice review
 
 - **Date:** 2026-11-29
-- **Revised:** 2026-12-11 (fifth pass: replaced disposable release signing with a durable key and
-  prepared F-Droid submission metadata)
+- **Revised:** 2026-12-11 (sixth pass: enabled F-Droid reproducible builds and upstream-signature
+  publishing)
 - **Scope:** the Kotlin Multiplatform structure, platform boundaries, and delivery choices in
   this repository, compared with current Kotlin and JetBrains guidance.
 - **Out of scope:** UI design quality, API choice, product scope, and line-level code review.
@@ -27,7 +27,8 @@ This revision fixed the findings it could address directly: all shared-module te
 CI, the deployed browser package now selects Wasm or JS automatically, unused iOS frameworks are
 gone, browser-storage fallback semantics are shared and tested, `SharedPreferencesStore` has
 Android host coverage, version parity is enforced, tagged commits produce signed releases with a
-durable key, and the repository carries F-Droid listing metadata.
+durable key, and the repository carries F-Droid listing metadata. The F-Droid recipe now publishes
+the upstream-signed APK after verifying a reproducible build.
 
 ## Method and sources
 
@@ -60,7 +61,7 @@ against:
 | Offline behavior | ⚠️ Trade-off | No app-level cache; only the pair and widget snapshots persist |
 | Test coverage shape | ⚠️ Trade-off | Strong JVM coverage; Android host tests now cover the platform store; instrumentation depends on the real network |
 | CI test coverage | ✅ Aligned | Every shared module runs on JVM, Android host, JS, Wasm, and the iOS simulator; desktop and Android release builds are checked |
-| Release artifacts | ⚠️ Trade-off | Durable release key configured; F-Droid upstream-signature publishing awaits reproducible builds |
+| Release artifacts | ⚠️ Trade-off | Durable release key; F-Droid publishes the upstream-signed APK after verified reproducible builds |
 | Build hygiene | ⚠️ Trade-off | Android resources/host-test setup in pure modules; no declared Java toolchain; Material 3 pinned to a pre-release |
 | Web delivery | ✅ Aligned | The deployed compatibility package selects Wasm or JS automatically |
 | Widget configuration | ⚠️ Trade-off | A curated 33-currency list with bundled flags, separate from the service catalogue |
@@ -244,8 +245,8 @@ which still duplicates the same values but no longer does so unchecked.
 The root `verifyVersion` task fails if the semantic version is malformed, minor or patch exceeds
 the range supported by the Android formula, or the explicit `versionCode` and iOS marketing/build
 versions disagree. Normal CI runs the task, and the release workflow additionally requires the tag
-to equal `v$version`. The current `0.1.3` release therefore maps consistently to Android
-`versionCode=103` and iOS `CURRENT_PROJECT_VERSION=103`. Keeping `versionCode` literally in
+to equal `v$version`. The current `0.1.4` release therefore maps consistently to Android
+`versionCode=104` and iOS `CURRENT_PROJECT_VERSION=104`. Keeping `versionCode` literally in
 `gradle.properties` also lets F-Droid’s update checker read it without running Gradle. Desktop's
 documented leading-zero package mapping remains a separate platform exception.
 
@@ -302,9 +303,10 @@ The release identity is now stable, so Android updates can share one signing key
 passwords are stored outside the repository with offline backups. Losing them prevents future
 updates with the same identity.
 
-F-Droid currently signs its own build. Publishing the upstream-signed APK requires reproducible
-builds and `Binaries`/`AllowedAPKSigningKeys` metadata; that verification remains a follow-up.
-Release 0.1.2 used a disposable test key, so its installations cannot upgrade in place to 0.1.3.
+F-Droid publishes the upstream-signed APK. The recipe uses `Binaries` and `AllowedAPKSigningKeys`,
+and the unsigned F-Droid rebuild was compared with the GitHub APK using
+`apksigcopier compare --unsigned`. Release 0.1.2 used a disposable test key, so its installations
+cannot upgrade in place to 0.1.3 or later.
 
 **ADR:** [0023](adr/0023-durable-android-release-key.md), which supersedes
 [0022](adr/0022-tag-driven-android-releases.md).
@@ -506,8 +508,8 @@ Priority reflects value and risk, not effort.
 
 Completed in this revision: unused iOS frameworks, the CI module/target matrix, the compatibility
 web package, browser-storage fallback coherence and tests, `SharedPreferencesStore` host tests,
-version parity checks, tag-driven Android releases, a durable release signing key, and F-Droid
-listing metadata.
+version parity checks, tag-driven Android releases, a durable release signing key, F-Droid listing
+metadata, and verified reproducible F-Droid builds with upstream-signature publishing.
 
 - **P1 — Make the instrumentation job blocking.** Replace the real network in
   `MainActivityWidgetLaunchTest` with a `MockEngine` or a local fixture, then remove
@@ -515,9 +517,6 @@ listing metadata.
 - **P2 — Split the three screen files carrying accepted findings.** `ExchangeRatesScreen`,
   `PairSheet`, and `RateDetailScreen` are the largest files in `shared`; extracting their sections
   would clear the `shared` detekt baseline.
-- **P2 — Verify reproducible Android builds.** Before adding F-Droid `Binaries` and
-  `AllowedAPKSigningKeys`, compare the GitHub-signed APK with an F-Droid buildserver rebuild and
-  resolve R8, resource-shrinker, baseline-profile, or SDK differences.
 - **P2 — Declare the Java toolchain.** Add `jvmToolchain(21)` to the root build or a convention
   plugin; the Foojay resolver is already configured.
 - **P3 — Remove Android resource settings from pure modules.** Drop `androidResources` and the

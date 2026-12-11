@@ -6,14 +6,16 @@ this directory is a ready-to-copy draft for the first submission.
 
 ## Release source
 
-The first submission targets the annotated `v0.1.2` tag:
+The first submission targets the annotated `v0.1.4` tag. Version `0.1.4` uses Android version code
+`104`. The Fastlane listing files are under `fastlane/metadata/android/en-US/` and are part of that
+tagged source.
 
-```text
-57e6f2814b20a993675979628d94d8c8a41106ba
-```
+The GitHub release is signed with the durable Pairwise Android release key. F-Droid publishes that
+same upstream-signed APK: the recipe uses `Binaries` and `AllowedAPKSigningKeys`, and the unsigned
+F-Droid rebuild is compared with the GitHub APK using `apksigcopier compare --unsigned`.
 
-Version `0.1.2` uses Android version code `102`. The Fastlane listing files are under
-`fastlane/metadata/android/en-US/` and are part of that tagged source.
+`androidApp/build.gradle.kts` disables AGP's Play-only dependency metadata block because F-Droid's
+binary scanner rejects it and the block is not reproducible.
 
 ## Submit
 
@@ -35,6 +37,3 @@ Version `0.1.2` uses Android version code `102`. The Fastlane listing files are 
 
 `AntiFeatures: TetheredNet` is intentional while the Frankfurter endpoint is fixed in code. Remove
 it if an API-server setting is added later.
-
-F-Droid builds and signs its own APK. Its signature is separate from the disposable-debug-signed
-GitHub release, so switching installations may require an uninstall.

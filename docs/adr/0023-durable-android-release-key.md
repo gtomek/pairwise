@@ -20,7 +20,8 @@ path requires a durable upstream key and reproducible builds.
 
 Release `0.1.2` used the disposable test key. A durable key was generated on 2026-12-11 and
 stored outside the repository with offline backups. The GitHub `release` environment holds the
-keystore, alias, and passwords as secrets.
+keystore, alias, and passwords as secrets. Release `0.1.4` also disables AGP's Play-only dependency
+metadata signing block, which F-Droid's binary scanner rejects and which is not reproducible.
 
 ## Decision
 
@@ -35,8 +36,9 @@ We will sign every Android release with one durable release key.
   temporary copy.
 - Release `0.1.3` is the first build signed with this key. The `0.1.2` test build must be
   uninstalled before installing `0.1.3` or later because the signature changed.
-- If upstream-signature publishing is enabled on F-Droid, its metadata will use `Binaries` and
-  `AllowedAPKSigningKeys` with this certificate's SHA-256 fingerprint.
+- Release `0.1.4` is the first F-Droid submission. Its metadata uses `Binaries` and
+  `AllowedAPKSigningKeys` with this certificate's SHA-256 fingerprint, so F-Droid publishes the
+  upstream-signed APK after verifying the reproducible build.
 
 ## Considered alternatives
 
@@ -54,7 +56,7 @@ We will sign every Android release with one durable release key.
 **Positive**
 
 - Android updates can share one stable publisher identity.
-- F-Droid can eventually publish the upstream-signed APK after reproducibility verification.
+- F-Droid publishes the upstream-signed APK after reproducibility verification.
 - The signing material is not in the repository or workflow logs.
 
 **Negative**
@@ -62,12 +64,13 @@ We will sign every Android release with one durable release key.
 - Losing the keystore or passwords permanently prevents updates with the same identity.
 - The key must be backed up securely and handled outside normal source control.
 - The `0.1.2` test installations cannot upgrade in place to `0.1.3`.
-- Reproducible builds are not yet verified; until they are, F-Droid will sign its own build.
 
 **Neutral / follow-ups**
 
-- Verify reproducibility against the F-Droid buildserver before adding `Binaries` and
-  `AllowedAPKSigningKeys`.
+- Reproducibility is verified with `apksigcopier compare --unsigned` against the F-Droid buildserver.
+  Keep `Binaries` and `AllowedAPKSigningKeys` in sync with the release certificate.
+- `androidApp/build.gradle.kts` disables AGP's Play-only dependency metadata block because F-Droid's
+  binary scanner rejects it and the block is not reproducible.
 - Rotate only by accepting a new signing identity and requiring users to reinstall.
 
 ## Confirmation
@@ -77,8 +80,9 @@ We will sign every Android release with one durable release key.
   `release` environment.
 - `androidApp/build.gradle.kts` configures release signing when the `PAIRWISE_RELEASE_*`
   environment variables are present.
-- `gradle.properties` and `Config.xcconfig` contain the `0.1.3` / `103` release values.
-- `fastlane/metadata/android/en-US/changelogs/103.txt` explains the signature change.
+- `gradle.properties` and `Config.xcconfig` contain the `0.1.4` / `104` release values.
+- `fastlane/metadata/android/en-US/changelogs/104.txt` explains the F-Droid rebuild.
+- `androidApp/build.gradle.kts` disables `dependenciesInfo` for APKs and bundles.
 
 ## References
 

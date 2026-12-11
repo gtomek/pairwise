@@ -83,6 +83,13 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    dependenciesInfo {
+        // F-Droid's binary scanner rejects the Play-only dependency metadata
+        // signing block, and the block is not reproducible. Keep it out of the
+        // APK and the bundle.
+        includeInApk = false
+        includeInBundle = false
+    }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
