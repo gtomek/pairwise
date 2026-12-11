@@ -1,29 +1,33 @@
+AntiFeatures:
+  - TetheredNet
 Categories:
   - Market & Price
-
 License: MIT
 AuthorName: Tomasz Giszczak
+WebSite: https://gtomek.github.io/pairwise/
 SourceCode: https://github.com/gtomek/pairwise
 IssueTracker: https://github.com/gtomek/pairwise/issues
-WebSite: https://gtomek.github.io/pairwise/
+
+AutoName: Pairwise
 
 RepoType: git
 Repo: https://github.com/gtomek/pairwise.git
+Binaries: https://github.com/gtomek/pairwise/releases/download/v%v/pairwise-%v-android.apk
 
 Builds:
-  - versionName: '0.1.2'
-    versionCode: 102
-    commit: 57e6f2814b20a993675979628d94d8c8a41106ba
+  - versionName: 0.1.4
+    versionCode: 104
+    commit: 0d3313cdd98c5076e6a7f49d2f5051ea67709146
     subdir: androidApp
     gradle:
-      - 'yes'
+      - yes
     output: build/outputs/apk/release/androidApp-release-unsigned.apk
+    prebuild: sed -i '/org.gradle.toolchains.foojay-resolver-convention/d' ../settings.gradle.kts
+
+AllowedAPKSigningKeys: edde5bef35edd51383d049816a542a5f729823c97d48893d9a09c0876b3c9af3
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
-UpdateCheckData: 'gradle.properties|versionCode=(\d+)|.|version=(\d+\.\d+\.\d+)'
-CurrentVersion: '0.1.2'
-CurrentVersionCode: 102
-
-AntiFeatures:
-  - TetheredNet
+UpdateCheckData: gradle.properties|versionCode=(\d+)|.|version=(\d+\.\d+\.\d+)
+CurrentVersion: 0.1.4
+CurrentVersionCode: 104
