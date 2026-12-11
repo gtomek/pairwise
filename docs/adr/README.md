@@ -76,7 +76,8 @@ decision.
 | [0019](0019-web-wasm-primary-js-fallback.md) | Ship the web build as Wasm with a JS fallback | Superseded by ADR-0021 | 2026-07-11 |
 | [0020](0020-curated-widget-currency-list.md) | Offer a curated currency list in widget configuration | Accepted | 2026-11-13 |
 | [0021](0021-web-compatibility-distribution.md) | Publish the Compose compatibility browser distribution | Accepted | 2026-11-29 |
-| [0022](0022-tag-driven-android-releases.md) | Automate Android releases with disposable test signing | Accepted | 2026-11-29 |
+| [0022](0022-tag-driven-android-releases.md) | Automate Android releases with disposable test signing | Superseded by ADR-0023 | 2026-11-29 |
+| [0023](0023-durable-android-release-key.md) | Use a durable Android release signing key | Accepted | 2026-12-11 |
 
 ## Retroactive records
 

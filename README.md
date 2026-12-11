@@ -261,7 +261,7 @@ app or shared code.
 The version and integer build number live in one place, `version` and `versionCode` in
 [`gradle.properties`](gradle.properties), and are used for every platform:
 
-- Android reads them as `versionName` and `versionCode` (so `0.1.2` → `102`). The build number is
+- Android reads them as `versionName` and `versionCode` (so `0.1.3` → `103`). The build number is
   explicit so tooling such as F-Droid’s update checker can read it without running Gradle.
 - iOS keeps `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
   [`iosApp/Configuration/Config.xcconfig`](iosApp/Configuration/Config.xcconfig).
@@ -274,7 +274,7 @@ CI and in the release workflow.
 
 ## Android releases
 
-Releases are tag-driven and currently intended for testing:
+Releases are tag-driven:
 
 1. Wait for `main` to be green, then update `version`, `versionCode`, and `Config.xcconfig` to the
    new release values.
@@ -282,12 +282,13 @@ Releases are tag-driven and currently intended for testing:
 3. [`release-android.yml`](.github/workflows/release-android.yml) verifies that the tagged commit
    is on `main`, checks the tag and platform versions, runs tests and static analysis, and builds
    the release APK.
-4. The workflow generates a **disposable debug keystore**, signs the APK, verifies its signature
-   and version metadata, and publishes it with a SHA-256 checksum to the GitHub Release.
+4. The workflow decodes the durable release keystore from the protected `release` environment,
+   signs the APK, verifies its signature and version metadata, and publishes it with a SHA-256
+   checksum to the GitHub Release.
 
-Debug signing requires no secrets, but each CI run may use a different key. **Upgrades over
-installations signed with another key are not supported.** This is a temporary test-signing
-strategy; a durable release key will be required before public distribution is supported.
+The release key is stored outside the repository and must be backed up permanently. Losing it
+prevents future updates signed with the same identity. The 0.1.2 test build used a disposable key,
+so installations of that build must be uninstalled before installing 0.1.3 or later.
 
 The web demo remains deployed from `main` by its separate workflow, not from the Android release
 tag. Desktop packaging is not part of this release workflow. The F-Droid submission recipe and

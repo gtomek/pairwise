@@ -1,0 +1,1 @@
+Pairwise 0.1.3 is the first release signed with the permanent Android release key. It also prepares the app for F-Droid distribution. If you installed the 0.1.2 test build, uninstall it before installing this release because the signing key changed.

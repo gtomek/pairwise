@@ -1,8 +1,8 @@
 # KMP best-practice review
 
 - **Date:** 2026-11-29
-- **Revised:** 2026-11-29 (fourth pass: added version parity checks and tag-driven Android
-  releases with disposable test signing)
+- **Revised:** 2026-12-11 (fifth pass: replaced disposable release signing with a durable key and
+  prepared F-Droid submission metadata)
 - **Scope:** the Kotlin Multiplatform structure, platform boundaries, and delivery choices in
   this repository, compared with current Kotlin and JetBrains guidance.
 - **Out of scope:** UI design quality, API choice, product scope, and line-level code review.
@@ -20,13 +20,14 @@ plugin is the current AGP 9 path, platform services use interfaces and DI rather
 `expect`/`actual` classes, and the iOS widget is kept off the Compose framework.
 
 The findings below are mostly trade-offs that should be explicit rather than violations. The
-remaining items worth fixing independently of this documentation are a network-dependent
-instrumentation test and the lack of a durable production signing identity.
+remaining item worth fixing independently of this documentation is the network-dependent
+instrumentation test.
 
 This revision fixed the findings it could address directly: all shared-module test targets run in
 CI, the deployed browser package now selects Wasm or JS automatically, unused iOS frameworks are
 gone, browser-storage fallback semantics are shared and tested, `SharedPreferencesStore` has
-Android host coverage, version parity is enforced, and tagged commits produce signed test APKs.
+Android host coverage, version parity is enforced, tagged commits produce signed releases with a
+durable key, and the repository carries F-Droid listing metadata.
 
 ## Method and sources
 
@@ -59,7 +60,7 @@ against:
 | Offline behavior | ⚠️ Trade-off | No app-level cache; only the pair and widget snapshots persist |
 | Test coverage shape | ⚠️ Trade-off | Strong JVM coverage; Android host tests now cover the platform store; instrumentation depends on the real network |
 | CI test coverage | ✅ Aligned | Every shared module runs on JVM, Android host, JS, Wasm, and the iOS simulator; desktop and Android release builds are checked |
-| Release artifacts | ⚠️ Trade-off | CI publishes signed test APKs using a disposable debug key, not a durable production identity |
+| Release artifacts | ⚠️ Trade-off | Durable release key configured; F-Droid upstream-signature publishing awaits reproducible builds |
 | Build hygiene | ⚠️ Trade-off | Android resources/host-test setup in pure modules; no declared Java toolchain; Material 3 pinned to a pre-release |
 | Web delivery | ✅ Aligned | The deployed compatibility package selects Wasm or JS automatically |
 | Widget configuration | ⚠️ Trade-off | A curated 33-currency list with bundled flags, separate from the service catalogue |
@@ -243,13 +244,13 @@ which still duplicates the same values but no longer does so unchecked.
 The root `verifyVersion` task fails if the semantic version is malformed, minor or patch exceeds
 the range supported by the Android formula, or the explicit `versionCode` and iOS marketing/build
 versions disagree. Normal CI runs the task, and the release workflow additionally requires the tag
-to equal `v$version`. The current `0.1.2` release therefore maps consistently to Android
-`versionCode=102` and iOS `CURRENT_PROJECT_VERSION=102`. Keeping `versionCode` literally in
+to equal `v$version`. The current `0.1.3` release therefore maps consistently to Android
+`versionCode=103` and iOS `CURRENT_PROJECT_VERSION=103`. Keeping `versionCode` literally in
 `gradle.properties` also lets F-Droid’s update checker read it without running Gradle. Desktop's
 documented leading-zero package mapping remains a separate platform exception.
 
-**ADR:** [0022](adr/0022-tag-driven-android-releases.md), which supersedes
-[0018](adr/0018-single-semantic-version.md).
+**ADR:** [0023](adr/0023-durable-android-release-key.md), which supersedes
+[0022](adr/0022-tag-driven-android-releases.md) and [0018](adr/0018-single-semantic-version.md).
 
 ### 11. Offline behavior — trade-off
 
@@ -292,17 +293,21 @@ Three caveats:
 ### 13. Release artifacts — trade-off
 
 The release build enables R8 minification and resource shrinking. `release-android.yml` builds it
-from an annotated version tag after version checks, tests, detekt, and lint. The workflow generates
-a debug keystore in runner-local temporary storage, signs the APK, verifies its signature and
-version metadata, publishes it with a SHA-256 checksum, and deletes the key.
+from an annotated version tag after version checks, tests, detekt, and lint. The workflow decodes a
+durable PKCS12 release keystore from the protected `release` environment, signs the APK, verifies
+its signature and version metadata, publishes it with a SHA-256 checksum, and removes the temporary
+key copy.
 
-This is a deliberate disposable-test strategy, not a production signing solution. No secrets are
-required, but every run may sign with a different identity, so upgrades over an installation signed
-with another key are unsupported. A durable release key and protected secrets remain necessary
-before the project promises supported upgrades or store distribution.
+The release identity is now stable, so Android updates can share one signing key. The key and
+passwords are stored outside the repository with offline backups. Losing them prevents future
+updates with the same identity.
 
-**ADR:** [0022](adr/0022-tag-driven-android-releases.md), which supersedes
-[0018](adr/0018-single-semantic-version.md).
+F-Droid currently signs its own build. Publishing the upstream-signed APK requires reproducible
+builds and `Binaries`/`AllowedAPKSigningKeys` metadata; that verification remains a follow-up.
+Release 0.1.2 used a disposable test key, so its installations cannot upgrade in place to 0.1.3.
+
+**ADR:** [0023](adr/0023-durable-android-release-key.md), which supersedes
+[0022](adr/0022-tag-driven-android-releases.md).
 
 ### 14. Build hygiene — trade-off
 
@@ -501,7 +506,8 @@ Priority reflects value and risk, not effort.
 
 Completed in this revision: unused iOS frameworks, the CI module/target matrix, the compatibility
 web package, browser-storage fallback coherence and tests, `SharedPreferencesStore` host tests,
-version parity checks, and tag-driven Android releases with disposable test signing.
+version parity checks, tag-driven Android releases, a durable release signing key, and F-Droid
+listing metadata.
 
 - **P1 — Make the instrumentation job blocking.** Replace the real network in
   `MainActivityWidgetLaunchTest` with a `MockEngine` or a local fixture, then remove
@@ -509,9 +515,9 @@ version parity checks, and tag-driven Android releases with disposable test sign
 - **P2 — Split the three screen files carrying accepted findings.** `ExchangeRatesScreen`,
   `PairSheet`, and `RateDetailScreen` are the largest files in `shared`; extracting their sections
   would clear the `shared` detekt baseline.
-- **P2 — Choose a durable production signing identity.** The CI release workflow now signs test
-  APKs with a disposable debug key, but supported upgrades and store distribution need a stable
-  release key and protected secrets.
+- **P2 — Verify reproducible Android builds.** Before adding F-Droid `Binaries` and
+  `AllowedAPKSigningKeys`, compare the GitHub-signed APK with an F-Droid buildserver rebuild and
+  resolve R8, resource-shrinker, baseline-profile, or SDK differences.
 - **P2 — Declare the Java toolchain.** Add `jvmToolchain(21)` to the root build or a convention
   plugin; the Foojay resolver is already configured.
 - **P3 — Remove Android resource settings from pure modules.** Drop `androidResources` and the

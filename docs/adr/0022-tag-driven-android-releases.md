@@ -1,11 +1,11 @@
 # ADR-0022: Automate Android releases with disposable test signing
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0023
 - **Recorded:** 2026-11-29
 - **Decided:** 2026-11-29
 - **Deciders:** gtomek
 - **Supersedes:** [ADR-0018](0018-single-semantic-version.md)
-- **Superseded by:** —
+- **Superseded by:** [ADR-0023](0023-durable-android-release-key.md)
 
 ## Context
 
