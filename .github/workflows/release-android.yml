@@ -46,7 +46,7 @@ jobs:
           :androidApp:lintRelease
 
   release:
-    name: Build and publish the test APK
+    name: Build and publish the signed APK
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -60,24 +60,20 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - name: Generate a disposable debug keystore
+      - name: Decode the release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           mkdir -p "$RUNNER_TEMP/pairwise-signing"
-          keytool -genkeypair \
-            -keystore "$RUNNER_TEMP/pairwise-signing/debug.keystore" \
-            -storepass android \
-            -keypass android \
-            -alias androiddebugkey \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 365 \
-            -dname "CN=Pairwise Disposable Test"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" \
+            | base64 --decode > "$RUNNER_TEMP/pairwise-signing/release.p12"
+          chmod 600 "$RUNNER_TEMP/pairwise-signing/release.p12"
       - name: Build the signed release APK
         env:
-          PAIRWISE_RELEASE_STORE_FILE: ${{ runner.temp }}/pairwise-signing/debug.keystore
-          PAIRWISE_RELEASE_STORE_PASSWORD: android
-          PAIRWISE_RELEASE_KEY_ALIAS: androiddebugkey
-          PAIRWISE_RELEASE_KEY_PASSWORD: android
+          PAIRWISE_RELEASE_STORE_FILE: ${{ runner.temp }}/pairwise-signing/release.p12
+          PAIRWISE_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PAIRWISE_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          PAIRWISE_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew :androidApp:assembleRelease
       - name: Verify the APK signature and version
         env:
@@ -105,7 +101,7 @@ jobs:
           APK="$RUNNER_TEMP/pairwise-$VERSION-android.apk"
           gh release create "$GITHUB_REF_NAME" "$APK" "$APK.sha256" \
             --title "Pairwise $VERSION" \
-            --notes "Test build signed with a disposable Android debug key. Upgrades over installations signed with a different key are not supported."
-      - name: Remove the disposable keystore
+            --notes "Signed with the Pairwise Android release key."
+      - name: Remove the temporary keystore
         if: always()
         run: rm -rf "$RUNNER_TEMP/pairwise-signing"
