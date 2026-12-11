@@ -27,8 +27,9 @@ Typical use:
   to five years, statistics and a converter.
 - Add the home-screen widget and configure its pair from the launcher.
 
-The app requests only the `INTERNET` permission. It contains no advertising,
-analytics, crash reporting, Play Services or Firebase. Rates come from the
+The app declares `INTERNET` plus the standard permissions needed for its network and widget
+features (`ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`). It
+contains no advertising, analytics, crash reporting, Play Services or Firebase. Rates come from the
 open-source, MIT-licensed Frankfurter API.
 
 ### Screenshots
@@ -105,7 +106,8 @@ app does not yet expose an API-server setting.
 
 ### Pipeline
 
-- [x] The complete pipeline passes: `<PIPELINE_URL>`
+- [x] The complete pipeline passes:
+  https://gitlab.com/gtomek/fdroiddata/-/pipelines/3186809032
 - [x] No unresolved warnings or errors remain. The recipe removes the Foojay
   toolchain resolver in `prebuild` because the F-Droid scanner flags it; the
   build server provides JDK 21.
@@ -117,7 +119,6 @@ app does not yet expose an API-server setting.
 
 ## Notes before submitting
 
-- Replace `<PIPELINE_URL>` with the URL of the green 0.1.4 pipeline.
 - Remove the template's final `Closes rfp#...` line because there is no RFP
   issue.
 - Keep the source branch `uk.org.tomek.pairwise` and target `fdroid/fdroiddata:master`.
