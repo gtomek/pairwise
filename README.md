@@ -86,6 +86,19 @@
   <img src="docs/screenshots/desktop-rates.png" width="560" alt="Pairwise desktop app showing the rates board in a wide two-column layout">
 </p>
 
+**Home-screen widgets** — the wide Android widget and the iOS small and medium widgets:
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/android-widget.png" width="210" alt="Android home screen with the wide Pairwise widget showing the EUR to CHF rate and daily change"></td>
+    <td align="center"><img src="docs/screenshots/ios-widget.png" width="210" alt="iOS home screen with small and medium Pairwise widgets showing the GBP to CHF rate and daily change"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Android widget</sub></td>
+    <td align="center"><sub>iOS widgets</sub></td>
+  </tr>
+</table>
+
 The screenshots are regenerated from real builds; capture notes and commands live in
 [docs/screenshots/README.md](docs/screenshots/README.md).
 

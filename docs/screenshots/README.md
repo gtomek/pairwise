@@ -4,7 +4,9 @@ These are the commands and settings used to produce the images in this directory
 here so the shots can be regenerated after UI changes. Only the two widget shots are manual.
 
 Phones are captured at full resolution and downscaled to 540 px wide with
-`sips --resampleWidth 540`; each PNG is kept under ~250 KB.
+`sips --resampleWidth 540`; each PNG is kept under ~250 KB. When a gradient wallpaper pushes a
+shot over that budget, quantize it to a 256-colour palette with ffmpeg (`palettegen` +
+`paletteuse`) after resampling.
 
 ## Android
 
@@ -49,8 +51,8 @@ Then capture each screen with `adb exec-out screencap -p`:
 | `android-convert.png` | Detail screen scrolled to the converter, with the data table expanded |
 | `android-sheet.png` | Pair sheet open from the pair pill in the top bar |
 
-The home-screen widget shot (not currently published) is manual: long-press the home screen, add
-the Pairwise widget, pick a pair, resize one copy to the wide layout, then screencap the home
+The home-screen widget shot (`android-widget.png`) is manual: long-press the home screen, add
+the Pairwise widget, pick a pair, resize it to the wide layout, then screencap the home
 screen.
 
 ```bash
@@ -74,6 +76,12 @@ xcrun simctl io booted screenshot ios-rates.png
 If a "Open in Pairwise?" sheet appears over the app, restart SpringBoard with
 `xcrun simctl spawn booted launchctl kickstart -k system/com.apple.SpringBoard`, relaunch the
 app, and set the status bar override again.
+
+The widget shot (`ios-widget.png`) is manual: from the home screen, long-press, choose Edit →
+Add Widget, pick Pairwise, and add one small and one medium widget, then capture the home
+screen with `xcrun simctl io booted screenshot ios-widget.png`. Add the widgets from the
+gallery rather than injecting them into `IconState.plist`; injected widgets have no AppIntent
+configuration and stay on the placeholder.
 
 ## Desktop
 
