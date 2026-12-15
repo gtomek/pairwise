@@ -6,8 +6,8 @@ this directory is a ready-to-copy draft for the first submission.
 
 ## Release source
 
-The first submission targets the annotated `v0.1.4` tag. Version `0.1.4` uses Android version code
-`104`. The Fastlane listing files are under `fastlane/metadata/android/en-US/` and are part of that
+The first submission targets the annotated `v0.1.5` tag. Version `0.1.5` uses Android version code
+`105`. The Fastlane listing files are under `fastlane/metadata/android/en-US/` and are part of that
 tagged source.
 
 The GitHub release is signed with the durable Pairwise Android release key. F-Droid publishes that

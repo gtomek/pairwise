@@ -15,9 +15,9 @@ Repo: https://github.com/gtomek/pairwise.git
 Binaries: https://github.com/gtomek/pairwise/releases/download/v%v/pairwise-%v-android.apk
 
 Builds:
-  - versionName: 0.1.4
-    versionCode: 104
-    commit: 0d3313cdd98c5076e6a7f49d2f5051ea67709146
+  - versionName: 0.1.5
+    versionCode: 105
+    commit: 6435b5cfca565418322d62029f1f619315808f7c
     subdir: androidApp
     gradle:
       - yes
@@ -29,5 +29,5 @@ AllowedAPKSigningKeys: edde5bef35edd51383d049816a542a5f729823c97d48893d9a09c0876
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
 UpdateCheckData: gradle.properties|versionCode=(\d+)|.|version=(\d+\.\d+\.\d+)
-CurrentVersion: 0.1.4
-CurrentVersionCode: 104
+CurrentVersion: 0.1.5
+CurrentVersionCode: 105

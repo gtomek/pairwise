@@ -1,0 +1,1 @@
+Pairwise 0.1.5 brings `pairwise://pair/<BASE>/<QUOTE>` deep links to Android. Links now open the matching pair directly, the home-screen widget opens the same canonical URL, and shortcuts saved by older widgets keep working. It also refreshes the bundled libraries and build tooling.

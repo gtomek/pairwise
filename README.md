@@ -290,7 +290,7 @@ app or shared code.
 The version and integer build number live in one place, `version` and `versionCode` in
 [`gradle.properties`](gradle.properties), and are used for every platform:
 
-- Android reads them as `versionName` and `versionCode` (so `0.1.4` → `104`). The build number is
+- Android reads them as `versionName` and `versionCode` (so `0.1.5` → `105`). The build number is
   explicit so tooling such as F-Droid’s update checker can read it without running Gradle.
 - iOS keeps `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
   [`iosApp/Configuration/Config.xcconfig`](iosApp/Configuration/Config.xcconfig).
