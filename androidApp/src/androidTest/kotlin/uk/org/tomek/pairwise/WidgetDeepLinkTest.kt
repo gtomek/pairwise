@@ -19,22 +19,26 @@ class WidgetDeepLinkTest {
         get() = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun launchIntentCarriesThePairAndDetailFlag() {
+    fun launchIntentUsesThePairwiseUrl() {
         val pair = CurrencyPair("GBP", "CHF")
         val intent = WidgetDeepLink.launchIntent(context, pair)
 
-        assertNotNull(intent)
-        assertEquals("GBP", intent?.getStringExtra(WidgetDeepLink.EXTRA_BASE))
-        assertEquals("CHF", intent?.getStringExtra(WidgetDeepLink.EXTRA_QUOTE))
-        assertTrue(intent?.getBooleanExtra(WidgetDeepLink.EXTRA_OPEN_DETAIL, false) == true)
-        assertTrue(intent?.flags?.and(Intent.FLAG_ACTIVITY_NEW_TASK) != 0)
-
-        assertEquals(pair, WidgetDeepLink.readPair(intent))
-        assertTrue(WidgetDeepLink.readOpenDetail(intent))
+        assertEquals(Intent.ACTION_VIEW, intent.action)
+        assertEquals("pairwise://pair/GBP/CHF?screen=detail", intent.data.toString())
+        assertEquals(context.packageName, intent.`package`)
+        assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+        assertNotNull(intent.resolveActivity(context.packageManager))
     }
 
     @Test
-    fun missingDetailFlagReadsAsFalse() {
+    fun launchIntentWithoutDetailOmitsTheScreenParameter() {
+        val intent = WidgetDeepLink.launchIntent(context, CurrencyPair("GBP", "CHF"), openDetail = false)
+
+        assertEquals("pairwise://pair/GBP/CHF", intent.data.toString())
+    }
+
+    @Test
+    fun legacyExtrasAreStillRead() {
         val intent = Intent()
             .putExtra(WidgetDeepLink.EXTRA_BASE, "USD")
             .putExtra(WidgetDeepLink.EXTRA_QUOTE, "JPY")

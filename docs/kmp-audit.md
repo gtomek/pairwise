@@ -1,8 +1,7 @@
 # KMP best-practice review
 
 - **Date:** 2026-11-29
-- **Revised:** 2026-12-15 (seventh pass: closed the README consistency finding and refreshed
-  README version references)
+- **Revised:** 2026-12-15 (eighth pass: aligned deep links across the Android and iOS hosts)
 - **Scope:** the Kotlin Multiplatform structure, platform boundaries, and delivery choices in
   this repository, compared with current Kotlin and JetBrains guidance.
 - **Out of scope:** UI design quality, API choice, product scope, and line-level code review.
@@ -67,7 +66,7 @@ against:
 | Widget configuration | ⚠️ Trade-off | A curated 33-currency list with bundled flags, separate from the service catalogue |
 | Static-analysis debt | ⚠️ Trade-off | Four findings are accepted in the `shared` detekt baseline |
 | Documentation consistency | ✅ Aligned | README matches the ADRs; the web deploy source and Android host-test wording were corrected in `13a5b26` and `d48bb25` |
-| Deep-link parity | ⚠️ Trade-off | iOS registers a `pairwise://` scheme; Android only reads widget intent extras |
+| Deep-link parity | ✅ Aligned | Both platforms register the same `pairwise://` scheme and parse it with one shared contract |
 | Localization | ✅ Aligned | Compose resources, typed accessors, and a parity test |
 | Dependency injection | ✅ Aligned | Compile-time Metro graph with no service locator |
 | Networking engines | ✅ Aligned | Correct engine per target; the fetch engine is used for both web targets |
@@ -472,23 +471,27 @@ findings should be paid down rather than left indefinitely.
 
 **ADR:** [0017](adr/0017-detekt-ktlint-quality-gate.md).
 
-### 24. Deep-link parity — trade-off
+### 24. Deep-link parity — aligned
 
-The two widget platforms deliver a tapped pair differently:
+The two widget platforms used to deliver a tapped pair differently:
 
-- iOS registers the `pairwise` URL scheme in `Info.plist` and routes `pairwise://pair/BASE/QUOTE`
-  through `onOpenURL` in the SwiftUI host.
-- Android has no `VIEW` intent filter and no URL scheme. The widget passes the pair as intent
-  extras on the package launch intent, and `MainActivity` reads and consumes them.
+- iOS registered the `pairwise` URL scheme in `Info.plist` and routed
+  `pairwise://pair/BASE/QUOTE` through `onOpenURL` in the SwiftUI host.
+- Android had no `VIEW` intent filter and passed the pair as intent extras on the package launch
+  intent.
 
-Both paths work, and the Android approach avoids adding a public URL surface the app does not
-otherwise support. The asymmetry means the same deep link cannot be used from an external source
-on both platforms, and the two mechanisms have to be maintained separately. It is consistent with
-the decision to have no deep-link graph ([ADR-0010](adr/0010-hand-rolled-navigation.md)), so it is
-recorded rather than fixed.
+Both mobile hosts now register `pairwise://pair/<BASE>/<QUOTE>` and parse it with the shared
+`PairwiseDeepLink` contract. The Android widget opens the URL instead of an extras-only intent, so
+a widget tap and an external link follow one path. The old Android extras remain readable for
+widgets placed before the migration and are removed in a later release.
+
+The app still has no deep-link graph: this is a URL contract over the hand-rolled routes
+([ADR-0010](adr/0010-hand-rolled-navigation.md)), not a navigation library. The web and desktop
+hosts still do not route URLs, which remains an ADR-0010 follow-up.
 
 **ADR:** [0010](adr/0010-hand-rolled-navigation.md),
-[0014](adr/0014-widgets-as-separate-platform-surfaces.md).
+[0014](adr/0014-widgets-as-separate-platform-surfaces.md),
+[0024](adr/0024-pairwise-url-deep-links.md).
 
 ### 25. Dependency versions — trade-off
 
@@ -511,8 +514,9 @@ Priority reflects value and risk, not effort.
 Completed in this revision: unused iOS frameworks, the CI module/target matrix, the compatibility
 web package, browser-storage fallback coherence and tests, `SharedPreferencesStore` host tests,
 version parity checks, tag-driven Android releases, a durable release signing key, F-Droid listing
-metadata, verified reproducible F-Droid builds with upstream-signature publishing, and the
-documentation-consistency finding now marked resolved.
+metadata, verified reproducible F-Droid builds with upstream-signature publishing, the
+documentation-consistency finding now marked resolved, and deep-link parity across the mobile
+hosts.
 
 - **P1 — Make the instrumentation job blocking.** Replace the real network in
   `MainActivityWidgetLaunchTest` with a `MockEngine` or a local fixture, then remove
@@ -526,9 +530,6 @@ documentation-consistency finding now marked resolved.
   host-test resource flag where the module has neither. Cosmetic build hygiene.
 - **P3 — Add a configuration seam for the API base URL.** A generated config module or a small
   `expect`/`actual` value, when a second environment actually appears.
-- **P3 — Decide on Android deep-link parity.** Register the same `pairwise://` scheme with a
-  `VIEW` intent filter, or keep the intent-extras path and leave the asymmetry documented in
-  finding 24.
 - **P3 — Move Material 3 off the pre-release pin.** Switch to the stable Material 3 line when it
   exists, and re-check the pin on each Compose Multiplatform upgrade.
 - **P3 — Consider a Compose-free umbrella framework for the iOS widget.** Only if the extension

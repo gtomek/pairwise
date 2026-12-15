@@ -78,6 +78,7 @@ decision.
 | [0021](0021-web-compatibility-distribution.md) | Publish the Compose compatibility browser distribution | Accepted | 2026-11-29 |
 | [0022](0022-tag-driven-android-releases.md) | Automate Android releases with disposable test signing | Superseded by ADR-0023 | 2026-11-29 |
 | [0023](0023-durable-android-release-key.md) | Use a durable Android release signing key | Accepted | 2026-12-11 |
+| [0024](0024-pairwise-url-deep-links.md) | Use one `pairwise://` URL contract for deep links | Accepted | 2026-12-15 |
 
 ## Retroactive records
 

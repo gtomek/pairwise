@@ -218,6 +218,22 @@ Run configurations for all of these are also available from the IDE's run widget
 - Widget configuration offers a curated set of common currencies, while the rates board shows
   the full catalogue from the service.
 
+### Deep links
+
+Both mobile apps register `pairwise://pair/<BASE>/<QUOTE>`. Add `?screen=detail` to open the detail
+screen; without it, the pair is selected and the detail screen is not opened.
+
+```bash
+# Android
+adb shell am start -a android.intent.action.VIEW -d "pairwise://pair/GBP/CHF?screen=detail"
+
+# iOS
+xcrun simctl openurl booted "pairwise://pair/GBP/CHF?screen=detail"
+```
+
+The scheme is a custom URL scheme, not a verified App Link or Universal Link. The web and desktop
+hosts do not route URLs.
+
 ## Testing
 
 Tests are plain Gradle tasks, so they run the same locally and in CI:

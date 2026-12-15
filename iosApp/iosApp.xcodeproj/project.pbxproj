@@ -44,6 +44,7 @@
 		230CCAB430A739A400B2FAF5 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidgetTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				WidgetDeepLink.swift,
 				WidgetRateFormatter.swift,
 			);
 			target = 2308D08530A739A10044148E /* PairwiseWidgetTests */;

@@ -19,49 +19,35 @@ struct ComposeView: UIViewControllerRepresentable {
 }
 
 struct ContentView: View {
-    @State private var widgetPair: WidgetPair?
+    @State private var deepLinkTarget: DeepLinkTarget?
 
     var body: some View {
         ComposeView(
-            initialBase: widgetPair?.base,
-            initialQuote: widgetPair?.quote,
-            initialOpenDetail: widgetPair?.openDetail ?? false
+            initialBase: deepLinkTarget?.base,
+            initialQuote: deepLinkTarget?.quote,
+            initialOpenDetail: deepLinkTarget?.openDetail ?? false
         )
-        .id(widgetPair?.id ?? "app")
+        .id(deepLinkTarget?.id ?? "app")
         .ignoresSafeArea()
         .onOpenURL { url in
-            if let pair = WidgetPair(url: url) {
-                widgetPair = pair
+            guard let target = PairwiseDeepLink.shared.parse(url: url.absoluteString) else {
+                return
             }
+
+            deepLinkTarget = DeepLinkTarget(
+                base: target.base,
+                quote: target.quote,
+                openDetail: target.openDetail
+            )
         }
     }
 }
 
-private struct WidgetPair: Equatable {
+private struct DeepLinkTarget: Equatable {
     let base: String
     let quote: String
     let openDetail: Bool
     private let token = UUID()
 
     var id: String { token.uuidString }
-
-    init?(url: URL) {
-        guard url.scheme?.lowercased() == "pairwise",
-              url.host?.lowercased() == "pair",
-              let base = url.pathComponents.dropFirst().first?.uppercased(),
-              let quote = url.pathComponents.dropFirst().dropFirst().first?.uppercased(),
-              base.count == 3,
-              quote.count == 3
-        else {
-            return nil
-        }
-
-        let screen = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-            .queryItems?
-            .first(where: { $0.name == "screen" })?
-            .value
-        self.base = base
-        self.quote = quote
-        self.openDetail = screen == "detail"
-    }
 }

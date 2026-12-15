@@ -38,7 +38,7 @@ struct WidgetRateEntry: TimelineEntry {
     }
 
     var deepLinkURL: URL? {
-        URL(string: "pairwise://pair/\(base)/\(quote)?screen=detail")
+        WidgetDeepLink.url(base: base, quote: quote)
     }
 }
 
