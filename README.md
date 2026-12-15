@@ -115,7 +115,7 @@ The screenshots are regenerated from real builds; capture notes and commands liv
 
 | Area | Choice |
 |---|---|
-| Language / build | Kotlin 2.5.0, Gradle 9.8.2, AGP 9.5.3, version catalog |
+| Language / build | Kotlin 2.5.0, Gradle 9.9.4, AGP 9.5.3, version catalog |
 | UI | Compose Multiplatform 1.13.0, Material 3, Compose resources |
 | Presentation | Lifecycle ViewModels shared across platforms |
 | DI | [Metro](https://github.com/ZacSweers/metro) 1.6.1 (compile-time, `metrox-viewmodel`) |
@@ -123,7 +123,7 @@ The screenshots are regenerated from real builds; capture notes and commands liv
 | Time & concurrency | kotlinx-datetime 0.8.0, kotlinx-coroutines 1.11.0 |
 | Storage | Shared `KeyValueStore` interface over `SharedPreferences`, `UserDefaults`, `Preferences` and `localStorage` |
 | Widgets | Glance 1.2.0 + WorkManager 2.12.0 (Android), WidgetKit + AppIntents (iOS) |
-| Logging | Kermit 2.2.0 |
+| Logging | Kermit 2.2.1 |
 | Quality | detekt 2.0 + ktlint rules, JUnit 4, Robolectric 4.18.1, Compose UI tests |
 
 ## Architecture

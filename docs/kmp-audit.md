@@ -1,8 +1,8 @@
 # KMP best-practice review
 
 - **Date:** 2026-11-29
-- **Revised:** 2026-12-11 (sixth pass: enabled F-Droid reproducible builds and upstream-signature
-  publishing)
+- **Revised:** 2026-12-15 (seventh pass: closed the README consistency finding and refreshed
+  README version references)
 - **Scope:** the Kotlin Multiplatform structure, platform boundaries, and delivery choices in
   this repository, compared with current Kotlin and JetBrains guidance.
 - **Out of scope:** UI design quality, API choice, product scope, and line-level code review.
@@ -66,7 +66,7 @@ against:
 | Web delivery | ✅ Aligned | The deployed compatibility package selects Wasm or JS automatically |
 | Widget configuration | ⚠️ Trade-off | A curated 33-currency list with bundled flags, separate from the service catalogue |
 | Static-analysis debt | ⚠️ Trade-off | Four findings are accepted in the `shared` detekt baseline |
-| Documentation consistency | ❌ Gap (fixed) | The README repeated claims the ADRs had corrected; this revision aligns them |
+| Documentation consistency | ✅ Aligned | README matches the ADRs; the web deploy source and Android host-test wording were corrected in `13a5b26` and `d48bb25` |
 | Deep-link parity | ⚠️ Trade-off | iOS registers a `pairwise://` scheme; Android only reads widget intent extras |
 | Localization | ✅ Aligned | Compose resources, typed accessors, and a parity test |
 | Dependency injection | ✅ Aligned | Compile-time Metro graph with no service locator |
@@ -438,21 +438,23 @@ publishing it. All affected suites and builds passed locally before the workflow
 **ADR:** [0016](adr/0016-jvm-first-testing-strategy.md),
 [0021](adr/0021-web-compatibility-distribution.md).
 
-### 22. Documentation consistency — gap
+### 22. Documentation consistency — resolved
 
-Correcting the ADRs exposed two places where the README still repeated the old claims:
+Correcting the ADRs exposed two places where the README repeated the old claims:
 
 - the release section said the web demo "redeploys from the same commit", while `deploy-web.yml`
   deploys from `main` on path changes;
-- the testing table listed `:shared:testAndroidHostTest` as a suite without noting that it has no
+- the testing table listed `:shared:testAndroidHostTest` as a suite without noting that it had no
   test sources.
 
-Neither is a code defect, but the README is the most-read document and it disagreed with the
-records. Both are corrected in the same change as this revision. The general lesson is that the
-README and the ADR index need to be updated together.
+Both were corrected in `13a5b26` and refined in `d48bb25`. The README now states that the web demo
+is deployed from `main` by a separate workflow, and the testing table describes the module-wide
+`testAndroidHostTest` command including the Robolectric store test. The lesson remains: the README
+and the ADR index must be updated together when a decision changes a documented fact.
 
 **ADR:** [0016](adr/0016-jvm-first-testing-strategy.md),
-[0018](adr/0018-single-semantic-version.md).
+[0021](adr/0021-web-compatibility-distribution.md),
+[0023](adr/0023-durable-android-release-key.md).
 
 ### 23. Static-analysis debt — trade-off
 
@@ -509,7 +511,8 @@ Priority reflects value and risk, not effort.
 Completed in this revision: unused iOS frameworks, the CI module/target matrix, the compatibility
 web package, browser-storage fallback coherence and tests, `SharedPreferencesStore` host tests,
 version parity checks, tag-driven Android releases, a durable release signing key, F-Droid listing
-metadata, and verified reproducible F-Droid builds with upstream-signature publishing.
+metadata, verified reproducible F-Droid builds with upstream-signature publishing, and the
+documentation-consistency finding now marked resolved.
 
 - **P1 — Make the instrumentation job blocking.** Replace the real network in
   `MainActivityWidgetLaunchTest` with a `MockEngine` or a local fixture, then remove
