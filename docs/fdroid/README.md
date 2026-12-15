@@ -1,5 +1,12 @@
 # F-Droid submission
 
+> **Status:** submission is paused. The upstream MR
+> ([fdroid/fdroiddata!61762](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61762))
+> was closed because the reviewer considered the app not yet maintained for the
+> required six months. The recipe and fork branch
+> (`gtomek/fdroiddata:uk.org.tomek.pairwise`) are kept up to date with the latest
+> release so the MR can be reopened once the app meets that requirement.
+
 The official F-Droid build metadata lives in the
 [fdroiddata](https://gitlab.com/fdroid/fdroiddata) repository, not in this repository. The file in
 this directory is a ready-to-copy draft for the first submission.
