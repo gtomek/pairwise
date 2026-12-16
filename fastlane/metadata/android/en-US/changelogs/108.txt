@@ -1,0 +1,1 @@
+Pairwise 0.1.8 improves the Android home-screen widgets. The large widget's rate chart now stretches through the available space instead of sitting in a small strip at the bottom, and the 1×1 mini widget uses larger flags and text sized to fit the launcher cell.
