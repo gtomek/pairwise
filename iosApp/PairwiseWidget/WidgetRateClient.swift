@@ -1,15 +1,6 @@
 import Foundation
 import Networking
 
-/// The subset of a Kotlin `PairSnapshot` the widget needs.
-struct WidgetRate: Codable, Equatable {
-    let base: String
-    let quote: String
-    let rate: Double
-    let deltaPct: Double?
-    let date: String
-}
-
 /// Fetches one pair through the shared, Compose-free networking framework.
 enum WidgetRateClient {
     static func fetch(base: String, quote: String) async -> WidgetRate? {
@@ -20,12 +11,20 @@ enum WidgetRateClient {
                     return
                 }
 
+                let series = snapshot.series.map { point in
+                    WidgetRatePoint(
+                        date: String(describing: point.date),
+                        rate: point.rate
+                    )
+                }
                 continuation.resume(
                     returning: WidgetRate(
                         base: snapshot.base,
                         quote: snapshot.quote,
                         rate: snapshot.rate,
                         deltaPct: snapshot.deltaPct?.doubleValue,
+                        weekDeltaPct: snapshot.weekDeltaPct?.doubleValue,
+                        series: series,
                         date: String(describing: snapshot.date)
                     )
                 )

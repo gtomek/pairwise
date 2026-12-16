@@ -12,6 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
+import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.ui.format.AppLocale
 
 @RunWith(RobolectricTestRunner::class)
@@ -25,17 +26,25 @@ class PairwiseWidgetContentTest {
         rate = 1.2345,
         deltaPct = 0.25,
         date = LocalDate(2026, 11, 13),
+        weekDeltaPct = 0.75,
+        series = listOf(
+            RatePoint(LocalDate(2026, 11, 6), 1.2250),
+            RatePoint(LocalDate(2026, 11, 13), 1.2345),
+        ),
     )
 
     @Test
-    fun compactSizeUsesTheCompactLayout() = runGlanceAppWidgetUnitTest {
+    fun miniWidgetAlwaysShowsDailyChangeAndNoWeekOption() = runGlanceAppWidgetUnitTest {
         setContext(ApplicationProvider.getApplicationContext())
         setAppWidgetSize(DpSize(width = 80.dp, height = 80.dp))
 
         provideComposable {
             PairwiseWidgetContent(
                 context = ApplicationProvider.getApplicationContext(),
-                pair = pair,
+                settings = WidgetSettings(
+                    pair = pair,
+                    showWeekChange = true,
+                ),
                 snapshot = snapshot,
                 locale = AppLocale.English,
                 launchIntent = null,
@@ -44,17 +53,67 @@ class PairwiseWidgetContentTest {
 
         onNode(hasText("1.2345")).assert(hasText("1.2345"))
         onNode(hasText("+0.25%")).assert(hasText("+0.25%"))
+        onNode(hasText("+0.75%")).assertDoesNotExist()
+        onNode(hasText("GBP/CHF")).assertDoesNotExist()
+        onNode(hasText("7D")).assertDoesNotExist()
     }
 
     @Test
-    fun wideSizeUsesTheMediumLayout() = runGlanceAppWidgetUnitTest {
+    fun regularWidgetShowsPreviousDayByDefault() = runGlanceAppWidgetUnitTest {
+        setContext(ApplicationProvider.getApplicationContext())
+        setAppWidgetSize(DpSize(width = 220.dp, height = 160.dp))
+
+        provideComposable {
+            PairwiseWidgetContent(
+                context = ApplicationProvider.getApplicationContext(),
+                settings = WidgetSettings(pair = pair),
+                snapshot = snapshot,
+                locale = AppLocale.English,
+                launchIntent = null,
+            )
+        }
+
+        onNode(hasText("1.2345")).assert(hasText("1.2345"))
+        onNode(hasText("+0.25%")).assert(hasText("+0.25%"))
+        onNode(hasText("1D")).assert(hasText("1D"))
+        onNode(hasText("+0.75%")).assertDoesNotExist()
+        onNode(hasText("7D")).assertDoesNotExist()
+        onNode(hasText("GBP/CHF")).assert(hasText("GBP/CHF"))
+    }
+
+    @Test
+    fun regularWidgetCanShowWeekChange() = runGlanceAppWidgetUnitTest {
+        setContext(ApplicationProvider.getApplicationContext())
+        setAppWidgetSize(DpSize(width = 250.dp, height = 160.dp))
+
+        provideComposable {
+            PairwiseWidgetContent(
+                context = ApplicationProvider.getApplicationContext(),
+                settings = WidgetSettings(
+                    pair = pair,
+                    showWeekChange = true,
+                ),
+                snapshot = snapshot,
+                locale = AppLocale.English,
+                launchIntent = null,
+            )
+        }
+
+        onNode(hasText("+0.75%")).assert(hasText("+0.75%"))
+        onNode(hasText("7D")).assert(hasText("7D"))
+        onNode(hasText("GBP/CHF")).assert(hasText("GBP/CHF"))
+        onNode(hasText("+0.25%")).assertDoesNotExist()
+    }
+
+    @Test
+    fun regularShortWidgetStillUsesRegularLayout() = runGlanceAppWidgetUnitTest {
         setContext(ApplicationProvider.getApplicationContext())
         setAppWidgetSize(DpSize(width = 220.dp, height = 80.dp))
 
         provideComposable {
             PairwiseWidgetContent(
                 context = ApplicationProvider.getApplicationContext(),
-                pair = pair,
+                settings = WidgetSettings(pair = pair),
                 snapshot = snapshot,
                 locale = AppLocale.English,
                 launchIntent = null,
@@ -66,13 +125,14 @@ class PairwiseWidgetContentTest {
     }
 
     @Test
-    fun compactContentShowsRateAndDelta() = runGlanceAppWidgetUnitTest {
+    fun miniContentShowsRateAndDelta() = runGlanceAppWidgetUnitTest {
         provideComposable {
-            CompactContent(
+            MiniContent(
                 pair = pair,
                 rate = "1.2345",
                 delta = "+0.25%",
-                rateFontSize = 14,
+                deltaPct = 0.25,
+                palette = testPalette(),
             )
         }
 
@@ -81,34 +141,34 @@ class PairwiseWidgetContentTest {
     }
 
     @Test
-    fun smallContentShowsRateAndDelta() = runGlanceAppWidgetUnitTest {
+    fun regularContentShowsRateDeltaWindowAndCodes() = runGlanceAppWidgetUnitTest {
         provideComposable {
-            SmallContent(
+            RegularContent(
                 pair = pair,
                 rate = "1.2345",
+                rateFontSize = 26f,
                 delta = "−0.25%",
-                rateFontSize = 24,
-                deltaFontSize = 13,
+                deltaPct = -0.25,
+                deltaLabel = "1D",
+                palette = testPalette(),
+                sparkline = null,
             )
         }
 
         onNode(hasText("1.2345")).assert(hasText("1.2345"))
         onNode(hasText("−0.25%")).assert(hasText("−0.25%"))
-    }
-
-    @Test
-    fun mediumContentShowsRateAndDelta() = runGlanceAppWidgetUnitTest {
-        provideComposable {
-            MediumContent(
-                pair = pair,
-                rate = "1.2345",
-                delta = "+0.25%",
-                rateFontSize = 31,
-                deltaFontSize = 13,
-            )
-        }
-
-        onNode(hasText("1.2345")).assert(hasText("1.2345"))
-        onNode(hasText("+0.25%")).assert(hasText("+0.25%"))
+        onNode(hasText("1D")).assert(hasText("1D"))
+        onNode(hasText("GBP/CHF")).assert(hasText("GBP/CHF"))
     }
 }
+
+private fun testPalette(): WidgetPalette = WidgetPalette(
+    surface = androidx.compose.ui.graphics.Color.Black,
+    line = androidx.compose.ui.graphics.Color.Gray,
+    ink = androidx.compose.ui.graphics.Color.White,
+    soft = androidx.compose.ui.graphics.Color.LightGray,
+    up = androidx.compose.ui.graphics.Color.Green,
+    down = androidx.compose.ui.graphics.Color.Red,
+    sparkLine = androidx.compose.ui.graphics.Color.White,
+    sparkFill = androidx.compose.ui.graphics.Color.Transparent,
+)

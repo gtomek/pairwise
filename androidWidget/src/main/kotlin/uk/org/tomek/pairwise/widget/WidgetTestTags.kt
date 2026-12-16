@@ -6,6 +6,11 @@ internal object WidgetTestTags {
     const val TO_PICKER = "widget.config.to"
     const val SAVE = "widget.config.save"
     const val CANCEL = "widget.config.cancel"
+    const val SURFACE_GLASS = "widget.config.surface.glass"
+    const val SWAP = "widget.config.swap"
+    const val SURFACE_SOLID = "widget.config.surface.solid"
+    const val WEEK_CHANGE = "widget.config.showWeekChange"
 
     fun currency(code: String): String = "widget.config.currency.$code"
+    fun theme(name: String): String = "widget.config.theme.${name.lowercase()}"
 }

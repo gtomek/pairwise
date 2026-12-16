@@ -42,9 +42,12 @@
   the pair in one tap, and page through the list 32 rows at a time.
 - **Detail screen** — a 1W / 1M / 3M / 1Y / 5Y chart, high, low, average and spread for the
   selected window, a converter, and a data table of the underlying closes.
-- **Home-screen widgets** — a 1×1 and a resizable wide widget on Android, plus a WidgetKit
-  widget on iOS. Both show the latest rate and change for a pair you choose, refresh in the
-  background, and deep-link into the detail screen for that pair.
+- **Home-screen widgets** — 1×1 and resizable 2×2+ widgets on Android, small and medium home
+  widgets plus rectangular and circular lock-screen widgets on iOS. They show the latest rate
+  and previous-day change for a pair you choose, with configurable appearance and an opt-in 7D
+  change with a sparkline on large widgets; pair codes appear automatically on larger layouts.
+  WorkManager and WidgetKit refresh them in the background, they keep their last good value
+  when offline, and tapping one deep-links into the detail screen for that pair.
 - **One UI for four platforms** — the same Compose Multiplatform screens run on Android, iOS,
   desktop and the browser, with width-aware layouts and a dark theme that follows the system
   until you override it with the remembered theme toggle; on desktop `Esc` closes the detail
@@ -206,14 +209,20 @@ Run configurations for all of these are also available from the IDE's run widget
 
 ### Home screen widgets
 
-- **Android** — add the widget from the launcher, choose a pair, then resize it between the
-  1×1, square and wide layouts. WorkManager refreshes it roughly every three hours and
+- **Android** — add the widget from the launcher, choose a pair (with a swap button), surface,
+  theme, and 7D change (large widgets only), then resize it between the 1×1 mini widget and the
+  regular square/wide layouts. Pair codes appear automatically on regular layouts and are
+  omitted on the 1×1 mini layout. WorkManager refreshes it roughly every three hours and
   whenever the app comes to the foreground; the last good value is cached per pair. The widget
   lives in its own [`androidWidget`](androidWidget) module and the app only depends on its
   public refresh scheduler.
 - **iOS** — the WidgetKit extension uses an AppIntent configuration, so each widget stores its
-  own pair and no App Group is needed. Set your Apple development team on both the `iosApp` and
-  `PairwiseWidget` targets before running on a device; the simulator works without one.
+  own pair and no App Group is needed. Small and medium home widgets offer appearance and (on
+  medium only) the 7D change; medium widgets show pair codes while small widgets keep arrow
+  notation, and rectangular and circular lock-screen widgets always show pair codes and
+  previous-day change in the system monochrome style. Set your Apple development team on both
+  the `iosApp` and `PairwiseWidget` targets before running on a device; the simulator works
+  without one.
 - Tapping either widget opens the detail screen and chart for that widget's pair; back returns
   to the rates board.
 - Widget configuration offers a curated set of common currencies, while the rates board shows

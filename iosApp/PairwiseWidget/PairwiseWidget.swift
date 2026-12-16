@@ -12,13 +12,10 @@ struct PairwiseWidget: Widget {
         ) { entry in
             PairwiseWidgetEntryView(entry: entry)
                 .widgetURL(entry.deepLinkURL)
-                .containerBackground(for: .widget) {
-                    Color.clear
-                }
         }
         .configurationDisplayName("widget.configuration.title")
         .description("widget.configuration.description")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
         .contentMarginsDisabled()
     }
 }
@@ -34,9 +31,14 @@ struct PairwiseTimelineProvider: AppIntentTimelineProvider {
     ) async -> WidgetRateEntry {
         let pair = pair(for: configuration)
         if let cached = WidgetRateCache.load(base: pair.base, quote: pair.quote) {
-            return WidgetRateEntry(rate: cached)
+            return entry(from: cached, configuration: configuration)
         }
-        return .empty(base: pair.base, quote: pair.quote)
+        return .empty(
+            base: pair.base,
+            quote: pair.quote,
+            appearance: appearance(for: configuration),
+            showWeekChange: configuration.showWeekChange ?? false
+        )
     }
 
     func timeline(
@@ -46,15 +48,35 @@ struct PairwiseTimelineProvider: AppIntentTimelineProvider {
         let pair = pair(for: configuration)
         if let fetched = await WidgetRateClient.fetch(base: pair.base, quote: pair.quote) {
             WidgetRateCache.save(fetched)
-            return timeline(entry: WidgetRateEntry(rate: fetched), interval: Self.refreshInterval)
+            return timeline(entry: entry(from: fetched, configuration: configuration), interval: Self.refreshInterval)
         }
 
         let cached = WidgetRateCache.load(base: pair.base, quote: pair.quote)
-            .map(WidgetRateEntry.init(rate:))
+            .map { entry(from: $0, configuration: configuration) }
         return timeline(
-            entry: cached ?? .empty(base: pair.base, quote: pair.quote),
+            entry: cached ?? .empty(
+                base: pair.base,
+                quote: pair.quote,
+                appearance: appearance(for: configuration),
+                showWeekChange: configuration.showWeekChange ?? false
+            ),
             interval: Self.retryInterval
         )
+    }
+
+    private func entry(
+        from rate: WidgetRate,
+        configuration: PairSelectionIntent
+    ) -> WidgetRateEntry {
+        WidgetRateEntry(
+            rate: rate,
+            appearance: appearance(for: configuration),
+            showWeekChange: configuration.showWeekChange ?? false
+        )
+    }
+
+    private func appearance(for configuration: PairSelectionIntent) -> WidgetAppearance {
+        configuration.appearance ?? .system
     }
 
     private func pair(for configuration: PairSelectionIntent) -> (base: String, quote: String) {
@@ -77,6 +99,18 @@ struct PairwiseTimelineProvider: AppIntentTimelineProvider {
 }
 
 #Preview(as: .systemMedium) {
+    PairwiseWidget()
+} timeline: {
+    WidgetRateEntry.placeholder
+}
+
+#Preview(as: .accessoryRectangular) {
+    PairwiseWidget()
+} timeline: {
+    WidgetRateEntry.placeholder
+}
+
+#Preview(as: .accessoryCircular) {
     PairwiseWidget()
 } timeline: {
     WidgetRateEntry.placeholder

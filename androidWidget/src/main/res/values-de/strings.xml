@@ -1,11 +1,26 @@
 <resources>
     <string name="widget_fallback">Pairwise</string>
     <string name="widget_a11y">1 %1$s entspricht %2$s %3$s. %4$s im Vergleich zum Vortag.</string>
-    <string name="widget_description">Letzter Kurs und Veränderung zum Vortag</string>
+    <string name="widget_a11y_week">1 %1$s entspricht %2$s %3$s. %4$s im Vergleich zu vor einer Woche.</string>
+    <string name="widget_window_day">1T</string>
+    <string name="widget_window_week">7T</string>
+    <string name="widget_description">Letzter Kurs, tägliche Veränderung und optionaler Sieben-Tage-Trend</string>
     <string name="widget_config_title">Währungspaar für das Widget</string>
     <string name="widget_config_note">Kurse werden von der ersten zur zweiten Währung notiert.</string>
+    <string name="widget_config_swap">Quell- und Zielwährung tauschen</string>
     <string name="widget_config_from">Von</string>
     <string name="widget_config_to">Nach</string>
+    <string name="widget_config_appearance">Darstellung</string>
+    <string name="widget_config_surface">Oberfläche</string>
+    <string name="widget_config_surface_glass">Glas</string>
+    <string name="widget_config_surface_solid">Deckend</string>
+    <string name="widget_config_theme">Design</string>
+    <string name="widget_config_theme_system">System</string>
+    <string name="widget_config_theme_dark">Dunkel</string>
+    <string name="widget_config_theme_light">Hell</string>
+    <string name="widget_config_details">Details</string>
+    <string name="widget_config_week_change">7-Tage-Veränderung</string>
+    <string name="widget_config_week_change_note">Mit vor einer Woche vergleichen (größere Widgets)</string>
     <string name="widget_config_save">Speichern</string>
     <string name="widget_config_cancel">Abbrechen</string>
 </resources>

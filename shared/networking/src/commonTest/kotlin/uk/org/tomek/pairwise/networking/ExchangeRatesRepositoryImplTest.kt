@@ -316,6 +316,14 @@ class ExchangeRatesRepositoryImplTest {
         assertEquals(0.9231, snapshot.rate)
         assertEquals((0.9231 - 0.9200) / 0.9200 * 100.0, snapshot.deltaPct!!, 1e-9)
         assertEquals(LocalDate(2026, 11, 6), snapshot.date)
+        assertEquals(
+            listOf(
+                RatePoint(LocalDate(2026, 11, 4), 0.9200),
+                RatePoint(LocalDate(2026, 11, 6), 0.9231),
+            ),
+            snapshot.series,
+        )
+        assertEquals((0.9231 - 0.9200) / 0.9200 * 100.0, snapshot.weekDeltaPct!!, 1e-9)
     }
 
     @Test
@@ -335,6 +343,8 @@ class ExchangeRatesRepositoryImplTest {
 
         assertEquals(0.9231, snapshot.rate)
         assertNull(snapshot.deltaPct)
+        assertNull(snapshot.weekDeltaPct)
+        assertEquals(listOf(RatePoint(LocalDate(2026, 11, 6), 0.9231)), snapshot.series)
     }
 
     @Test
@@ -366,7 +376,9 @@ class ExchangeRatesRepositoryImplTest {
 
         assertEquals(1.0, snapshot.rate)
         assertEquals(0.0, snapshot.deltaPct)
+        assertEquals(0.0, snapshot.weekDeltaPct)
         assertEquals(LocalDate(2026, 11, 6), snapshot.date)
+        assertEquals(listOf(RatePoint(LocalDate(2026, 11, 6), 1.0)), snapshot.series)
     }
 
     @Test

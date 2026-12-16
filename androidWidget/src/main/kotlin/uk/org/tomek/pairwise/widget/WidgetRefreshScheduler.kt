@@ -9,7 +9,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import uk.org.tomek.pairwise.domain.model.CurrencyPair
 
 /**
  * The widget module's public refresh entry point.
@@ -30,16 +29,16 @@ object WidgetRefreshScheduler {
         WidgetUpdateWorker.enqueueNow(context)
     }
 
-    fun onWidgetConfigured(context: Context, appWidgetId: Int, pair: CurrencyPair) {
+    internal fun onWidgetConfigured(context: Context, appWidgetId: Int, settings: WidgetSettings) {
         val appContext = context.applicationContext
 
-        // Update the pair in Glance state and recompose immediately. This does not wait for
-        // WorkManager, so flags and pair change even when the device is offline.
+        // Update the pair and appearance in Glance state and recompose immediately. This does
+        // not wait for WorkManager, so the widget changes even when the device is offline.
         updateScope.launch {
             runCatching {
                 val glanceId = GlanceAppWidgetManager(appContext).getGlanceIdBy(appWidgetId)
                 updateAppWidgetState(appContext, glanceId) { preferences ->
-                    preferences[WIDGET_PAIR_KEY] = WidgetPreferences.encodePair(pair)
+                    preferences[WIDGET_SETTINGS_KEY] = WidgetPreferences.encodeSettings(settings)
                 }
                 PairwiseWidget().update(appContext, glanceId)
             }.onFailure { error ->

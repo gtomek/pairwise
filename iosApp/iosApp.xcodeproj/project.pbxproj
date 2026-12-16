@@ -41,22 +41,23 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		230CCAB430A739A400B2FAF5 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidgetTests" target */ = {
+		230CCAB430A739A400B2FAF5 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				WidgetDeepLink.swift,
+				WidgetRate.swift,
 				WidgetRateFormatter.swift,
 			);
 			target = 2308D08530A739A10044148E /* PairwiseWidgetTests */;
 		};
-		23A607DF30A7078B00AB5588 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidget" target */ = {
+		23A607DF30A7078B00AB5588 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = 2393BEED30A707500055F013 /* PairwiseWidget */;
 		};
-		3F47831074EBD11E9D3FD170 /* Exceptions for "iosApp" folder in "iosApp" target */ = {
+		3F47831074EBD11E9D3FD170 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -68,14 +69,22 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		230A815A30A739A300E3F2EF /* PairwiseWidgetTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
 			path = PairwiseWidgetTests;
 			sourceTree = "<group>";
 		};
 		23316E0530A70775009D9FDA /* PairwiseWidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				23A607DF30A7078B00AB5588 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidget" target */,
-				230CCAB430A739A400B2FAF5 /* Exceptions for "PairwiseWidget" folder in "PairwiseWidgetTests" target */,
+				23A607DF30A7078B00AB5588 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				230CCAB430A739A400B2FAF5 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
 			);
 			path = PairwiseWidget;
 			sourceTree = "<group>";
@@ -83,13 +92,21 @@
 		47D908F6C4F9D9BAFA6AED84 /* iosApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				3F47831074EBD11E9D3FD170 /* Exceptions for "iosApp" folder in "iosApp" target */,
+				3F47831074EBD11E9D3FD170 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
 			);
 			path = iosApp;
 			sourceTree = "<group>";
 		};
 		9BC16C907EFE9C18AD2EFFF8 /* Configuration */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
 			path = Configuration;
 			sourceTree = "<group>";
 		};

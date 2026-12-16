@@ -52,8 +52,9 @@ Then capture each screen with `adb exec-out screencap -p`:
 | `android-sheet.png` | Pair sheet open from the pair pill in the top bar |
 
 The home-screen widget shot (`android-widget.png`) is manual: long-press the home screen, add
-the Pairwise widget, pick a pair, resize it to the wide layout, then screencap the home
-screen.
+the Pairwise widget, pick a pair, resize it to the wide layout, and screencap the home screen.
+The 2×2+ layout shows the 7D sparkline automatically; enable the 7D change toggle in widget
+configuration to show the weekly delta instead of the previous-day default.
 
 ```bash
 adb -s emulator-5554 exec-out screencap -p > android-rates.png
@@ -81,7 +82,8 @@ The widget shot (`ios-widget.png`) is manual: from the home screen, long-press, 
 Add Widget, pick Pairwise, and add one small and one medium widget, then capture the home
 screen with `xcrun simctl io booted screenshot ios-widget.png`. Add the widgets from the
 gallery rather than injecting them into `IconState.plist`; injected widgets have no AppIntent
-configuration and stay on the placeholder.
+configuration and stay on the placeholder. For the lock-screen rectangular and circular
+widgets, edit the lock screen and add Pairwise to both accessory slots.
 
 ## Desktop
 

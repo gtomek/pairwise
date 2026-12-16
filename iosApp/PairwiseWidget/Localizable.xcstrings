@@ -1,166 +1,316 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "%@" : {
-
-    },
-    "Currency" : {
-
-    },
-    "widget.accessibility" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 %@ entspricht %@ %@, %@ im Vergleich zum Vortag."
+  "sourceLanguage": "en",
+  "strings": {
+    "%@": {},
+    "Currency": {},
+    "widget.accessibility": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %@ entspricht %@ %@, %@ im Vergleich zum Vortag."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 %@ equals %@ %@, %@ compared with the previous day."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %@ equals %@ %@, %@ compared with the previous day."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 %@ équivaut à %@ %@, %@ par rapport à la veille."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %@ équivaut à %@ %@, %@ par rapport à la veille."
           }
         }
       }
     },
-    "widget.configuration.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Letzter Kurs und Veränderung zum Vortag."
+    "widget.configuration.description": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Kurs, tägliche Veränderung und optionaler Sieben-Tage-Trend."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Latest rate and change since the previous day."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest rate, daily change and optional seven-day trend."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dernier taux et variation depuis la veille."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier taux, variation quotidienne et tendance sur sept jours en option."
           }
         }
       }
     },
-    "widget.configuration.title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pairwise"
+    "widget.configuration.title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairwise"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pairwise"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairwise"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pairwise"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairwise"
           }
         }
       }
     },
-    "widget.intent.description" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wählen Sie die im Widget angezeigten Währungen."
+    "widget.intent.description": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie Währungen und Darstellung des Widgets."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the currencies shown in the widget."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the currencies and appearance of the widget."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez les devises affichées dans le widget."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez les devises et l’apparence du widget."
           }
         }
       }
     },
-    "widget.intent.from" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von"
+    "widget.intent.from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De"
           }
         }
       }
     },
-    "widget.intent.title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Währungspaar"
+    "widget.intent.title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Währungspaar"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Currency pair"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency pair"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paire de devises"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paire de devises"
           }
         }
       }
     },
-    "widget.intent.to" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach"
+    "widget.intent.to": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vers"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers"
+          }
+        }
+      }
+    },
+    "widget.accessibility.week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %@ entspricht %@ %@, %@ im Vergleich zu vor einer Woche."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %@ equals %@ %@, %@ compared with a week ago."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %@ équivaut à %@ %@, %@ par rapport à il y a une semaine."
+          }
+        }
+      }
+    },
+    "widget.intent.appearance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparence"
+          }
+        }
+      }
+    },
+    "widget.intent.appearance.system": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Système"
+          }
+        }
+      }
+    },
+    "widget.intent.appearance.dark": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sombre"
+          }
+        }
+      }
+    },
+    "widget.intent.appearance.light": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hell"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clair"
+          }
+        }
+      }
+    },
+    "widget.intent.show_week_change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Tage-Veränderung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7D change"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variation sur 7 J"
+          }
+        }
+      }
+    },
+    "widget.sparkline.empty": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Verlauf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No history"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun historique"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -23,7 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,10 +37,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,6 +50,7 @@ import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.WidgetCurrencies
 import uk.org.tomek.pairwise.domain.model.WidgetCurrency
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
+import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
@@ -57,14 +62,18 @@ import uk.org.tomek.pairwise.ui.theme.PairwiseType
  */
 @Composable
 internal fun WidgetConfigScreen(
-    initialPair: CurrencyPair,
+    initialSettings: WidgetSettings,
     currencies: List<WidgetCurrency>,
+    allowWeekChange: Boolean = true,
     onCancel: () -> Unit,
-    onSave: (CurrencyPair) -> Unit,
+    onSave: (WidgetSettings) -> Unit,
 ) {
     val colors = LocalPairwiseColors.current
-    var base by rememberSaveable { mutableStateOf(initialPair.base) }
-    var quote by rememberSaveable { mutableStateOf(initialPair.quote) }
+    var base by rememberSaveable { mutableStateOf(initialSettings.pair.base) }
+    var quote by rememberSaveable { mutableStateOf(initialSettings.pair.quote) }
+    var surfaceName by rememberSaveable { mutableStateOf(initialSettings.surface.name) }
+    var themeName by rememberSaveable { mutableStateOf(initialSettings.theme.name) }
+    var showWeekChange by rememberSaveable { mutableStateOf(initialSettings.showWeekChange) }
 
     Surface(color = colors.background, modifier = Modifier.fillMaxSize()) {
         Column(
@@ -79,17 +88,41 @@ internal fun WidgetConfigScreen(
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(
-                        text = stringResource(R.string.widget_config_title),
-                        style = PairwiseType.SheetTitle,
-                        color = colors.ink,
-                    )
-                    Text(
-                        text = stringResource(R.string.widget_config_note),
-                        style = PairwiseType.Body,
-                        color = colors.muted,
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.widget_config_title),
+                            style = PairwiseType.SheetTitle,
+                            color = colors.ink,
+                        )
+                        Text(
+                            text = stringResource(R.string.widget_config_note),
+                            style = PairwiseType.Body,
+                            color = colors.muted,
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            val previousBase = base
+                            base = quote
+                            quote = previousBase
+                        },
+                        modifier = Modifier.testTag(WidgetTestTags.SWAP),
+                    ) {
+                        Icon(
+                            imageVector = PairwiseIcons.Swap,
+                            contentDescription = stringResource(R.string.widget_config_swap),
+                            tint = colors.inkSecondary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
 
                 CurrencyPicker(
@@ -105,6 +138,16 @@ internal fun WidgetConfigScreen(
                     currencies = currencies,
                     onSelect = { quote = it },
                     testTag = WidgetTestTags.TO_PICKER,
+                )
+
+                AppearanceSection(
+                    surfaceName = surfaceName,
+                    onSurface = { surfaceName = it },
+                    themeName = themeName,
+                    onTheme = { themeName = it },
+                    showWeekChange = showWeekChange,
+                    onShowWeekChange = { showWeekChange = it },
+                    allowWeekChange = allowWeekChange,
                 )
             }
 
@@ -125,7 +168,16 @@ internal fun WidgetConfigScreen(
                     )
                 }
                 Button(
-                    onClick = { onSave(CurrencyPair(base, quote)) },
+                    onClick = {
+                        onSave(
+                            WidgetSettings(
+                                pair = CurrencyPair(base, quote),
+                                surface = WidgetSurface.valueOf(surfaceName),
+                                theme = WidgetTheme.valueOf(themeName),
+                                showWeekChange = allowWeekChange && showWeekChange,
+                            ),
+                        )
+                    },
                     modifier = Modifier.testTag(WidgetTestTags.SAVE),
                 ) {
                     Text(
@@ -135,6 +187,146 @@ internal fun WidgetConfigScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AppearanceSection(
+    surfaceName: String,
+    onSurface: (String) -> Unit,
+    themeName: String,
+    onTheme: (String) -> Unit,
+    showWeekChange: Boolean,
+    onShowWeekChange: (Boolean) -> Unit,
+    allowWeekChange: Boolean,
+) {
+    val colors = LocalPairwiseColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = stringResource(R.string.widget_config_appearance).uppercase(),
+            style = PairwiseType.FieldLabel,
+            color = colors.muted,
+        )
+
+        FieldLabel(stringResource(R.string.widget_config_surface))
+        OptionRow {
+            OptionButton(
+                label = stringResource(R.string.widget_config_surface_glass),
+                selected = surfaceName == WidgetSurface.Glass.name,
+                onClick = { onSurface(WidgetSurface.Glass.name) },
+                testTag = WidgetTestTags.SURFACE_GLASS,
+            )
+            OptionButton(
+                label = stringResource(R.string.widget_config_surface_solid),
+                selected = surfaceName == WidgetSurface.Solid.name,
+                onClick = { onSurface(WidgetSurface.Solid.name) },
+                testTag = WidgetTestTags.SURFACE_SOLID,
+            )
+        }
+
+        FieldLabel(stringResource(R.string.widget_config_theme))
+        OptionRow {
+            WidgetTheme.entries.forEach { theme ->
+                val label = when (theme) {
+                    WidgetTheme.System -> stringResource(R.string.widget_config_theme_system)
+                    WidgetTheme.Dark -> stringResource(R.string.widget_config_theme_dark)
+                    WidgetTheme.Light -> stringResource(R.string.widget_config_theme_light)
+                }
+                OptionButton(
+                    label = label,
+                    selected = themeName == theme.name,
+                    onClick = { onTheme(theme.name) },
+                    testTag = WidgetTestTags.theme(theme.name),
+                )
+            }
+        }
+
+        if (allowWeekChange) {
+            FieldLabel(stringResource(R.string.widget_config_details))
+            ToggleRow(
+                title = stringResource(R.string.widget_config_week_change),
+                note = stringResource(R.string.widget_config_week_change_note),
+                checked = showWeekChange,
+                onCheckedChange = onShowWeekChange,
+                testTag = WidgetTestTags.WEEK_CHANGE,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FieldLabel(text: String) {
+    Text(
+        text = text,
+        style = PairwiseType.BodySmall,
+        color = LocalPairwiseColors.current.muted,
+    )
+}
+
+@Composable
+private fun OptionRow(content: @Composable () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun OptionButton(label: String, selected: Boolean, onClick: () -> Unit, testTag: String) {
+    val colors = LocalPairwiseColors.current
+    val shape = RoundedCornerShape(10.dp)
+    Box(
+        modifier = Modifier
+            .clip(shape)
+            .background(if (selected) colors.accentSoft else colors.surface)
+            .border(1.dp, if (selected) colors.accent else colors.line, shape)
+            .clickable(onClick = onClick)
+            .testTag(testTag)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = PairwiseType.Body.copy(fontWeight = FontWeight.Medium),
+            color = if (selected) colors.accentStrong else colors.inkSecondary,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun ToggleRow(
+    title: String,
+    note: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    testTag: String,
+) {
+    val colors = LocalPairwiseColors.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = PairwiseType.Body.copy(fontWeight = FontWeight.Medium),
+                color = colors.ink,
+            )
+            Text(
+                text = note,
+                style = PairwiseType.BodySmall,
+                color = colors.muted,
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = Modifier.testTag(testTag),
+        )
     }
 }
 
@@ -241,7 +433,7 @@ private fun CurrencyFlag(code: String) {
 private fun WidgetConfigScreenPreview() {
     PairwiseTheme {
         WidgetConfigScreen(
-            initialPair = CurrencyPair("EUR", "GBP"),
+            initialSettings = WidgetSettings(pair = CurrencyPair("EUR", "GBP")),
             currencies = WidgetCurrencies.all,
             onCancel = {},
             onSave = {},

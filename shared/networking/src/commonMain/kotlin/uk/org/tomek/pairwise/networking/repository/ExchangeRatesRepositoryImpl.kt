@@ -109,6 +109,8 @@ class ExchangeRatesRepositoryImpl(private val api: FrankfurterApi) : ExchangeRat
                     rate = 1.0,
                     deltaPct = 0.0,
                     date = endDate,
+                    weekDeltaPct = 0.0,
+                    series = listOf(RatePoint(date = endDate, rate = 1.0)),
                 )
             }
 
@@ -121,15 +123,31 @@ class ExchangeRatesRepositoryImpl(private val api: FrankfurterApi) : ExchangeRat
             ).mapNotNull { it.toPairRate(base) }
                 .filter { it.quote == quote }
 
-            val snapshot = BoardBuilder.build(rows).firstOrNull()
+            val observations = rows.associateBy { it.date }
+                .values
+                .sortedBy { it.date }
+            val latest = observations.lastOrNull()
                 ?: throw RatesException(RatesError.NotFound)
+            val previous = observations.getOrNull(observations.lastIndex - 1)
+            val first = observations.firstOrNull()
+
+            val dailyDelta = previous?.rate
+                ?.takeIf { it.isFinite() && it != 0.0 }
+                ?.let { ((latest.rate - it) / it) * 100.0 }
+            // Widgets compare against the first observation in the same weekly window the
+            // detail chart uses, so weekends and holidays do not distort the seven-day change.
+            val weeklyDelta = first?.rate
+                ?.takeIf { it.isFinite() && it != 0.0 && observations.size > 1 }
+                ?.let { ((latest.rate - it) / it) * 100.0 }
 
             PairSnapshot(
                 base = base,
                 quote = quote,
-                rate = snapshot.rate,
-                deltaPct = snapshot.deltaPct,
-                date = snapshot.date,
+                rate = latest.rate,
+                deltaPct = dailyDelta?.takeIf { it.isFinite() },
+                date = latest.date,
+                weekDeltaPct = weeklyDelta?.takeIf { it.isFinite() },
+                series = observations.map { RatePoint(date = it.date, rate = it.rate) },
             )
         }
 }

@@ -3,6 +3,7 @@ package uk.org.tomek.pairwise.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
@@ -45,21 +46,36 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
+import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.ui.format.AppLocale
 import uk.org.tomek.pairwise.ui.format.formatConverted
 import uk.org.tomek.pairwise.ui.format.formatDelta
 import uk.org.tomek.pairwise.ui.format.formatRate
 
-private val WIDGET_BACKGROUND = ColorProvider(androidx.compose.ui.graphics.Color(0x5C000000))
-private val WIDGET_TEXT = ColorProvider(androidx.compose.ui.graphics.Color.White)
-
-/** Glance state keys written by the worker/configuration and observed by the composition. */
-internal val WIDGET_PAIR_KEY = stringPreferencesKey("widget_pair")
+/** Glance state written by the worker/configuration and observed by the composition. */
+internal val WIDGET_SETTINGS_KEY = stringPreferencesKey("widget_settings")
 internal val WIDGET_SNAPSHOT_KEY = stringPreferencesKey("widget_snapshot")
+
+internal class WidgetSparklineCache {
+    private var key: String? = null
+    private var bitmap: Bitmap? = null
+
+    fun bitmap(points: List<RatePoint>, density: Float, palette: WidgetPalette): Bitmap? {
+        val nextKey = points.joinToString(separator = ",") { "${it.date}=${it.rate}" } +
+            palette.hashCode() +
+            density
+        if (nextKey != key) {
+            key = nextKey
+            bitmap = WidgetSparkline.render(points, density, palette)
+        }
+        return bitmap
+    }
+}
 
 /**
  * Compose against the host's actual size so a 1x1 cell is not forced into a larger
- * pre-bundled bucket. The layout switches between compact, square, and wide arrangements.
+ * pre-bundled bucket. Small cells use the mini layout; everything else uses the regular
+ * layout with the optional seven-day sparkline.
  */
 class PairwiseWidget : GlanceAppWidget() {
 
@@ -67,35 +83,37 @@ class PairwiseWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        val initialPair = WidgetPreferences.load(context, appWidgetId)
-        val initialSnapshot = WidgetSnapshotCache.load(context, initialPair)
+        val initialSettings = WidgetPreferences.loadSettings(context, appWidgetId)
+        val initialSnapshot = WidgetSnapshotCache.load(context, initialSettings.pair)
         // Read the app's locale outside the composition; the value is fixed for this render.
         val language = context.resources.configuration.locales[0].language
         val locale = AppLocale.of(language)
+        val sparklineCache = WidgetSparklineCache()
 
         provideContent {
-            // Pair and snapshot are both state so an active session follows a reconfiguration
-            // even though Glance does not restart provideGlance while it is running.
+            // Settings and snapshot are both state so an active session follows a
+            // reconfiguration even though Glance does not restart provideGlance.
             val state = currentState<Preferences>()
-            val pair = state[WIDGET_PAIR_KEY]
-                ?.let(WidgetPreferences::parsePair)
-                ?: initialPair
+            val settings = state[WIDGET_SETTINGS_KEY]
+                ?.let(WidgetPreferences::parseSettings)
+                ?: initialSettings
             val liveSnapshot = state[WIDGET_SNAPSHOT_KEY]
-                ?.let { stored -> WidgetSnapshotCache.decode(pair, stored) }
-                ?: if (pair == initialPair) {
+                ?.let { stored -> WidgetSnapshotCache.decode(settings.pair, stored) }
+                ?: if (settings.pair == initialSettings.pair) {
                     initialSnapshot
                 } else {
-                    WidgetSnapshotCache.load(context, pair)
+                    WidgetSnapshotCache.load(context, settings.pair)
                 }
             // The widget module must not depend on the app module, so open the launcher activity
             // through the package manager instead of importing MainActivity.
-            val launchIntent = WidgetDeepLink.launchIntent(context, pair)
+            val launchIntent = WidgetDeepLink.launchIntent(context, settings.pair)
             PairwiseWidgetContent(
                 context = context,
-                pair = pair,
+                settings = settings,
                 snapshot = liveSnapshot,
                 locale = locale,
                 launchIntent = launchIntent,
+                sparklineCache = sparklineCache,
             )
         }
     }
@@ -112,42 +130,39 @@ class PairwiseWidget : GlanceAppWidget() {
 @Composable
 internal fun PairwiseWidgetContent(
     context: Context,
-    pair: CurrencyPair,
+    settings: WidgetSettings,
     snapshot: PairSnapshot?,
     locale: AppLocale,
     launchIntent: Intent?,
+    sparklineCache: WidgetSparklineCache = WidgetSparklineCache(),
 ) {
-    val width = LocalSize.current.width
-    val isMedium = width >= 200.dp
-    // A 1x1 cell is roughly 80dp wide on a phone grid. It needs its own compact step:
-    // the regular 30dp flags and 24sp rate do not fit there.
-    val isCompact = width < 120.dp
+    val size = LocalSize.current
+    val width = size.width
+    val height = size.height
+    // A 1x1 cell is roughly 80dp square on a phone grid. Both axes must be small so a wide
+    // but short cell never collapses into the mini layout.
+    val isMini = width < 120.dp && height < 120.dp
+    val palette = settings.palette(context)
+    val pair = settings.pair
     val rate = snapshot?.rate?.let { formatRate(it, locale) } ?: "—"
-    val delta = snapshot?.deltaPct?.let { formatDelta(it, locale) } ?: "—"
-    // Preserve the normal precision where it fits; only shorten unusually long values rather
-    // than shrinking every compact rate.
+    val useWeekChange = !isMini && settings.showWeekChange
+    val deltaPct = if (useWeekChange) snapshot?.weekDeltaPct else snapshot?.deltaPct
+    val delta = formatDelta(deltaPct, locale)
     val compactRate = when {
         rate.length <= 9 -> rate
-        snapshot != null -> formatConverted(snapshot.rate, locale)
+        snapshot != null && !isMini -> formatConverted(snapshot.rate, locale)
         else -> rate
     }
-    val rateFontSize = when {
-        isMedium -> 31
-        isCompact -> 14
-        width < 160.dp -> 24
-        else -> 27
+    val cornerRadius = if (isMini) 12.dp else 18.dp
+    val outerPadding = if (isMini) 1.dp else 2.dp
+    val horizontalPadding = if (isMini) 4.dp else 8.dp
+    val verticalPadding = if (isMini) 4.dp else 8.dp
+    val deltaLabel = when {
+        useWeekChange -> context.getString(R.string.widget_window_week)
+        else -> context.getString(R.string.widget_window_day)
     }
-    val deltaFontSize = if (isCompact) 9 else 13
-    val compactRateFontSize = when {
-        compactRate.length >= 10 -> 10
-        else -> 11
-    }
-    val outerPadding = if (isCompact) 3.dp else 6.dp
-    val horizontalPadding = if (isCompact) 4.dp else 10.dp
-    val verticalPadding = if (isCompact) 3.dp else 8.dp
-    val cornerRadius = if (isCompact) 12.dp else 20.dp
     val accessibilityLabel = context.getString(
-        R.string.widget_a11y,
+        if (useWeekChange) R.string.widget_a11y_week else R.string.widget_a11y,
         pair.base,
         rate,
         pair.quote,
@@ -157,43 +172,53 @@ internal fun PairwiseWidgetContent(
     val cardModifier = GlanceModifier
         .fillMaxSize()
         .padding(outerPadding)
-        .background(WIDGET_BACKGROUND)
+        .background(ColorProvider(palette.line))
         .cornerRadius(cornerRadius)
         .semantics { contentDescription = accessibilityLabel }
     val clickableModifier = launchIntent?.let {
         cardModifier.clickable(actionStartActivity(it))
     } ?: cardModifier
 
-    Box(
-        modifier = clickableModifier.padding(
-            horizontal = horizontalPadding,
-            vertical = verticalPadding,
-        ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            when {
-                isMedium -> MediumContent(
-                    pair = pair,
-                    rate = rate,
-                    delta = delta,
-                    rateFontSize = rateFontSize,
-                    deltaFontSize = deltaFontSize,
-                )
-
-                isCompact -> CompactContent(
+    Box(modifier = clickableModifier) {
+        Box(
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .padding(1.dp)
+                .background(ColorProvider(palette.surface))
+                .cornerRadius(cornerRadius - 1.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isMini) {
+                MiniContent(
                     pair = pair,
                     rate = compactRate,
                     delta = delta,
-                    rateFontSize = compactRateFontSize,
+                    deltaPct = deltaPct,
+                    palette = palette,
+                    horizontalPadding = horizontalPadding,
+                    verticalPadding = verticalPadding,
                 )
-
-                else -> SmallContent(
+            } else {
+                val sparkline = if (height >= 110.dp) {
+                    sparklineCache.bitmap(
+                        points = snapshot?.series.orEmpty(),
+                        density = context.resources.displayMetrics.density,
+                        palette = palette,
+                    )
+                } else {
+                    null
+                }
+                RegularContent(
                     pair = pair,
-                    rate = rate,
+                    rate = compactRate,
+                    rateFontSize = if (compactRate.length > 6) 20f else 26f,
                     delta = delta,
-                    rateFontSize = rateFontSize,
-                    deltaFontSize = deltaFontSize,
+                    deltaPct = deltaPct,
+                    deltaLabel = deltaLabel,
+                    palette = palette,
+                    sparkline = sparkline,
+                    horizontalPadding = horizontalPadding,
+                    verticalPadding = verticalPadding,
                 )
             }
         }
@@ -201,87 +226,163 @@ internal fun PairwiseWidgetContent(
 }
 
 @Composable
-internal fun CompactContent(pair: CurrencyPair, rate: String, delta: String, rateFontSize: Int) {
-    FlagRow(
-        pair = pair,
-        flagWidth = 20.dp,
-        flagHeight = 16.dp,
-    )
-    Spacer(GlanceModifier.height(4.dp))
-    RateText(rate = rate, fontSize = rateFontSize)
-    Spacer(GlanceModifier.height(1.dp))
-    DeltaText(delta = delta, fontSize = 9)
-}
-
-@Composable
-internal fun SmallContent(pair: CurrencyPair, rate: String, delta: String, rateFontSize: Int, deltaFontSize: Int) {
-    FlagRow(pair)
-    Spacer(GlanceModifier.height(7.dp))
-    RateText(rate = rate, fontSize = rateFontSize)
-    Spacer(GlanceModifier.height(1.dp))
-    DeltaText(delta = delta, fontSize = deltaFontSize)
-}
-
-@Composable
-internal fun MediumContent(pair: CurrencyPair, rate: String, delta: String, rateFontSize: Int, deltaFontSize: Int) {
-    Row(
-        modifier = GlanceModifier.fillMaxWidth(),
+internal fun MiniContent(
+    pair: CurrencyPair,
+    rate: String,
+    delta: String,
+    deltaPct: Double?,
+    palette: WidgetPalette,
+    horizontalPadding: Dp = 4.dp,
+    verticalPadding: Dp = 4.dp,
+) {
+    Column(
+        modifier = GlanceModifier.padding(horizontal = horizontalPadding, vertical = verticalPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FlagRow(pair)
-        Spacer(GlanceModifier.width(14.dp))
-        Column(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalAlignment = Alignment.Start,
-        ) {
-            RateText(rate = rate, fontSize = rateFontSize)
-            Spacer(GlanceModifier.height(1.dp))
-            DeltaText(delta = delta, fontSize = deltaFontSize)
+        FlagRow(pair = pair, flagWidth = 14.dp, flagHeight = 10.dp, gap = 3.dp, flagRadius = 3.dp)
+        Spacer(GlanceModifier.height(4.dp))
+        RateText(rate = rate, fontSize = 10.5f, color = ColorProvider(palette.ink))
+        Spacer(GlanceModifier.height(1.dp))
+        DeltaText(delta = delta, deltaPct = deltaPct, fontSize = 8.5f, palette = palette)
+    }
+}
+
+@Composable
+internal fun RegularContent(
+    pair: CurrencyPair,
+    rate: String,
+    rateFontSize: Float,
+    delta: String,
+    deltaPct: Double?,
+    deltaLabel: String,
+    palette: WidgetPalette,
+    sparkline: Bitmap?,
+    horizontalPadding: Dp = 8.dp,
+    verticalPadding: Dp = 8.dp,
+) {
+    Column(
+        modifier = GlanceModifier
+            .fillMaxSize()
+            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(verticalAlignment = Alignment.Top) {
+            Row(
+                modifier = GlanceModifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.Start,
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    FlagRow(pair = pair)
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(
+                        text = "${pair.base}/${pair.quote}",
+                        style = TextStyle(
+                            color = ColorProvider(palette.soft),
+                            fontSize = 8.5f.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Start,
+                        ),
+                        maxLines = 1,
+                    )
+                }
+                Spacer(GlanceModifier.defaultWeight())
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    DeltaText(delta = delta, deltaPct = deltaPct, fontSize = 10.5f, palette = palette)
+                    Spacer(GlanceModifier.height(1.dp))
+                    Text(
+                        text = deltaLabel,
+                        style = TextStyle(
+                            color = ColorProvider(palette.soft),
+                            fontSize = 8.5f.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.End,
+                        ),
+                        maxLines = 1,
+                    )
+                }
+            }
+            Spacer(GlanceModifier.height(3.dp))
+            RateText(
+                rate = rate,
+                fontSize = rateFontSize,
+                color = ColorProvider(palette.ink),
+                textAlign = TextAlign.Start,
+            )
+        }
+        Spacer(GlanceModifier.defaultWeight())
+        if (sparkline != null) {
+            Image(
+                provider = ImageProvider(sparkline),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = GlanceModifier.fillMaxWidth().height(24.dp),
+            )
         }
     }
 }
 
 @Composable
-internal fun FlagRow(pair: CurrencyPair, flagWidth: Dp = 24.dp, flagHeight: Dp = 20.dp, gap: Dp = 4.dp) {
+internal fun FlagRow(
+    pair: CurrencyPair,
+    flagWidth: Dp = 21.dp,
+    flagHeight: Dp = 16.dp,
+    gap: Dp = 4.dp,
+    flagRadius: Dp = 4.dp,
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Flag(code = pair.base, width = flagWidth, height = flagHeight)
+        Flag(code = pair.base, width = flagWidth, height = flagHeight, radius = flagRadius)
         Spacer(GlanceModifier.width(gap))
-        Flag(code = pair.quote, width = flagWidth, height = flagHeight)
+        Flag(code = pair.quote, width = flagWidth, height = flagHeight, radius = flagRadius)
     }
 }
 
 @Composable
-internal fun Flag(code: String, width: Dp, height: Dp) {
+internal fun Flag(code: String, width: Dp, height: Dp, radius: Dp = 4.dp) {
     Image(
         provider = ImageProvider(WidgetFlags.resourceFor(code)),
         // The root card carries one complete description for accessibility.
         contentDescription = null,
-        contentScale = ContentScale.Fit,
-        modifier = GlanceModifier.width(width).height(height).cornerRadius(3.dp),
+        contentScale = ContentScale.Crop,
+        modifier = GlanceModifier.width(width).height(height).cornerRadius(radius),
     )
 }
 
 @Composable
-internal fun RateText(rate: String, fontSize: Int) {
+internal fun RateText(rate: String, fontSize: Float, color: ColorProvider, textAlign: TextAlign = TextAlign.Center) {
     Text(
         text = rate,
         style = TextStyle(
-            color = WIDGET_TEXT,
+            color = color,
             fontSize = fontSize.sp,
             fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Medium,
+            textAlign = textAlign,
         ),
         maxLines = 1,
     )
 }
 
 @Composable
-internal fun DeltaText(delta: String, fontSize: Int) {
+internal fun DeltaText(delta: String, deltaPct: Double?, fontSize: Float, palette: WidgetPalette) {
+    val color = when {
+        deltaPct == null -> palette.soft
+        deltaPct > 0.0005 -> palette.up
+        deltaPct < -0.0005 -> palette.down
+        else -> palette.soft
+    }
     Text(
         text = delta,
         style = TextStyle(
-            color = WIDGET_TEXT,
+            color = ColorProvider(color),
             fontSize = fontSize.sp,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Medium,

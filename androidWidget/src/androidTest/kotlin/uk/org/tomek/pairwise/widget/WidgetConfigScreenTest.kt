@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -20,13 +21,13 @@ class WidgetConfigScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun saveReturnsTheSelectedPair() {
-        var saved: CurrencyPair? = null
+    fun saveReturnsTheSelectedPairAndAppearance() {
+        var saved: WidgetSettings? = null
 
         composeRule.setContent {
             PairwiseTheme {
                 WidgetConfigScreen(
-                    initialPair = CurrencyPair("EUR", "CHF"),
+                    initialSettings = WidgetSettings(pair = CurrencyPair("EUR", "CHF")),
                     currencies = WidgetCurrencies.all,
                     onCancel = {},
                     onSave = { saved = it },
@@ -36,19 +37,30 @@ class WidgetConfigScreenTest {
 
         composeRule.onNodeWithTag(WidgetTestTags.FROM_PICKER).performClick()
         composeRule.onNodeWithTag(WidgetTestTags.currency("GBP")).performClick()
+        composeRule.onNodeWithTag(WidgetTestTags.SURFACE_SOLID).performClick()
+        composeRule.onNodeWithTag(WidgetTestTags.theme(WidgetTheme.Dark.name)).performClick()
+        composeRule.onNodeWithTag(WidgetTestTags.WEEK_CHANGE).performClick()
         composeRule.onNodeWithTag(WidgetTestTags.SAVE).performClick()
 
-        assertEquals(CurrencyPair("GBP", "CHF"), saved)
+        assertEquals(
+            WidgetSettings(
+                pair = CurrencyPair("GBP", "CHF"),
+                surface = WidgetSurface.Solid,
+                theme = WidgetTheme.Dark,
+                showWeekChange = true,
+            ),
+            saved,
+        )
     }
 
     @Test
     fun quoteSelectionIsSaved() {
-        var saved: CurrencyPair? = null
+        var saved: WidgetSettings? = null
 
         composeRule.setContent {
             PairwiseTheme {
                 WidgetConfigScreen(
-                    initialPair = CurrencyPair("EUR", "CHF"),
+                    initialSettings = WidgetSettings(pair = CurrencyPair("EUR", "CHF")),
                     currencies = WidgetCurrencies.all,
                     onCancel = {},
                     onSave = { saved = it },
@@ -60,18 +72,39 @@ class WidgetConfigScreenTest {
         composeRule.onNodeWithTag(WidgetTestTags.currency("GBP")).performClick()
         composeRule.onNodeWithTag(WidgetTestTags.SAVE).performClick()
 
-        assertEquals(CurrencyPair("EUR", "GBP"), saved)
+        assertEquals(CurrencyPair("EUR", "GBP"), saved?.pair)
+    }
+
+    @Test
+    fun swapExchangesFromAndTo() {
+        var saved: WidgetSettings? = null
+
+        composeRule.setContent {
+            PairwiseTheme {
+                WidgetConfigScreen(
+                    initialSettings = WidgetSettings(pair = CurrencyPair("EUR", "CHF")),
+                    currencies = WidgetCurrencies.all,
+                    onCancel = {},
+                    onSave = { saved = it },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(WidgetTestTags.SWAP).performClick()
+        composeRule.onNodeWithTag(WidgetTestTags.SAVE).performClick()
+
+        assertEquals(CurrencyPair("CHF", "EUR"), saved?.pair)
     }
 
     @Test
     fun cancelDoesNotSave() {
         var cancelled = false
-        var saved: CurrencyPair? = null
+        var saved: WidgetSettings? = null
 
         composeRule.setContent {
             PairwiseTheme {
                 WidgetConfigScreen(
-                    initialPair = CurrencyPair("EUR", "CHF"),
+                    initialSettings = WidgetSettings(pair = CurrencyPair("EUR", "CHF")),
                     currencies = WidgetCurrencies.all,
                     onCancel = { cancelled = true },
                     onSave = { saved = it },
@@ -83,5 +116,30 @@ class WidgetConfigScreenTest {
 
         assertTrue(cancelled)
         assertEquals(null, saved)
+    }
+
+    @Test
+    fun miniWidgetHidesWeekChangeControl() {
+        var saved: WidgetSettings? = null
+
+        composeRule.setContent {
+            PairwiseTheme {
+                WidgetConfigScreen(
+                    initialSettings = WidgetSettings(
+                        pair = CurrencyPair("EUR", "CHF"),
+                        showWeekChange = true,
+                    ),
+                    currencies = WidgetCurrencies.all,
+                    allowWeekChange = false,
+                    onCancel = {},
+                    onSave = { saved = it },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(WidgetTestTags.WEEK_CHANGE).assertDoesNotExist()
+        composeRule.onNodeWithTag(WidgetTestTags.SAVE).performClick()
+
+        assertFalse(saved?.showWeekChange ?: true)
     }
 }

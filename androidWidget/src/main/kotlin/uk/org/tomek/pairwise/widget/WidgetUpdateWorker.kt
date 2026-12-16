@@ -38,7 +38,7 @@ class WidgetUpdateWorker(appContext: Context, params: WorkerParameters) : Corout
         val pairs = glanceIds.mapNotNull { glanceId ->
             runCatching { manager.getAppWidgetId(glanceId) }.getOrNull()
         }.map { appWidgetId ->
-            WidgetPreferences.load(context, appWidgetId)
+            WidgetPreferences.loadSettings(context, appWidgetId).pair
         }.distinct()
 
         val nowMillis = Clock.System.now().toEpochMilliseconds()
@@ -74,10 +74,10 @@ class WidgetUpdateWorker(appContext: Context, params: WorkerParameters) : Corout
         for (glanceId in glanceIds) {
             val appWidgetId = runCatching { manager.getAppWidgetId(glanceId) }.getOrNull()
                 ?: continue
-            val pair = WidgetPreferences.load(context, appWidgetId)
-            val cached = snapshots[pair]
+            val settings = WidgetPreferences.loadSettings(context, appWidgetId)
+            val cached = snapshots[settings.pair]
             updateAppWidgetState(context, glanceId) { preferences ->
-                preferences[WIDGET_PAIR_KEY] = WidgetPreferences.encodePair(pair)
+                preferences[WIDGET_SETTINGS_KEY] = WidgetPreferences.encodeSettings(settings)
                 if (cached != null) {
                     preferences[WIDGET_SNAPSHOT_KEY] = WidgetSnapshotCache.encode(
                         cached.snapshot,

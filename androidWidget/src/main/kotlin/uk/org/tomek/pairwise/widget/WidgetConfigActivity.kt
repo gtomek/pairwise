@@ -6,8 +6,10 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
+
+/** Roughly the smallest 2×2 cell; anything smaller uses the mini widget layout. */
+internal const val LARGE_WIDGET_DP = 120
 
 /**
  * Launcher-hosted configuration for one widget instance.
@@ -34,27 +36,44 @@ class WidgetConfigActivity : ComponentActivity() {
             return
         }
 
-        val initialPair = WidgetPreferences.load(this, appWidgetId)
+        val initialSettings = WidgetPreferences.loadSettings(this, appWidgetId)
+        val allowWeekChange = isLargeWidget(appWidgetId)
 
         setContent {
             PairwiseTheme {
                 WidgetConfigScreen(
-                    initialPair = initialPair,
+                    initialSettings = initialSettings,
                     currencies = uk.org.tomek.pairwise.domain.model.WidgetCurrencies.all,
+                    allowWeekChange = allowWeekChange,
                     onCancel = { finish() },
-                    onSave = ::savePair,
+                    onSave = ::saveSettings,
                 )
             }
         }
     }
 
     /**
+     * A widget configured at 1×1 must not offer the seven-day option. Launchers that report
+     * the cell size in the configuration options let us hide it; when no size is reported we
+     * keep the option available because the widget can still be resized to a larger cell.
+     */
+    private fun isLargeWidget(appWidgetId: Int): Boolean {
+        val options = intent?.getBundleExtra(AppWidgetManager.EXTRA_APPWIDGET_OPTIONS)
+            ?: AppWidgetManager.getInstance(this).getAppWidgetOptions(appWidgetId)
+            ?: return true
+        // AppWidgetManager reports these dimensions in dp, not pixels.
+        val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+        return allowsWeekChange(widthDp, heightDp)
+    }
+
+    /**
      * Saving is intentionally synchronous. The widget module updates Glance state and the
      * widget itself in a process-scoped coroutine, while WorkManager owns the network refresh.
      */
-    private fun savePair(pair: CurrencyPair) {
-        WidgetPreferences.save(this, appWidgetId, pair)
-        WidgetRefreshScheduler.onWidgetConfigured(this, appWidgetId, pair)
+    private fun saveSettings(settings: WidgetSettings) {
+        WidgetPreferences.save(this, appWidgetId, settings)
+        WidgetRefreshScheduler.onWidgetConfigured(this, appWidgetId, settings)
 
         setResult(Activity.RESULT_OK, resultIntent())
         finish()
@@ -64,4 +83,14 @@ class WidgetConfigActivity : ComponentActivity() {
         AppWidgetManager.EXTRA_APPWIDGET_ID,
         appWidgetId,
     )
+}
+
+/**
+ * A widget configured at 1×1 must not offer the seven-day option. Launchers that report the
+ * cell size in the configuration options let us hide it; when no size is reported (or only
+ * one axis is supplied), keep the option available because the widget can be resized.
+ */
+internal fun allowsWeekChange(widthDp: Int, heightDp: Int): Boolean {
+    if (widthDp <= 0 || heightDp <= 0) return true
+    return widthDp >= LARGE_WIDGET_DP || heightDp >= LARGE_WIDGET_DP
 }
