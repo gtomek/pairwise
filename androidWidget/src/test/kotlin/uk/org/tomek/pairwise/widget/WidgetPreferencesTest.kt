@@ -7,6 +7,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
+import uk.org.tomek.pairwise.persistence.SharedPreferencesStore
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -98,6 +99,39 @@ class WidgetPreferencesTest {
         assertEquals(settings.pair, WidgetPreferences.load(context, id))
 
         WidgetPreferences.clear(context, id)
+        assertEquals(WidgetSettings(), WidgetPreferences.loadSettings(context, id))
+    }
+
+    @Test
+    fun legacyStoredPairIsLoadedAndMigratedOnSave() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val id = 7
+        val store = SharedPreferencesStore(context)
+        store.putString("widget.pair.$id", "GBP/JPY")
+
+        // The pre-redesign key holds only the pair; appearance falls back to the defaults
+        // instead of resetting the widget to the default pair.
+        assertEquals(
+            WidgetSettings(pair = CurrencyPair("GBP", "JPY")),
+            WidgetPreferences.loadSettings(context, id),
+        )
+        assertEquals(CurrencyPair("GBP", "JPY"), WidgetPreferences.load(context, id))
+
+        val migrated = WidgetSettings(
+            pair = CurrencyPair("EUR", "USD"),
+            surface = WidgetSurface.Solid,
+            theme = WidgetTheme.Light,
+            showWeekChange = true,
+        )
+        WidgetPreferences.save(context, id, migrated)
+
+        assertEquals(migrated, WidgetPreferences.loadSettings(context, id))
+        assertNull(store.getString("widget.pair.$id"))
+
+        store.putString("widget.pair.$id", "GBP/JPY")
+        WidgetPreferences.clear(context, id)
+        assertNull(store.getString("widget.settings.$id"))
+        assertNull(store.getString("widget.pair.$id"))
         assertEquals(WidgetSettings(), WidgetPreferences.loadSettings(context, id))
     }
 

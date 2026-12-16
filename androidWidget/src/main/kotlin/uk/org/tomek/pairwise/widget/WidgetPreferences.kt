@@ -15,6 +15,7 @@ import uk.org.tomek.pairwise.persistence.SharedPreferencesStore
 internal object WidgetPreferences {
 
     private const val KEY_PREFIX = "widget.settings."
+    private const val LEGACY_KEY_PREFIX = "widget.pair."
     private const val PAIR_SEPARATOR = "/"
     private const val FIELD_SEPARATOR = "|"
     private const val FIELD_COUNT = 4
@@ -23,16 +24,26 @@ internal object WidgetPreferences {
     fun load(context: Context, appWidgetId: Int): CurrencyPair = loadSettings(context, appWidgetId).pair
 
     fun loadSettings(context: Context, appWidgetId: Int): WidgetSettings {
-        val stored = store(context).getString(KEY_PREFIX + appWidgetId)
-        return stored?.let(::parseSettings) ?: WidgetSettings()
+        val keyStore = store(context)
+        val current = keyStore.getString(KEY_PREFIX + appWidgetId)?.let(::parseSettings)
+        if (current != null) return current
+        // Widgets placed before appearance settings existed stored only the pair, under the
+        // legacy key. Reading it keeps those widgets on their chosen pair across the upgrade;
+        // the next save rewrites the value under the current key and removes the legacy one.
+        val legacy = keyStore.getString(LEGACY_KEY_PREFIX + appWidgetId)?.let(::parseSettings)
+        return legacy ?: WidgetSettings()
     }
 
     fun save(context: Context, appWidgetId: Int, settings: WidgetSettings) {
-        store(context).putString(KEY_PREFIX + appWidgetId, encodeSettings(settings))
+        val keyStore = store(context)
+        keyStore.putString(KEY_PREFIX + appWidgetId, encodeSettings(settings))
+        keyStore.remove(LEGACY_KEY_PREFIX + appWidgetId)
     }
 
     fun clear(context: Context, appWidgetId: Int) {
-        store(context).remove(KEY_PREFIX + appWidgetId)
+        val keyStore = store(context)
+        keyStore.remove(KEY_PREFIX + appWidgetId)
+        keyStore.remove(LEGACY_KEY_PREFIX + appWidgetId)
     }
 
     internal fun encodePair(pair: CurrencyPair): String {

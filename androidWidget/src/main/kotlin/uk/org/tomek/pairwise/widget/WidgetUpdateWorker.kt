@@ -78,6 +78,7 @@ class WidgetUpdateWorker(appContext: Context, params: WorkerParameters) : Corout
             val cached = snapshots[settings.pair]
             updateAppWidgetState(context, glanceId) { preferences ->
                 preferences[WIDGET_SETTINGS_KEY] = WidgetPreferences.encodeSettings(settings)
+                preferences.remove(WIDGET_LEGACY_PAIR_KEY)
                 if (cached != null) {
                     preferences[WIDGET_SNAPSHOT_KEY] = WidgetSnapshotCache.encode(
                         cached.snapshot,

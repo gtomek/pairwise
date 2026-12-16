@@ -2,10 +2,13 @@ package uk.org.tomek.pairwise.widget
 
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.preferencesOf
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
 import androidx.glance.testing.unit.hasText
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.datetime.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -56,6 +59,51 @@ class PairwiseWidgetContentTest {
         onNode(hasText("+0.75%")).assertDoesNotExist()
         onNode(hasText("GBP/CHF")).assertDoesNotExist()
         onNode(hasText("7D")).assertDoesNotExist()
+    }
+
+    @Test
+    fun narrowTallWidgetUsesMiniLayout() = runGlanceAppWidgetUnitTest {
+        setContext(ApplicationProvider.getApplicationContext())
+        setAppWidgetSize(DpSize(width = 80.dp, height = 160.dp))
+
+        provideComposable {
+            PairwiseWidgetContent(
+                context = ApplicationProvider.getApplicationContext(),
+                settings = WidgetSettings(
+                    pair = pair,
+                    showWeekChange = true,
+                ),
+                snapshot = snapshot,
+                locale = AppLocale.English,
+                launchIntent = null,
+            )
+        }
+
+        onNode(hasText("1.2345")).assert(hasText("1.2345"))
+        onNode(hasText("+0.25%")).assert(hasText("+0.25%"))
+        onNode(hasText("+0.75%")).assertDoesNotExist()
+        onNode(hasText("GBP/CHF")).assertDoesNotExist()
+        onNode(hasText("7D")).assertDoesNotExist()
+    }
+
+    @Test
+    fun legacyGlancePairKeyProvidesSettingsUntilNewKeyIsWritten() {
+        val legacyOnly = preferencesOf(WIDGET_LEGACY_PAIR_KEY to "GBP/CHF")
+
+        assertEquals(WidgetSettings(pair = pair), legacyOnly.settingsOrNull())
+
+        val migrated = WidgetSettings(
+            pair = CurrencyPair("EUR", "USD"),
+            surface = WidgetSurface.Solid,
+            showWeekChange = true,
+        )
+        val bothKeys = preferencesOf(
+            WIDGET_LEGACY_PAIR_KEY to "GBP/CHF",
+            WIDGET_SETTINGS_KEY to WidgetPreferences.encodeSettings(migrated),
+        )
+
+        assertEquals(migrated, bothKeys.settingsOrNull())
+        assertNull(preferencesOf().settingsOrNull())
     }
 
     @Test

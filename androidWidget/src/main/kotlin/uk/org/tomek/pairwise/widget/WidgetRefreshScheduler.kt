@@ -39,6 +39,7 @@ object WidgetRefreshScheduler {
                 val glanceId = GlanceAppWidgetManager(appContext).getGlanceIdBy(appWidgetId)
                 updateAppWidgetState(appContext, glanceId) { preferences ->
                     preferences[WIDGET_SETTINGS_KEY] = WidgetPreferences.encodeSettings(settings)
+                    preferences.remove(WIDGET_LEGACY_PAIR_KEY)
                 }
                 PairwiseWidget().update(appContext, glanceId)
             }.onFailure { error ->

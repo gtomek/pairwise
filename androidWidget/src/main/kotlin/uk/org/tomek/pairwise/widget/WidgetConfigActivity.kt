@@ -3,6 +3,7 @@ package uk.org.tomek.pairwise.widget
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -53,18 +54,24 @@ class WidgetConfigActivity : ComponentActivity() {
     }
 
     /**
-     * A widget configured at 1×1 must not offer the seven-day option. Launchers that report
-     * the cell size in the configuration options let us hide it; when no size is reported we
-     * keep the option available because the widget can still be resized to a larger cell.
+     * A widget configured narrow (the mini layout) must not offer the seven-day option.
+     * Launchers that report the cell size in the configuration options let us hide it; when
+     * no size is reported we keep the option available because the widget can still be
+     * resized to a wider cell.
+     *
+     * The width bound depends on orientation: in portrait the widget width is the lower
+     * width bound, in landscape it is the upper one. AppWidgetManager reports dimensions
+     * in dp, not pixels.
      */
     private fun isLargeWidget(appWidgetId: Int): Boolean {
         val options = intent?.getBundleExtra(AppWidgetManager.EXTRA_APPWIDGET_OPTIONS)
             ?: AppWidgetManager.getInstance(this).getAppWidgetOptions(appWidgetId)
             ?: return true
-        // AppWidgetManager reports these dimensions in dp, not pixels.
-        val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
-        return allowsWeekChange(widthDp, heightDp)
+        return allowsWeekChangeForOptions(
+            portrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT,
+            minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0),
+            maxWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0),
+        )
     }
 
     /**
@@ -86,11 +93,17 @@ class WidgetConfigActivity : ComponentActivity() {
 }
 
 /**
- * A widget configured at 1×1 must not offer the seven-day option. Launchers that report the
- * cell size in the configuration options let us hide it; when no size is reported (or only
- * one axis is supplied), keep the option available because the widget can be resized.
+ * The mini layout is selected by width alone (see `PairwiseWidgetContent`), so the
+ * seven-day option is offered exactly when the widget is wide enough for the regular
+ * layout. A missing width (0) keeps the option available because the widget is resizable.
  */
-internal fun allowsWeekChange(widthDp: Int, heightDp: Int): Boolean {
-    if (widthDp <= 0 || heightDp <= 0) return true
-    return widthDp >= LARGE_WIDGET_DP || heightDp >= LARGE_WIDGET_DP
+internal fun allowsWeekChange(widthDp: Int): Boolean {
+    if (widthDp <= 0) return true
+    return widthDp >= LARGE_WIDGET_DP
+}
+
+/** Picks the width bound that describes the widget in the current orientation. */
+internal fun allowsWeekChangeForOptions(portrait: Boolean, minWidthDp: Int, maxWidthDp: Int): Boolean {
+    val widthDp = if (portrait) minWidthDp else maxWidthDp
+    return allowsWeekChange(widthDp)
 }

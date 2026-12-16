@@ -56,6 +56,17 @@ import uk.org.tomek.pairwise.ui.format.formatRate
 internal val WIDGET_SETTINGS_KEY = stringPreferencesKey("widget_settings")
 internal val WIDGET_SNAPSHOT_KEY = stringPreferencesKey("widget_snapshot")
 
+/** Pair-only state written before full widget settings existed; read as a fallback. */
+internal val WIDGET_LEGACY_PAIR_KEY = stringPreferencesKey("widget_pair")
+
+/**
+ * Settings from Glance state, falling back to the legacy pair-only key so a session started
+ * before the upgrade keeps its pair until the worker writes the new key.
+ */
+internal fun Preferences.settingsOrNull(): WidgetSettings? =
+    this[WIDGET_SETTINGS_KEY]?.let(WidgetPreferences::parseSettings)
+        ?: this[WIDGET_LEGACY_PAIR_KEY]?.let(WidgetPreferences::parseSettings)
+
 internal class WidgetSparklineCache {
     private var key: String? = null
     private var bitmap: Bitmap? = null
@@ -94,9 +105,7 @@ class PairwiseWidget : GlanceAppWidget() {
             // Settings and snapshot are both state so an active session follows a
             // reconfiguration even though Glance does not restart provideGlance.
             val state = currentState<Preferences>()
-            val settings = state[WIDGET_SETTINGS_KEY]
-                ?.let(WidgetPreferences::parseSettings)
-                ?: initialSettings
+            val settings = state.settingsOrNull() ?: initialSettings
             val liveSnapshot = state[WIDGET_SNAPSHOT_KEY]
                 ?.let { stored -> WidgetSnapshotCache.decode(settings.pair, stored) }
                 ?: if (settings.pair == initialSettings.pair) {
@@ -139,9 +148,9 @@ internal fun PairwiseWidgetContent(
     val size = LocalSize.current
     val width = size.width
     val height = size.height
-    // A 1x1 cell is roughly 80dp square on a phone grid. Both axes must be small so a wide
-    // but short cell never collapses into the mini layout.
-    val isMini = width < 120.dp && height < 120.dp
+    // The mini layout is selected by width alone: a narrow cell (including a tall 1×2
+    // placement) cannot fit the regular header and rate, while a short but wide cell can.
+    val isMini = width < 120.dp
     val palette = settings.palette(context)
     val pair = settings.pair
     val rate = snapshot?.rate?.let { formatRate(it, locale) } ?: "—"
@@ -150,7 +159,7 @@ internal fun PairwiseWidgetContent(
     val delta = formatDelta(deltaPct, locale)
     val compactRate = when {
         rate.length <= 9 -> rate
-        snapshot != null && !isMini -> formatConverted(snapshot.rate, locale)
+        snapshot != null -> formatConverted(snapshot.rate, locale)
         else -> rate
     }
     val cornerRadius = if (isMini) 12.dp else 18.dp
@@ -195,6 +204,7 @@ internal fun PairwiseWidgetContent(
                     delta = delta,
                     deltaPct = deltaPct,
                     palette = palette,
+                    rateFontSize = if (compactRate.length > 8) 8.5f else 10.5f,
                     horizontalPadding = horizontalPadding,
                     verticalPadding = verticalPadding,
                 )
@@ -232,6 +242,7 @@ internal fun MiniContent(
     delta: String,
     deltaPct: Double?,
     palette: WidgetPalette,
+    rateFontSize: Float = 10.5f,
     horizontalPadding: Dp = 4.dp,
     verticalPadding: Dp = 4.dp,
 ) {
@@ -242,7 +253,7 @@ internal fun MiniContent(
     ) {
         FlagRow(pair = pair, flagWidth = 14.dp, flagHeight = 10.dp, gap = 3.dp, flagRadius = 3.dp)
         Spacer(GlanceModifier.height(4.dp))
-        RateText(rate = rate, fontSize = 10.5f, color = ColorProvider(palette.ink))
+        RateText(rate = rate, fontSize = rateFontSize, color = ColorProvider(palette.ink))
         Spacer(GlanceModifier.height(1.dp))
         DeltaText(delta = delta, deltaPct = deltaPct, fontSize = 8.5f, palette = palette)
     }
