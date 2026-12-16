@@ -34,11 +34,11 @@ open-source, MIT-licensed Frankfurter API.
 
 ### Screenshots
 
-![Rates board](https://raw.githubusercontent.com/gtomek/pairwise/v0.1.5/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png)
+![Rates board](https://raw.githubusercontent.com/gtomek/pairwise/v0.1.6/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png)
 
-![Rate detail and chart](https://raw.githubusercontent.com/gtomek/pairwise/v0.1.5/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png)
+![Rate detail and chart](https://raw.githubusercontent.com/gtomek/pairwise/v0.1.6/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png)
 
-![Pair picker](https://raw.githubusercontent.com/gtomek/pairwise/v0.1.5/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png)
+![Pair picker](https://raw.githubusercontent.com/gtomek/pairwise/v0.1.6/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png)
 
 ### Why this app
 
@@ -66,7 +66,7 @@ app does not yet expose an API-server setting.
   I am the author.
 - [x] The upstream repository contains Fastlane metadata in
   `fastlane/metadata/android/en-US/`, including summary, description, icon,
-  screenshots and the changelog for version code 105.
+  screenshots and the changelog for version code 106.
 
 ### Docs
 
@@ -89,7 +89,7 @@ app does not yet expose an API-server setting.
 - [x] The metadata is valid YAML and uses LF line endings.
 - [x] No upstream descriptions, screenshots or images were added to this MR;
   those are provided by the upstream Fastlane metadata.
-- [x] Version 0.1.5 is tagged `v0.1.5`, and auto-update is enabled with
+- [x] Version 0.1.6 is tagged `v0.1.6`, and auto-update is enabled with
   `AutoUpdateMode: Version` and `UpdateCheckMode: Tags`.
 - [x] The upstream issue tracker and author contact information are provided.
 - [x] `AuthorName` is set.
@@ -127,5 +127,5 @@ app does not yet expose an API-server setting.
   `metadata/uk.org.tomek.pairwise.yml`.
 - Version 0.1.4 was a rebuild of 0.1.3 that disabled AGP's Play-only dependency
   metadata signing block, which `fdroid scanner` rejected in the upstream APK.
-  Version 0.1.5 keeps that recipe and adds Android `pairwise://` deep links.
-- The fdroiddata branch ends at the commit that updates the recipe to 0.1.5.
+  Version 0.1.5 added Android `pairwise://` deep links. Version 0.1.6 keeps that recipe and adds the system-aware dark theme with a remembered light/dark toggle.
+- The fdroiddata branch ends at the commit that updates the recipe to 0.1.6.

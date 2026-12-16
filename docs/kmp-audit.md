@@ -244,8 +244,8 @@ which still duplicates the same values but no longer does so unchecked.
 The root `verifyVersion` task fails if the semantic version is malformed, minor or patch exceeds
 the range supported by the Android formula, or the explicit `versionCode` and iOS marketing/build
 versions disagree. Normal CI runs the task, and the release workflow additionally requires the tag
-to equal `v$version`. The current `0.1.5` release therefore maps consistently to Android
-`versionCode=105` and iOS `CURRENT_PROJECT_VERSION=105`. Keeping `versionCode` literally in
+to equal `v$version`. The current `0.1.6` release therefore maps consistently to Android
+`versionCode=106` and iOS `CURRENT_PROJECT_VERSION=106`. Keeping `versionCode` literally in
 `gradle.properties` also lets F-Droid’s update checker read it without running Gradle. Desktop's
 documented leading-zero package mapping remains a separate platform exception.
 
