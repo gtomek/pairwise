@@ -185,8 +185,8 @@ internal fun PairwiseWidgetContent(
     }
     val cornerRadius = if (isMini) 12.dp else 18.dp
     val outerPadding = if (isMini) 1.dp else 2.dp
-    val horizontalPadding = if (isMini) 4.dp else 8.dp
-    val verticalPadding = if (isMini) 4.dp else 8.dp
+    val horizontalPadding = if (isMini) 2.dp else 8.dp
+    val verticalPadding = if (isMini) 2.dp else 8.dp
     val deltaLabel = when {
         useWeekChange -> context.getString(R.string.widget_window_week)
         else -> context.getString(R.string.widget_window_day)
@@ -225,7 +225,10 @@ internal fun PairwiseWidgetContent(
                     delta = delta,
                     deltaPct = deltaPct,
                     palette = palette,
-                    rateFontSize = if (compactRate.length > 8) 8.5f else 10.5f,
+                    flagWidth = miniFlagWidthDp(width.value).dp,
+                    flagHeight = miniFlagHeightDp(width.value).dp,
+                    rateFontSize = miniRateFontSize(width.value, compactRate.length),
+                    deltaFontSize = miniDeltaFontSize(width.value, delta.length),
                     horizontalPadding = horizontalPadding,
                     verticalPadding = verticalPadding,
                 )
@@ -275,20 +278,23 @@ internal fun MiniContent(
     delta: String,
     deltaPct: Double?,
     palette: WidgetPalette,
-    rateFontSize: Float = 10.5f,
-    horizontalPadding: Dp = 4.dp,
-    verticalPadding: Dp = 4.dp,
+    flagWidth: Dp = 21.dp,
+    flagHeight: Dp = 16.dp,
+    rateFontSize: Float = 16f,
+    deltaFontSize: Float = 11f,
+    horizontalPadding: Dp = 2.dp,
+    verticalPadding: Dp = 2.dp,
 ) {
     Column(
         modifier = GlanceModifier.padding(horizontal = horizontalPadding, vertical = verticalPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FlagRow(pair = pair, flagWidth = 14.dp, flagHeight = 10.dp, gap = 3.dp, flagRadius = 3.dp)
-        Spacer(GlanceModifier.height(4.dp))
+        FlagRow(pair = pair, flagWidth = flagWidth, flagHeight = flagHeight, gap = 4.dp, flagRadius = 4.dp)
+        Spacer(GlanceModifier.height(5.dp))
         RateText(rate = rate, fontSize = rateFontSize, color = ColorProvider(palette.ink))
-        Spacer(GlanceModifier.height(1.dp))
-        DeltaText(delta = delta, deltaPct = deltaPct, fontSize = 8.5f, palette = palette)
+        Spacer(GlanceModifier.height(2.dp))
+        DeltaText(delta = delta, deltaPct = deltaPct, fontSize = deltaFontSize, palette = palette)
     }
 }
 

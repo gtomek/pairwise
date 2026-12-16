@@ -72,6 +72,20 @@ private fun PairwiseWidgetContentMiniPreview() {
     )
 }
 
+/** The narrowest 1x1 launcher cell, where the mini sizes adapt to the width. */
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 57, heightDp = 102)
+@Composable
+private fun PairwiseWidgetContentNarrowMiniPreview() {
+    PairwiseWidgetContent(
+        context = LocalContext.current,
+        settings = WidgetSettings(pair = PreviewPair2),
+        snapshot = PreviewSnapshotPair2,
+        locale = AppLocale.English,
+        launchIntent = null,
+    )
+}
+
 /** The regular layout shows pair codes and the seven-day change option. */
 @OptIn(ExperimentalGlancePreviewApi::class)
 @Preview(widthDp = 250, heightDp = 160)
@@ -118,6 +132,7 @@ private fun MiniContentPreview() {
         palette = palette,
     )
 }
+
 
 @OptIn(ExperimentalGlancePreviewApi::class)
 @Preview(widthDp = 160, heightDp = 160)
