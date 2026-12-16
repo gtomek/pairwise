@@ -1,0 +1,1 @@
+Pairwise 0.1.6 updates the dark theme with the new authored palette and adds a moon button to the rates board for switching between light and dark. It follows the system theme by default; a manual choice is remembered across launches. System bars, the web launch screen and the iOS status bar follow the resolved theme.
