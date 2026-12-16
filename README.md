@@ -60,7 +60,7 @@
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/android-dark.png" width="210" alt="Android rates board in dark theme"></td>
-    <td align="center"><img src="docs/screenshots/android-convert.png" width="210" alt="Android converter showing 100 EUR equals 110.76 USD and a data table of daily closes"></td>
+    <td align="center"><img src="docs/screenshots/android-convert.png" width="210" alt="Android converter showing 100 EUR equals 107.48 USD and a data table of daily closes"></td>
   </tr>
   <tr>
     <td align="center"><sub>Dark theme</sub></td>

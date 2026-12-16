@@ -111,6 +111,7 @@ from a normal Chrome window driven over the DevTools protocol:
   --window-size=1440,900 --app=http://localhost:8080/ &
 ```
 
-Then capture with `Page.captureScreenshot` once the rates have loaded. If labels are missing,
+Then capture with `Page.captureScreenshot` once the rates have loaded, downscale the shot to
+1000 px wide (1440×867 viewport → 1000×602). If labels are missing,
 toggle `Emulation.setEmulatedMedia` `prefers-color-scheme` dark → light to force a full repaint
 before capturing.
