@@ -90,15 +90,15 @@
   <img src="docs/screenshots/desktop-rates.png" width="560" alt="Pairwise desktop app showing the rates board in a wide two-column layout">
 </p>
 
-**Home-screen widgets** — the wide Android widget and the iOS small and medium widgets:
+**Home-screen widgets** — the Android wide and mini widgets and the iOS small and medium widgets:
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/android-widget.png" width="210" alt="Android home screen with the wide Pairwise widget showing the EUR to CHF rate and daily change"></td>
-    <td align="center"><img src="docs/screenshots/ios-widget.png" width="210" alt="iOS home screen with small and medium Pairwise widgets showing the GBP to CHF rate and daily change"></td>
+    <td align="center"><img src="docs/screenshots/android-widget.png" width="210" alt="Android home screen with a wide dark Pairwise widget showing the CHF to PLN rate, stretched weekly chart and daily change, plus light and dark mini widgets"></td>
+    <td align="center"><img src="docs/screenshots/ios-widget.png" width="210" alt="iOS home screen with a medium dark Pairwise widget showing the GBP to PLN rate and weekly chart and a small light Pairwise widget showing the CHF to PLN rate"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Android widget</sub></td>
+    <td align="center"><sub>Android widgets</sub></td>
     <td align="center"><sub>iOS widgets</sub></td>
   </tr>
 </table>

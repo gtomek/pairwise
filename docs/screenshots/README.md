@@ -52,9 +52,11 @@ Then capture each screen with `adb exec-out screencap -p`:
 | `android-sheet.png` | Pair sheet open from the pair pill in the top bar |
 
 The home-screen widget shot (`android-widget.png`) is manual: long-press the home screen, add
-the Pairwise widget, pick a pair, resize it to the wide layout, and screencap the home screen.
-The 2×2+ layout shows the 7D sparkline automatically; enable the 7D change toggle in widget
-configuration to show the weekly delta instead of the previous-day default.
+the Pairwise widget, pick a pair and appearance, add two more configured as 1×1 mini widgets
+(one light and one dark), resize the wide one to the regular layout, and screencap the home
+screen. The 2×2+ layout shows the 7D sparkline stretched through the available space; enable the
+7D change toggle in widget configuration to show the weekly delta instead of the previous-day
+default.
 
 ```bash
 adb -s emulator-5554 exec-out screencap -p > android-rates.png
