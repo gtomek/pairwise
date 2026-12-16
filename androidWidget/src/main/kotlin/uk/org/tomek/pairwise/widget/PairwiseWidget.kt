@@ -67,17 +67,38 @@ internal fun Preferences.settingsOrNull(): WidgetSettings? =
     this[WIDGET_SETTINGS_KEY]?.let(WidgetPreferences::parseSettings)
         ?: this[WIDGET_LEGACY_PAIR_KEY]?.let(WidgetPreferences::parseSettings)
 
+/** Approximate top text block height in dp: flags/codes row, spacers, and a rate line. */
+private const val REGULAR_TOP_BLOCK_BASE_DP = 34f
+private const val RATE_LINE_HEIGHT_FACTOR = 1.25f
+private const val REGULAR_HORIZONTAL_CHROME_DP = 22f
+private const val REGULAR_VERTICAL_CHROME_DP = 22f
+private const val SPARKLINE_TOP_GAP_DP = 4f
+private const val MIN_SPARKLINE_WIDTH_DP = 24f
+private const val MIN_SPARKLINE_HEIGHT_DP = 16f
+
 internal class WidgetSparklineCache {
-    private var key: String? = null
+    private data class Key(
+        val points: List<RatePoint>,
+        val widthDp: Float,
+        val heightDp: Float,
+        val density: Float,
+        val palette: WidgetPalette,
+    )
+
+    private var key: Key? = null
     private var bitmap: Bitmap? = null
 
-    fun bitmap(points: List<RatePoint>, density: Float, palette: WidgetPalette): Bitmap? {
-        val nextKey = points.joinToString(separator = ",") { "${it.date}=${it.rate}" } +
-            palette.hashCode() +
-            density
+    fun bitmap(
+        points: List<RatePoint>,
+        widthDp: Float,
+        heightDp: Float,
+        density: Float,
+        palette: WidgetPalette,
+    ): Bitmap? {
+        val nextKey = Key(points, widthDp, heightDp, density, palette)
         if (nextKey != key) {
             key = nextKey
-            bitmap = WidgetSparkline.render(points, density, palette)
+            bitmap = WidgetSparkline.render(points, widthDp, heightDp, density, palette)
         }
         return bitmap
     }
@@ -209,9 +230,21 @@ internal fun PairwiseWidgetContent(
                     verticalPadding = verticalPadding,
                 )
             } else {
+                val rateFontSize = if (compactRate.length > 6) 20f else 26f
                 val sparkline = if (height >= 110.dp) {
+                    val chartWidthDp = (width.value - REGULAR_HORIZONTAL_CHROME_DP)
+                        .coerceAtLeast(MIN_SPARKLINE_WIDTH_DP)
+                    val chartHeightDp = (
+                        height.value -
+                            REGULAR_VERTICAL_CHROME_DP -
+                            SPARKLINE_TOP_GAP_DP -
+                            REGULAR_TOP_BLOCK_BASE_DP -
+                            rateFontSize * RATE_LINE_HEIGHT_FACTOR
+                        ).coerceAtLeast(MIN_SPARKLINE_HEIGHT_DP)
                     sparklineCache.bitmap(
                         points = snapshot?.series.orEmpty(),
+                        widthDp = chartWidthDp,
+                        heightDp = chartHeightDp,
                         density = context.resources.displayMetrics.density,
                         palette = palette,
                     )
@@ -221,7 +254,7 @@ internal fun PairwiseWidgetContent(
                 RegularContent(
                     pair = pair,
                     rate = compactRate,
-                    rateFontSize = if (compactRate.length > 6) 20f else 26f,
+                    rateFontSize = rateFontSize,
                     delta = delta,
                     deltaPct = deltaPct,
                     deltaLabel = deltaLabel,
@@ -329,14 +362,16 @@ internal fun RegularContent(
                 textAlign = TextAlign.Start,
             )
         }
-        Spacer(GlanceModifier.defaultWeight())
         if (sparkline != null) {
+            Spacer(GlanceModifier.height(4.dp))
             Image(
                 provider = ImageProvider(sparkline),
                 contentDescription = null,
                 contentScale = ContentScale.FillBounds,
-                modifier = GlanceModifier.fillMaxWidth().height(24.dp),
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
             )
+        } else {
+            Spacer(GlanceModifier.defaultWeight())
         }
     }
 }

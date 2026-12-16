@@ -133,7 +133,27 @@ private fun RegularContentPreview() {
         deltaPct = -0.32,
         deltaLabel = "1D",
         palette = palette,
-        sparkline = WidgetSparkline.render(PreviewSeries, context.resources.displayMetrics.density, palette),
+        sparkline = WidgetSparkline.render(
+            points = PreviewSeries,
+            widthDp = 144f,
+            heightDp = 72f,
+            density = context.resources.displayMetrics.density,
+            palette = palette,
+        ),
+    )
+}
+
+/** A tall regular widget stretches the sparkline through the available middle space. */
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 250, heightDp = 240)
+@Composable
+private fun PairwiseWidgetContentTallPreview() {
+    PairwiseWidgetContent(
+        context = LocalContext.current,
+        settings = WidgetSettings(pair = PreviewPair),
+        snapshot = PreviewSnapshot,
+        locale = AppLocale.English,
+        launchIntent = null,
     )
 }
 

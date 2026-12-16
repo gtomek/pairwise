@@ -6,33 +6,50 @@ import android.graphics.Paint
 import android.graphics.Path
 import androidx.compose.ui.graphics.toArgb
 import uk.org.tomek.pairwise.domain.model.RatePoint
+import kotlin.math.sqrt
 
 /**
- * Draws the weekly history into a small bitmap because Glance has no path or canvas primitive.
+ * Draws the weekly history into a bitmap because Glance has no path or canvas primitive.
  *
- * The bitmap is generated once per snapshot and palette, then reused for every layout pass of
- * that render, keeping the widget well within the launcher's RemoteViews bitmap budget.
+ * The bitmap is generated once per snapshot, palette, and chart size, then reused for every
+ * layout pass of that render. Resolution is capped so a large widget cannot exceed the
+ * launcher's RemoteViews bitmap budget.
  */
 internal object WidgetSparkline {
 
-    private const val WIDTH_DP = 120
-    private const val HEIGHT_DP = 24
+    private const val MAX_BITMAP_PIXELS = 120_000
     private const val HORIZONTAL_PAD_DP = 2f
     private const val VERTICAL_PAD_DP = 2f
     private const val STROKE_DP = 1.4f
 
-    fun render(points: List<RatePoint>, density: Float, palette: WidgetPalette): Bitmap? {
+    fun render(
+        points: List<RatePoint>,
+        widthDp: Float,
+        heightDp: Float,
+        density: Float,
+        palette: WidgetPalette,
+    ): Bitmap? {
         if (points.size < 2) return null
         val values = points.map { it.rate }.filter { it.isFinite() }
         if (values.size < 2) return null
 
-        val width = (WIDTH_DP * density).toInt().coerceAtLeast(2)
-        val height = (HEIGHT_DP * density).toInt().coerceAtLeast(2)
+        val targetWidth = (widthDp * density).toInt().coerceAtLeast(2)
+        val targetHeight = (heightDp * density).toInt().coerceAtLeast(2)
+        val targetPixels = targetWidth.toFloat() * targetHeight
+        val scale = if (targetPixels > MAX_BITMAP_PIXELS) {
+            sqrt(MAX_BITMAP_PIXELS / targetPixels)
+        } else {
+            1f
+        }
+        val width = (targetWidth * scale).toInt().coerceAtLeast(2)
+        val height = (targetHeight * scale).toInt().coerceAtLeast(2)
+        val pixelScale = density * scale
+
         val min = values.min()
         val max = values.max()
         val span = (max - min).takeIf { it > 0.0 } ?: 1.0
-        val padX = HORIZONTAL_PAD_DP * density
-        val padY = VERTICAL_PAD_DP * density
+        val padX = HORIZONTAL_PAD_DP * pixelScale
+        val padY = VERTICAL_PAD_DP * pixelScale
         val usableWidth = (width - padX * 2).coerceAtLeast(1f)
         val usableHeight = (height - padY * 2).coerceAtLeast(1f)
 
@@ -59,7 +76,7 @@ internal object WidgetSparkline {
         val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             color = palette.sparkLine.toArgb()
-            strokeWidth = STROKE_DP * density
+            strokeWidth = STROKE_DP * pixelScale
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
         }
