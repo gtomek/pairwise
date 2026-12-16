@@ -10,6 +10,8 @@
     <string name="common_show_more">Weitere Währungen anzeigen</string>
     <string name="common_show_all">Alle Währungen anzeigen</string>
     <string name="common_rate_period">Kurs · 1 T</string>
+    <string name="theme_switch_to_dark">Zum dunklen Design wechseln</string>
+    <string name="theme_switch_to_light">Zum hellen Design wechseln</string>
 
     <string name="rates_equal">1 %1$s entspricht</string>
     <string name="rates_loading_latest">Aktuelle Kurse werden geladen…</string>

@@ -69,13 +69,13 @@ fun InlineError(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 14.dp)
-            .background(colors.down.copy(alpha = 0.055f), shape)
-            .border(1.dp, colors.down.copy(alpha = 0.24f), shape)
+            .background(colors.errorSurface, shape)
+            .border(1.dp, colors.errorBorder, shape)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(text = title, style = PairwiseType.Body.copy(fontWeight = FontWeight.SemiBold), color = colors.down)
-        Text(text = message, style = PairwiseType.Body, color = colors.inkSecondary)
+        Text(text = message, style = PairwiseType.Body, color = colors.errorMessage)
         TextButton(
             onClick = onRetry,
             modifier = Modifier

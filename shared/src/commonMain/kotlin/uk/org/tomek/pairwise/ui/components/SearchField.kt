@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
@@ -74,6 +75,19 @@ fun PairwiseSearchField(
                 .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
                 .semantics { contentDescription = label }
                 .onFocusChanged { focused = it.isFocused }
+                .then(
+                    if (focused) {
+                        Modifier.shadow(
+                            elevation = 4.dp,
+                            shape = shape,
+                            clip = false,
+                            ambientColor = colors.focusGlow,
+                            spotColor = colors.focusGlow,
+                        )
+                    } else {
+                        Modifier
+                    },
+                )
                 .border(1.dp, borderColor, shape)
                 .background(colors.surface, shape),
             decorator = { innerTextField ->

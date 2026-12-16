@@ -1,7 +1,9 @@
 package uk.org.tomek.pairwise.ui.rates
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -122,6 +124,31 @@ class ExchangeRatesScreenTest {
             .performScrollToNode(hasTestTag(TestTags.rateRow("A39")))
         onNodeWithTag(TestTags.rateRow("A32")).assertExists()
         onNodeWithTag(TestTags.rateRow("A39")).assertExists()
+    }
+
+    @Test
+    fun themeToggleReportsDarkStateAndInvokesItsCallback() = runComposeUiTest {
+        var toggled = 0
+
+        setContent {
+            PairwiseTheme(darkTheme = true) {
+                ExchangeRatesScreen(
+                    state = previewExchangeRatesData(),
+                    onSwap = {},
+                    onRefresh = {},
+                    onRetry = {},
+                    onOpenPair = {},
+                    onRateClick = {},
+                    darkTheme = true,
+                    onToggleTheme = { toggled += 1 },
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.RATES_THEME).assertIsOn().performClick()
+        onNodeWithContentDescription("Switch to light theme").assertExists()
+
+        assertEquals(1, toggled)
     }
 
     @Test

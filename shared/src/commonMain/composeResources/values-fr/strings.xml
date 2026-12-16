@@ -10,6 +10,8 @@
     <string name="common_show_more">Afficher plus de devises</string>
     <string name="common_show_all">Afficher toutes les devises</string>
     <string name="common_rate_period">Taux · 1 j</string>
+    <string name="theme_switch_to_dark">Passer au thème sombre</string>
+    <string name="theme_switch_to_light">Passer au thème clair</string>
 
     <string name="rates_equal">1 %1$s vaut</string>
     <string name="rates_loading_latest">Chargement des taux…</string>

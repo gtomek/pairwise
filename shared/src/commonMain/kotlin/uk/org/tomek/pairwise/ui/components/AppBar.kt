@@ -2,6 +2,9 @@ package uk.org.tomek.pairwise.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,17 +16,25 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -83,12 +94,39 @@ fun PairwiseBrand(modifier: Modifier = Modifier) {
 
 /** Round 48dp icon action used in the app bars and sheet headers. */
 @Composable
-fun BarIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onClick, modifier = modifier) {
+fun BarIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    toggleState: Boolean? = null,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalPairwiseColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val background = when {
+        pressed -> colors.barButtonPressed
+        hovered -> colors.barButtonHover
+        else -> Color.Transparent
+    }
+    val toggleSemantics = if (toggleState != null) {
+        Modifier.semantics { toggleableState = ToggleableState(toggleState) }
+    } else {
+        Modifier
+    }
+
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .background(background, CircleShape)
+            .then(toggleSemantics),
+        interactionSource = interactionSource,
+    ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = LocalPairwiseColors.current.inkSecondary,
+            tint = colors.inkSecondary,
             modifier = Modifier.size(18.dp),
         )
     }
@@ -99,20 +137,29 @@ fun BarIconButton(icon: ImageVector, contentDescription: String, onClick: () -> 
 fun PairPill(pair: CurrencyPair, onClick: () -> Unit, contentDescription: String, modifier: Modifier = Modifier) {
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(999.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val background = when {
+        pressed -> colors.pairPillPressed
+        hovered -> colors.pairPillHover
+        else -> colors.pairPillBackground
+    }
 
     Box(
         // The design draws a 36dp pill; the tap target is the 48dp box around it.
         modifier = modifier
             .height(48.dp)
             .clip(shape)
-            .clickable(onClick = onClick),
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Row(
             modifier = Modifier
                 .height(36.dp)
                 .clip(shape)
-                .background(colors.ink)
+                .scale(if (pressed) 0.97f else 1f)
+                .background(background)
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -120,13 +167,13 @@ fun PairPill(pair: CurrencyPair, onClick: () -> Unit, contentDescription: String
             Text(
                 text = "${pair.base} \u2192 ${pair.quote}",
                 style = PairwiseType.Meta.copy(fontSize = 12.sp, letterSpacing = 0.03.em),
-                color = colors.line,
+                color = colors.pairPillText,
                 maxLines = 1,
             )
             Icon(
                 imageVector = PairwiseIcons.ChevronDown,
                 contentDescription = contentDescription,
-                tint = colors.heroMuted,
+                tint = colors.pairPillChevron,
                 modifier = Modifier.size(14.dp),
             )
         }
@@ -141,6 +188,9 @@ fun RatesAppBar(
     onOpenPair: () -> Unit,
     swapLabel: String,
     pairLabel: String,
+    darkTheme: Boolean,
+    onToggleTheme: () -> Unit,
+    themeLabel: String,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -155,6 +205,13 @@ fun RatesAppBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
+            BarIconButton(
+                icon = PairwiseIcons.Moon,
+                contentDescription = themeLabel,
+                onClick = onToggleTheme,
+                toggleState = darkTheme,
+                modifier = Modifier.testTag(TestTags.RATES_THEME),
+            )
             BarIconButton(
                 icon = PairwiseIcons.Swap,
                 contentDescription = swapLabel,

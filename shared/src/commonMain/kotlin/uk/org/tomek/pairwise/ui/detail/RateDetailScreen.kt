@@ -420,9 +420,20 @@ private fun PeriodControl(selected: ChartPeriod, onSelect: (ChartPeriod) -> Unit
                 modifier = Modifier
                     .weight(1f)
                     .height(36.dp)
-                    .then(if (active) Modifier.shadow(1.dp, shape) else Modifier)
+                    .then(
+                        if (active) {
+                            Modifier.shadow(
+                                elevation = 1.dp,
+                                shape = shape,
+                                ambientColor = colors.controlShadow,
+                                spotColor = colors.controlShadow,
+                            )
+                        } else {
+                            Modifier
+                        },
+                    )
                     .clip(shape)
-                    .background(if (active) colors.surface else colors.controlTrack)
+                    .background(if (active) colors.controlSelected else colors.controlTrack)
                     .testTag(TestTags.detailPeriod(period))
                     .clickable { onSelect(period) },
                 contentAlignment = Alignment.Center,
@@ -814,7 +825,7 @@ private fun TableBlock(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(colors.surfaceElevated)
+                        .background(colors.tableHeader)
                         .padding(horizontal = 12.dp, vertical = 7.dp),
                 ) {
                     Text(
@@ -850,7 +861,7 @@ private fun TableBlock(
                                 textAlign = TextAlign.End,
                             )
                         }
-                        HorizontalDivider(color = colors.line.copy(alpha = 0.55f))
+                        HorizontalDivider(color = colors.tableRowDivider)
                     }
                 }
             }

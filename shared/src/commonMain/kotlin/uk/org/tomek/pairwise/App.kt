@@ -2,6 +2,7 @@ package uk.org.tomek.pairwise
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +30,9 @@ import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import uk.org.tomek.pairwise.di.AppGraph
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
+import uk.org.tomek.pairwise.persistence.ThemePreference
 import uk.org.tomek.pairwise.ui.PlatformBackHandler
+import uk.org.tomek.pairwise.ui.PlatformThemeChrome
 import uk.org.tomek.pairwise.ui.components.PairwiseAppFrame
 import uk.org.tomek.pairwise.ui.detail.RateDetailScreen
 import uk.org.tomek.pairwise.ui.detail.RateDetailViewModel
@@ -39,6 +42,7 @@ import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
 import uk.org.tomek.pairwise.ui.sheet.PairSheet
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
+import uk.org.tomek.pairwise.ui.theme.ThemeViewModel
 
 /**
  * Composition root shared by every platform entry point.
@@ -58,11 +62,19 @@ fun App(
     CompositionLocalProvider(
         LocalMetroViewModelFactory provides appGraph.metroViewModelFactory,
     ) {
-        PairwiseTheme {
+        val themeViewModel: ThemeViewModel = metroViewModel()
+        val savedTheme by themeViewModel.preference.collectAsStateWithLifecycle()
+        val systemDark = isSystemInDarkTheme()
+        val darkTheme = savedTheme?.let { it == ThemePreference.Dark } ?: systemDark
+
+        PlatformThemeChrome(darkTheme)
+        PairwiseTheme(darkTheme = darkTheme) {
             PairwiseAppContent(
                 initialPair = initialPair,
                 initialPairToken = initialPairToken,
                 initialOpenDetail = initialOpenDetail,
+                darkTheme = darkTheme,
+                onToggleTheme = { themeViewModel.toggle(darkTheme) },
             )
         }
     }
@@ -77,6 +89,8 @@ internal fun PairwiseAppContent(
     initialOpenDetail: Boolean,
     ratesViewModel: ExchangeRatesViewModel = metroViewModel(),
     detailViewModel: RateDetailViewModel = metroViewModel(),
+    darkTheme: Boolean = false,
+    onToggleTheme: () -> Unit = {},
 ) {
     val colors = LocalPairwiseColors.current
     val ratesState by ratesViewModel.state.collectAsStateWithLifecycle()
@@ -147,6 +161,8 @@ internal fun PairwiseAppContent(
                 when (route) {
                     AppRoute.Rates -> ExchangeRatesScreen(
                         viewModel = ratesViewModel,
+                        darkTheme = darkTheme,
+                        onToggleTheme = onToggleTheme,
                         onOpenPair = { sheetVisible = true },
                         onRateClick = { code ->
                             ratesViewModel.selectQuote(code)

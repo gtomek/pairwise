@@ -12,6 +12,7 @@ object TestTags {
 
     const val RATES_SCREEN = "rates.screen"
     const val RATES_LIST = "rates.list"
+    const val RATES_THEME = "rates.theme"
     const val RATES_SWAP = "rates.swap"
     const val RATES_PAIR = "rates.pair"
     const val RATES_SEARCH = "rates.search"

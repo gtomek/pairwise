@@ -13,6 +13,8 @@ import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.pairwise.persistence.PairPreferences
+import uk.org.tomek.pairwise.persistence.ThemePreference
+import uk.org.tomek.pairwise.persistence.ThemePreferences
 
 /**
  * An in-memory [PairPreferences] that records writes, so tests can assert what a view model
@@ -28,6 +30,19 @@ internal class FakePairPreferences(private val stored: CurrencyPair? = null) : P
 
     override fun save(pair: CurrencyPair) {
         saved = pair
+    }
+}
+
+/** An in-memory [ThemePreferences] that records the last saved manual override. */
+internal class FakeThemePreferences(private val stored: ThemePreference? = null) : ThemePreferences {
+
+    var saved: ThemePreference? = null
+        private set
+
+    override fun load(): ThemePreference? = stored
+
+    override fun save(theme: ThemePreference) {
+        saved = theme
     }
 }
 

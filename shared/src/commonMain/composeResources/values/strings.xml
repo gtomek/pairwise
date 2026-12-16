@@ -10,6 +10,8 @@
     <string name="common_show_more">Show more currencies</string>
     <string name="common_show_all">Show all currencies</string>
     <string name="common_rate_period">Rate · 1D</string>
+    <string name="theme_switch_to_dark">Switch to dark theme</string>
+    <string name="theme_switch_to_light">Switch to light theme</string>
 
     <string name="rates_equal">1 %1$s equals</string>
     <string name="rates_loading_latest">Loading latest rates…</string>

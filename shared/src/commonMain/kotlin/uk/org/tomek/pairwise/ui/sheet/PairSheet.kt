@@ -3,6 +3,8 @@ package uk.org.tomek.pairwise.ui.sheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
@@ -37,7 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -110,7 +111,7 @@ fun PairSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = colors.surface,
-        scrimColor = Color.Black.copy(alpha = 0.46f),
+        scrimColor = colors.scrim,
         shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         dragHandle = {
             Box(
@@ -119,7 +120,7 @@ fun PairSheet(
                     .width(36.dp)
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(colors.lineStrong),
+                    .background(colors.sheetGrip),
             )
         },
     ) {
@@ -217,6 +218,8 @@ private fun PairOverview(
 ) {
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(12.dp)
+    val doneInteraction = remember { MutableInteractionSource() }
+    val donePressed by doneInteraction.collectIsPressedAsState()
 
     Column(
         modifier = Modifier
@@ -279,15 +282,16 @@ private fun PairOverview(
                 .fillMaxWidth()
                 .height(48.dp)
                 .clip(shape)
-                .background(colors.accent)
+                .scale(if (donePressed) 0.99f else 1f)
+                .background(if (donePressed) colors.accentStrong else colors.accent)
                 .testTag(TestTags.SHEET_DONE)
-                .clickable(onClick = onDone),
+                .clickable(interactionSource = doneInteraction, indication = null, onClick = onDone),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = stringResource(Res.string.sheet_done),
                 style = PairwiseType.Button,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = colors.onAccent,
             )
         }
     }
@@ -303,6 +307,8 @@ private fun RoleRow(
     testTag: String? = null,
 ) {
     val colors = LocalPairwiseColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
 
     Row(
         modifier = Modifier
@@ -311,8 +317,8 @@ private fun RoleRow(
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .clip(shape)
             .border(1.dp, colors.line, shape)
-            .background(colors.surface)
-            .clickable(onClick = onClick)
+            .background(if (pressed) colors.subtlePressed else colors.surface)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -338,7 +344,7 @@ private fun RoleRow(
         Icon(
             imageVector = PairwiseIcons.ChevronRight,
             contentDescription = null,
-            tint = colors.faint,
+            tint = colors.rowChevron,
             modifier = Modifier.size(16.dp),
         )
     }
@@ -449,6 +455,8 @@ private fun CurrencyPicker(
 @Composable
 private fun PickerRow(currency: CurrencyOption, selected: Boolean, onClick: () -> Unit) {
     val colors = LocalPairwiseColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
     val description = stringResource(
         Res.string.sheet_selected,
         currency.code,
@@ -459,8 +467,9 @@ private fun PickerRow(currency: CurrencyOption, selected: Boolean, onClick: () -
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 54.dp)
+            .background(if (pressed) colors.subtlePressed else colors.surface)
             .testTag(TestTags.sheetCurrency(currency.code))
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(vertical = 8.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

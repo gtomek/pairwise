@@ -46,7 +46,7 @@ Then capture each screen with `adb exec-out screencap -p`:
 | File | Screen |
 |---|---|
 | `android-rates.png` | Rates board, light theme, default pair |
-| `android-dark.png` | Rates board after `adb shell cmd uimode night yes` |
+| `android-dark.png` | Rates board in dark theme after `adb shell cmd uimode night yes`, or by tapping the theme toggle when no manual choice is saved |
 | `android-detail.png` | Detail screen for EUR → USD with the 3M range selected |
 | `android-convert.png` | Detail screen scrolled to the converter, with the data table expanded |
 | `android-sheet.png` | Pair sheet open from the pair pill in the top bar |

@@ -2,14 +2,13 @@ package uk.org.tomek.pairwise.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 
 /**
  * The design's colour tokens.
  *
- * Light values come straight from the prototype. The dark set is derived from the same
- * tokens (see [deriveDark]) so there is one source of truth, with a few contrast-sensitive
- * values pinned to the prototype's own dark variants.
+ * Both palettes are authored explicitly from the prototype. Keeping the dark values literal
+ * preserves the contrast-sensitive component pairs (accent/on-accent, pill text/chevron,
+ * error surface/message) instead of approximating them from light values at runtime.
  */
 @Immutable
 data class PairwiseColors(
@@ -39,9 +38,32 @@ data class PairwiseColors(
     val chartFill: Color,
     val skeleton: Color,
     val controlTrack: Color,
+    val controlSelected: Color,
+    val controlShadow: Color,
     val tooltipBackground: Color,
     val tooltipText: Color,
     val tooltipMuted: Color,
+    val pairPillBackground: Color,
+    val pairPillText: Color,
+    val pairPillChevron: Color,
+    val pairPillHover: Color,
+    val pairPillPressed: Color,
+    val errorSurface: Color,
+    val errorBorder: Color,
+    val errorMessage: Color,
+    val tableHeader: Color,
+    val tableRowDivider: Color,
+    val sheetGrip: Color,
+    val scrim: Color,
+    val rowPressed: Color,
+    val rowHover: Color,
+    val selectedRowHover: Color,
+    val iconButtonPressed: Color,
+    val subtlePressed: Color,
+    val barButtonPressed: Color,
+    val barButtonHover: Color,
+    val focusGlow: Color,
+    val rowChevron: Color,
 )
 
 val LightPairwiseColors = PairwiseColors(
@@ -71,49 +93,85 @@ val LightPairwiseColors = PairwiseColors(
     chartFill = Color(0x172B41D8),
     skeleton = Color(0xFFEDF0EB),
     controlTrack = Color(0xFFE5E9E3),
+    controlSelected = Color(0xFFFFFFFF),
+    controlShadow = Color(0x1A121715),
     tooltipBackground = Color(0xFF121715),
     tooltipText = Color(0xFFFFFFFF),
     tooltipMuted = Color(0xFFB9C4BE),
+    pairPillBackground = Color(0xFF121715),
+    pairPillText = Color(0xFFF6F9F5),
+    pairPillChevron = Color(0xFFB9C4BD),
+    pairPillHover = Color(0xFF232C29),
+    pairPillPressed = Color(0xFF222B28),
+    errorSurface = Color(0xFFFBF1EF),
+    errorBorder = Color(0xFFE8C7C2),
+    errorMessage = Color(0xFF6D3A35),
+    tableHeader = Color(0xFFF7F8F5),
+    tableRowDivider = Color(0xFFEEF0EC),
+    sheetGrip = Color(0xFFD4DAD3),
+    scrim = Color(0x75090D0B),
+    rowPressed = Color(0xFFE8ECE6),
+    rowHover = Color(0xFFEEF1EC),
+    selectedRowHover = Color(0xFFE2E6F9),
+    iconButtonPressed = Color(0xFFEEF1EC),
+    subtlePressed = Color(0xFFF4F6F3),
+    barButtonPressed = Color(0x12121715),
+    barButtonHover = Color(0x0F121715),
+    focusGlow = Color(0x1F2B41D8),
+    rowChevron = Color(0xFFAAB3AD),
 )
 
-/** Derives the dark palette from the light tokens instead of duplicating every value. */
-// Blend ratios are design tokens; naming each one would not add clarity.
-@Suppress("MagicNumber")
-fun PairwiseColors.deriveDark(): PairwiseColors {
-    val darkBackground = hero
-    val darkAccent = lerp(accent, Color.White, 0.38f)
-    val darkHero = lerp(hero, Color.White, 0.09f)
-
-    return copy(
-        background = darkBackground,
-        surface = lerp(hero, Color.White, 0.05f),
-        surfaceElevated = darkHero,
-        ink = heroText,
-        inkSecondary = lerp(heroText, hero, 0.22f),
-        muted = heroMuted,
-        faint = lerp(heroMuted, hero, 0.22f),
-        line = heroLine,
-        lineStrong = lerp(heroLine, Color.White, 0.10f),
-        accent = darkAccent,
-        accentStrong = lerp(accent, Color.White, 0.55f),
-        accentSoft = lerp(hero, accent, 0.16f),
-        // In dark mode the hero card lifts off the page instead of sitting on it.
-        hero = darkHero,
-        heroLine = lerp(heroLine, Color.White, 0.10f),
-        heroText = lerp(upOnHero, Color.White, 0.10f),
-        heroMuted = heroMuted,
-        up = upOnHero,
-        down = downOnHero,
-        chartGrid = heroLine,
-        chartAxis = heroMuted,
-        chartFill = darkAccent.copy(alpha = 0.14f),
-        skeleton = lerp(hero, Color.White, 0.07f),
-        // Keep the track darker than the page so the active period reads as a raised tab.
-        controlTrack = lerp(hero, Color.White, 0.02f),
-        tooltipBackground = lerp(hero, Color.White, 0.16f),
-        tooltipText = heroText,
-        tooltipMuted = heroMuted,
-    )
-}
-
-val DarkPairwiseColors: PairwiseColors = LightPairwiseColors.deriveDark()
+val DarkPairwiseColors = PairwiseColors(
+    background = Color(0xFF0B0F10),
+    surface = Color(0xFF151C1E),
+    surfaceElevated = Color(0xFF141C1E),
+    ink = Color(0xFFEEF2EE),
+    inkSecondary = Color(0xFFC9D1CC),
+    muted = Color(0xFF9AA6A0),
+    faint = Color(0xFF7A8680),
+    line = Color(0xFF263032),
+    lineStrong = Color(0xFF3A4645),
+    accent = Color(0xFF8D9CFF),
+    onAccent = Color(0xFF0B0F10),
+    accentStrong = Color(0xFFB8C2FF),
+    accentSoft = Color(0xFF1C2446),
+    hero = Color(0xFF1B2528),
+    heroLine = Color(0xFF34403F),
+    heroText = Color(0xFFEEF2EE),
+    heroMuted = Color(0xFF9AA6A0),
+    up = Color(0xFF63DCAA),
+    down = Color(0xFFFFA096),
+    upOnHero = Color(0xFF63DCAA),
+    downOnHero = Color(0xFFFFA096),
+    chartGrid = Color(0xFF263032),
+    chartAxis = Color(0xFF8E9A94),
+    chartFill = Color(0x298D9CFF),
+    skeleton = Color(0xFF1F2A2C),
+    controlTrack = Color(0xFF1F2A2C),
+    controlSelected = Color(0xFF2A3537),
+    controlShadow = Color(0x00000000),
+    tooltipBackground = Color(0xFFEEF2EE),
+    tooltipText = Color(0xFF0B0F10),
+    tooltipMuted = Color(0xFF4D5A55),
+    pairPillBackground = Color(0xFFE6EBE7),
+    pairPillText = Color(0xFF0B0F10),
+    pairPillChevron = Color(0xFF4D5A55),
+    pairPillHover = Color(0xFFD9E0DB),
+    pairPillPressed = Color(0xFFD3DAD5),
+    errorSurface = Color(0xFF2A1A18),
+    errorBorder = Color(0xFF5A2F2A),
+    errorMessage = Color(0xFFF0C9C3),
+    tableHeader = Color(0xFF1A2224),
+    tableRowDivider = Color(0xFF222B2D),
+    sheetGrip = Color(0xFF3A4543),
+    scrim = Color(0x8C000000),
+    rowPressed = Color(0xFF1F2A2C),
+    rowHover = Color(0xFF18211F),
+    selectedRowHover = Color(0xFF222C55),
+    iconButtonPressed = Color(0xFF1F2A2C),
+    subtlePressed = Color(0xFF1A2224),
+    barButtonPressed = Color(0x17FFFFFF),
+    barButtonHover = Color(0x14FFFFFF),
+    focusGlow = Color(0x388D9CFF),
+    rowChevron = Color(0xFF6F7B75),
+)

@@ -26,11 +26,11 @@ fun PairwiseTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composab
 private fun PairwiseColors.toMaterialScheme(dark: Boolean) = if (dark) {
     darkColorScheme(
         primary = accent,
-        onPrimary = background,
+        onPrimary = onAccent,
         primaryContainer = accentSoft,
         onPrimaryContainer = ink,
         secondary = muted,
-        onSecondary = background,
+        onSecondary = onAccent,
         background = background,
         onBackground = ink,
         surface = surface,
@@ -40,17 +40,17 @@ private fun PairwiseColors.toMaterialScheme(dark: Boolean) = if (dark) {
         outline = lineStrong,
         outlineVariant = line,
         error = down,
-        onError = background,
+        onError = onAccent,
         scrim = Color.Black,
     )
 } else {
     lightColorScheme(
         primary = accent,
-        onPrimary = Color.White,
+        onPrimary = onAccent,
         primaryContainer = accentSoft,
         onPrimaryContainer = ink,
         secondary = muted,
-        onSecondary = Color.White,
+        onSecondary = onAccent,
         background = background,
         onBackground = ink,
         surface = surface,
@@ -60,7 +60,7 @@ private fun PairwiseColors.toMaterialScheme(dark: Boolean) = if (dark) {
         outline = lineStrong,
         outlineVariant = line,
         error = down,
-        onError = Color.White,
+        onError = onAccent,
         scrim = Color.Black,
     )
 }

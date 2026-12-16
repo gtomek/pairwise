@@ -46,8 +46,9 @@
   widget on iOS. Both show the latest rate and change for a pair you choose, refresh in the
   background, and deep-link into the detail screen for that pair.
 - **One UI for four platforms** — the same Compose Multiplatform screens run on Android, iOS,
-  desktop and the browser, with width-aware layouts and a dark theme; on desktop `Esc` closes
-  the detail screen or the pair sheet.
+  desktop and the browser, with width-aware layouts and a dark theme that follows the system
+  until you override it with the remembered theme toggle; on desktop `Esc` closes the detail
+  screen or the pair sheet.
 - **Localized** — English, French and German, including number and date formatting.
 - **Resilient** — a failed load shows a retryable error instead of a blank screen, and the
   widgets keep their last good value when a refresh fails.

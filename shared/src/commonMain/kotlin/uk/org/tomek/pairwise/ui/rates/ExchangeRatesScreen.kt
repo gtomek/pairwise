@@ -8,6 +8,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +41,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +79,8 @@ import uk.org.tomek.pairwise.resources.rates_row_delta_a11y
 import uk.org.tomek.pairwise.resources.rates_search_label
 import uk.org.tomek.pairwise.resources.rates_search_placeholder
 import uk.org.tomek.pairwise.resources.sheet_open_pair
+import uk.org.tomek.pairwise.resources.theme_switch_to_dark
+import uk.org.tomek.pairwise.resources.theme_switch_to_light
 import uk.org.tomek.pairwise.ui.components.DeltaLabel
 import uk.org.tomek.pairwise.ui.components.InlineError
 import uk.org.tomek.pairwise.ui.components.InlineNote
@@ -113,6 +119,8 @@ private const val SUMMARY_PANE_WEIGHT = 0.42f
 @Composable
 fun ExchangeRatesScreen(
     modifier: Modifier = Modifier,
+    darkTheme: Boolean = false,
+    onToggleTheme: () -> Unit = {},
     onOpenPair: () -> Unit = {},
     onRateClick: (String) -> Unit = {},
     viewModel: ExchangeRatesViewModel = metroViewModel(),
@@ -126,6 +134,8 @@ fun ExchangeRatesScreen(
         onRetry = viewModel::retry,
         onOpenPair = onOpenPair,
         onRateClick = onRateClick,
+        darkTheme = darkTheme,
+        onToggleTheme = onToggleTheme,
         modifier = modifier,
     )
 }
@@ -144,6 +154,8 @@ internal fun ExchangeRatesScreen(
     onRetry: () -> Unit,
     onOpenPair: () -> Unit,
     onRateClick: (String) -> Unit,
+    darkTheme: Boolean = false,
+    onToggleTheme: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val locale = rememberAppLocale()
@@ -165,6 +177,11 @@ internal fun ExchangeRatesScreen(
             onOpenPair = onOpenPair,
             swapLabel = stringResource(Res.string.common_swap),
             pairLabel = stringResource(Res.string.sheet_open_pair),
+            darkTheme = darkTheme,
+            onToggleTheme = onToggleTheme,
+            themeLabel = stringResource(
+                if (darkTheme) Res.string.theme_switch_to_light else Res.string.theme_switch_to_dark,
+            ),
         )
 
         if (widthClass != PairwiseWidthClass.Expanded) {
@@ -517,6 +534,16 @@ private fun CurrencyRow(
     val colors = LocalPairwiseColors.current
     val rateText = formatRate(row.rate, locale)
     val deltaText = formatDelta(row.deltaPct, locale)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val rowBackground = when {
+        isSelected && hovered -> colors.selectedRowHover
+        isSelected -> colors.accentSoft
+        pressed -> colors.rowPressed
+        hovered -> colors.rowHover
+        else -> colors.background
+    }
 
     val rowDescription = stringResource(
         Res.string.rates_row_a11y,
@@ -539,9 +566,9 @@ private fun CurrencyRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (isSelected) colors.accentSoft else colors.background)
+            .background(rowBackground)
             .testTag(TestTags.rateRow(row.code))
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = description
                 // The highlight is the only visual cue for the quoted row, so it also has
@@ -582,7 +609,7 @@ private fun CurrencyRow(
         Icon(
             imageVector = PairwiseIcons.ChevronRight,
             contentDescription = null,
-            tint = if (isSelected) colors.accent else colors.faint,
+            tint = if (isSelected) colors.accent else colors.rowChevron,
             modifier = Modifier.size(16.dp),
         )
     }
@@ -591,13 +618,15 @@ private fun CurrencyRow(
 @Composable
 private fun ShowMoreButton(onClick: () -> Unit) {
     val colors = LocalPairwiseColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.background)
+            .background(if (pressed) colors.rowPressed else colors.background)
             .testTag(TestTags.RATES_SHOW_MORE)
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
