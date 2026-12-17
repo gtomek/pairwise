@@ -3,7 +3,6 @@ package uk.org.tomek.pairwise.widget
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.glance.appwidget.updateAll
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -14,8 +13,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import co.touchlab.kermit.Logger
-import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.networking.widget.WidgetRates
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
@@ -32,66 +29,35 @@ class WidgetUpdateWorker(appContext: Context, params: WorkerParameters) : Corout
     override suspend fun doWork(): Result {
         val context = applicationContext
         val manager = GlanceAppWidgetManager(context)
-        val glanceIds = manager.getGlanceIds(PairwiseWidget::class.java)
-        if (glanceIds.isEmpty()) return Result.success()
-
-        val pairs = glanceIds.mapNotNull { glanceId ->
-            runCatching { manager.getAppWidgetId(glanceId) }.getOrNull()
-        }.map { appWidgetId ->
-            WidgetPreferences.loadSettings(context, appWidgetId).pair
-        }.distinct()
-
-        val nowMillis = Clock.System.now().toEpochMilliseconds()
-        var retryableFailure = false
-        val snapshots = mutableMapOf<CurrencyPair, CachedSnapshot>()
-        for (pair in pairs) {
-            val cached = WidgetSnapshotCache.loadCached(context, pair)
-            if (cached != null &&
-                WidgetSnapshotCache.isFresh(cached, nowMillis, FRESH_WINDOW_MILLIS)
-            ) {
-                snapshots[pair] = cached
-                continue
-            }
-
-            val result = WidgetRates.snapshotResult(pair.base, pair.quote)
-            val fetched = result.snapshot
-            if (fetched != null) {
-                snapshots[pair] = WidgetSnapshotCache.store(context, fetched, nowMillis)
-            } else {
-                // A cached value is still worth showing, but a retryable network failure should
-                // be retried. A permanent NotFound must not keep WorkManager spinning.
-                retryableFailure = retryableFailure || result.retryable
-                if (cached != null) {
-                    snapshots[pair] = cached
-                } else {
-                    Logger.w { "No widget rate available for $pair" }
+        val widget = PairwiseWidget()
+        val coordinator = WidgetRefreshCoordinator(
+            loadGlanceIds = { manager.getGlanceIds(PairwiseWidget::class.java) },
+            appWidgetIdFor = { glanceId -> manager.getAppWidgetId(glanceId) },
+            loadSettings = { appWidgetId -> WidgetPreferences.loadSettings(context, appWidgetId) },
+            updateState = { glanceId, settings, cached ->
+                updateAppWidgetState(context, glanceId) { preferences ->
+                    preferences[WIDGET_SETTINGS_KEY] = WidgetPreferences.encodeSettings(settings)
+                    preferences.remove(WIDGET_LEGACY_PAIR_KEY)
+                    if (cached != null) {
+                        preferences[WIDGET_SNAPSHOT_KEY] = WidgetSnapshotCache.encode(
+                            cached.snapshot,
+                            cached.storedAtMillis,
+                        )
+                    }
                 }
-            }
-        }
-
-        // Push each instance's snapshot into Glance state before recomposing. A running
-        // composition observes these keys, so it advances without waiting for provideGlance.
-        for (glanceId in glanceIds) {
-            val appWidgetId = runCatching { manager.getAppWidgetId(glanceId) }.getOrNull()
-                ?: continue
-            val settings = WidgetPreferences.loadSettings(context, appWidgetId)
-            val cached = snapshots[settings.pair]
-            updateAppWidgetState(context, glanceId) { preferences ->
-                preferences[WIDGET_SETTINGS_KEY] = WidgetPreferences.encodeSettings(settings)
-                preferences.remove(WIDGET_LEGACY_PAIR_KEY)
-                if (cached != null) {
-                    preferences[WIDGET_SNAPSHOT_KEY] = WidgetSnapshotCache.encode(
-                        cached.snapshot,
-                        cached.storedAtMillis,
-                    )
-                }
-            }
-        }
-
-        // Recompose every instance even when one pair failed: the others can still advance.
-        PairwiseWidget().updateAll(context)
-
-        return if (retryableFailure) Result.retry() else Result.success()
+            },
+            updateWidget = { glanceId -> widget.update(context, glanceId) },
+        )
+        val retry = coordinator.refresh(
+            nowMillis = Clock.System.now().toEpochMilliseconds(),
+            freshWindowMillis = FRESH_WINDOW_MILLIS,
+            loadCached = { pair -> WidgetSnapshotCache.loadCached(context, pair) },
+            fetchSnapshot = { pair -> WidgetRates.snapshotResult(pair.base, pair.quote) },
+            storeSnapshot = { snapshot, storedAtMillis ->
+                WidgetSnapshotCache.store(context, snapshot, storedAtMillis)
+            },
+        )
+        return if (retry) Result.retry() else Result.success()
     }
 
     companion object {

@@ -25,9 +25,7 @@ class PairwiseWidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        appWidgetIds.forEach { appWidgetId ->
-            WidgetPreferences.clear(context, appWidgetId)
-        }
+        WidgetDeletionCleanup.clear(context, appWidgetIds)
     }
 
     override fun onDisabled(context: Context) {

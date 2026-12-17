@@ -46,6 +46,22 @@ internal object WidgetPreferences {
         keyStore.remove(LEGACY_KEY_PREFIX + appWidgetId)
     }
 
+    /** Pairs still configured for any widget instance, including legacy pair-only entries. */
+    fun configuredPairs(context: Context): Set<CurrencyPair> {
+        val keyStore = store(context)
+        return keyStore.keys()
+            .mapNotNull { key ->
+                when {
+                    key.startsWith(KEY_PREFIX) -> key.removePrefix(KEY_PREFIX).toIntOrNull()
+                    key.startsWith(LEGACY_KEY_PREFIX) -> key.removePrefix(LEGACY_KEY_PREFIX).toIntOrNull()
+                    else -> null
+                }
+            }
+            .distinct()
+            .map { appWidgetId -> loadSettings(context, appWidgetId).pair }
+            .toSet()
+    }
+
     internal fun encodePair(pair: CurrencyPair): String {
         val base = WidgetCurrencies.find(pair.base)?.code ?: CurrencyPair.Default.base
         val quote = WidgetCurrencies.find(pair.quote)?.code ?: CurrencyPair.Default.quote

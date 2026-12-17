@@ -19,6 +19,7 @@ internal data class CachedSnapshot(val snapshot: PairSnapshot, val storedAtMilli
  * must keep showing something useful when the device is offline. The cache is keyed by pair
  * rather than widget id so two widgets sharing a pair share one value.
  */
+@Suppress("TooManyFunctions") // Encoding, decoding and store operations share the cache format.
 internal object WidgetSnapshotCache {
 
     private const val KEY_PREFIX = "widget.snapshot."
@@ -59,6 +60,10 @@ internal object WidgetSnapshotCache {
             Logger.w(error) { "Could not cache the widget snapshot" }
         }
         return cached
+    }
+
+    fun clear(context: Context, pair: CurrencyPair) {
+        store(context).remove(key(pair))
     }
 
     /** Encodes a snapshot for both preferences and Glance state. Pair first detects staleness. */

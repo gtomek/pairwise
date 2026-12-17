@@ -6,10 +6,16 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.RatePoint
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class WidgetSnapshotCacheTest {
 
     private val pair = CurrencyPair("EUR", "CHF")
@@ -117,6 +123,21 @@ class WidgetSnapshotCacheTest {
                 "EUR|CHF|0.9|0.1|not-a-date|1",
             ),
         )
+    }
+
+    @Test
+    fun clearRemovesOnlyTheRequestedPair() {
+        val context = RuntimeEnvironment.getApplication()
+        val otherPair = CurrencyPair("GBP", "JPY")
+        val otherSnapshot = snapshot.copy(base = "GBP", quote = "JPY")
+
+        WidgetSnapshotCache.store(context, snapshot, fetchedAtMillis = 1_000L)
+        WidgetSnapshotCache.store(context, otherSnapshot, fetchedAtMillis = 1_000L)
+
+        WidgetSnapshotCache.clear(context, pair)
+
+        assertNull(WidgetSnapshotCache.loadCached(context, pair))
+        assertEquals(otherSnapshot, WidgetSnapshotCache.loadCached(context, otherPair)?.snapshot)
     }
 
     @Test

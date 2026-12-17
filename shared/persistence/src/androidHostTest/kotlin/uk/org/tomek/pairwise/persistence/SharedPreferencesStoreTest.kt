@@ -51,5 +51,17 @@ class SharedPreferencesStoreTest {
         assertNull(SharedPreferencesStore(context).getString("missing"))
     }
 
+    @Test
+    fun keysListsStoredKeysAfterRemoval() {
+        val store = SharedPreferencesStore(context)
+        store.putString("pair", "EUR/CHF")
+        store.putString("theme", "dark")
+
+        assertEquals(setOf("pair", "theme"), store.keys())
+
+        store.remove("pair")
+        assertEquals(setOf("theme"), store.keys())
+    }
+
     private fun preferences() = context.getSharedPreferences("pairwise.settings", Context.MODE_PRIVATE)
 }

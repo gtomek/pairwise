@@ -24,6 +24,9 @@ class SharedPreferencesStore(context: Context) : KeyValueStore {
         preferences.edit().remove(key).apply()
     }
 
+    /** The keys currently stored, as a snapshot of the in-memory preferences. */
+    fun keys(): Set<String> = preferences.all.keys.toSet()
+
     private companion object {
         const val FILE_NAME = "pairwise.settings"
     }
