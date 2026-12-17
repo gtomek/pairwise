@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -50,6 +52,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -405,47 +408,72 @@ private fun DetailHero(
 private fun PeriodControl(selected: ChartPeriod, onSelect: (ChartPeriod) -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalPairwiseColors.current
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.controlTrack)
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
     ) {
-        ChartPeriod.entries.forEach { period ->
-            val active = period == selected
-            val shape = RoundedCornerShape(9.dp)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(36.dp)
-                    .then(
-                        if (active) {
-                            Modifier.shadow(
-                                elevation = 1.dp,
-                                shape = shape,
-                                ambientColor = colors.controlShadow,
-                                spotColor = colors.controlShadow,
+        // Keep the short visual track while the selectable cells extend to a 48dp touch target.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(42.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.controlTrack),
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 3.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ChartPeriod.entries.forEach { period ->
+                val active = period == selected
+                val shape = RoundedCornerShape(9.dp)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .widthIn(min = 48.dp)
+                        .heightIn(min = 48.dp)
+                        .testTag(TestTags.detailPeriod(period))
+                        .selectable(
+                            selected = active,
+                            onClick = { onSelect(period) },
+                            role = Role.Tab,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(36.dp)
+                            .then(
+                                if (active) {
+                                    Modifier.shadow(
+                                        elevation = 1.dp,
+                                        shape = shape,
+                                        ambientColor = colors.controlShadow,
+                                        spotColor = colors.controlShadow,
+                                    )
+                                } else {
+                                    Modifier
+                                },
                             )
-                        } else {
-                            Modifier
-                        },
-                    )
-                    .clip(shape)
-                    .background(if (active) colors.controlSelected else colors.controlTrack)
-                    .testTag(TestTags.detailPeriod(period))
-                    .clickable { onSelect(period) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = period.label(),
-                    style = PairwiseType.Meta.copy(
-                        fontSize = 11.sp,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                    ),
-                    color = if (active) colors.ink else colors.muted,
-                )
+                            .clip(shape)
+                            .background(if (active) colors.controlSelected else colors.controlTrack),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = period.label(),
+                            style = PairwiseType.Meta.copy(
+                                fontSize = 11.sp,
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                            ),
+                            color = if (active) colors.ink else colors.muted,
+                        )
+                    }
+                }
             }
         }
     }

@@ -1,6 +1,15 @@
 package uk.org.tomek.pairwise.ui.detail
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -8,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.rates.RatesError
 import uk.org.tomek.pairwise.ui.testing.TestTags
@@ -68,6 +78,65 @@ class RateDetailScreenTest {
 
         onNodeWithTag(TestTags.detailPeriod(ChartPeriod.M1)).performClick()
         assertEquals(ChartPeriod.M1, selected)
+    }
+
+    @Test
+    fun periodTabsExposeSelectedTabSemantics() = runComposeUiTest {
+        setContent {
+            PairwiseTheme {
+                RateDetailScreen(
+                    state = previewDetailState(period = ChartPeriod.M3),
+                    deltaPct = 0.25,
+                    baseName = "Euro",
+                    quoteName = "Swiss Franc",
+                    onBack = {},
+                    onSwap = {},
+                    onOpenPair = {},
+                    onPeriodChange = {},
+                    onRetry = {},
+                    onAmountChange = {},
+                    onTableToggle = {},
+                )
+            }
+        }
+
+        ChartPeriod.entries.forEach { period ->
+            val tab = onNodeWithTag(TestTags.detailPeriod(period))
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+                .assertHasClickAction()
+            if (period == ChartPeriod.M3) {
+                tab.assertIsSelected()
+            } else {
+                tab.assertIsNotSelected()
+            }
+        }
+    }
+
+    @Test
+    fun periodTabsMeetMinimumTouchTargetSize() = runComposeUiTest {
+        setContent {
+            PairwiseTheme {
+                RateDetailScreen(
+                    state = previewDetailState(),
+                    deltaPct = 0.25,
+                    baseName = "Euro",
+                    quoteName = "Swiss Franc",
+                    onBack = {},
+                    onSwap = {},
+                    onOpenPair = {},
+                    onPeriodChange = {},
+                    onRetry = {},
+                    onAmountChange = {},
+                    onTableToggle = {},
+                )
+            }
+        }
+
+        ChartPeriod.entries.forEach { period ->
+            onNodeWithTag(TestTags.detailPeriod(period))
+                .assertWidthIsAtLeast(48.dp)
+                .assertHeightIsAtLeast(48.dp)
+        }
     }
 
     @Test
