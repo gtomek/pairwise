@@ -2,12 +2,21 @@
 
 package uk.org.tomek.pairwise.ui.detail
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairRate
 import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.rates.SeriesStatsCalculator
+import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
+import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 
 /**
  * Shared sample data for the detail previews.
@@ -53,3 +62,17 @@ internal fun previewDetailState(
     amount = amount,
     tableOpen = tableOpen,
 )
+
+@Composable
+internal fun DetailPreviewScaffold(content: @Composable () -> Unit) {
+    PairwiseTheme {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(LocalPairwiseColors.current.background)
+                .padding(16.dp),
+        ) {
+            content()
+        }
+    }
+}
