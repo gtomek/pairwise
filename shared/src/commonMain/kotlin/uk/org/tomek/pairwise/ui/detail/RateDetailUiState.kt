@@ -44,6 +44,26 @@ data class RateDetailUiState(
     /** The series loaded successfully but has nothing to draw. */
     val seriesEmpty: Boolean
         get() = seriesStatus == DetailLoad.Loaded && !hasChart
+
+    /**
+     * Returns the state to render for the requested pair.
+     *
+     * The view model only learns the pair when `show(pair)` runs after first composition, so
+     * the screen projects the requested pair immediately. Data from another pair is cleared
+     * while transient controls (period, amount, table open) are kept.
+     */
+    fun forPair(pair: CurrencyPair): RateDetailUiState = if (this.pair == pair) {
+        this
+    } else {
+        copy(
+            pair = pair,
+            latest = null,
+            latestStatus = DetailLoad.Loading,
+            series = emptyList(),
+            stats = null,
+            seriesStatus = DetailLoad.Loading,
+        )
+    }
 }
 
 const val DEFAULT_AMOUNT: String = "100"

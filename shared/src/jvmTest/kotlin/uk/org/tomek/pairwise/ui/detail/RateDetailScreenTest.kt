@@ -18,16 +18,66 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import uk.org.tomek.pairwise.domain.model.CurrencyPair
+import uk.org.tomek.pairwise.domain.model.PairRate
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.rates.RatesError
+import uk.org.tomek.pairwise.testing.FakeDetailRepository
 import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class RateDetailScreenTest {
+
+    private val dispatcher = UnconfinedTestDispatcher()
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun openingNonDefaultPairRendersRequestedPairImmediately() = runComposeUiTest {
+        val requested = CurrencyPair("GBP", "CHF")
+        val repository = FakeDetailRepository().apply { rateGate = CompletableDeferred() }
+        val viewModel = RateDetailViewModel(repository)
+
+        setContent {
+            PairwiseTheme {
+                RateDetailScreen(
+                    pair = requested,
+                    deltaPct = null,
+                    baseName = "British Pound",
+                    quoteName = "Swiss Franc",
+                    onBack = {},
+                    onSwap = {},
+                    onOpenPair = {},
+                    viewModel = viewModel,
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithText("GBP / CHF").assertExists()
+        onNodeWithText("EUR / CHF").assertDoesNotExist()
+    }
 
     @Test
     fun defaultPeriodIsOneWeek() = runComposeUiTest {

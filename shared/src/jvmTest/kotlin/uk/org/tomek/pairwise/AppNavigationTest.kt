@@ -89,6 +89,7 @@ class AppNavigationTest {
 
         onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
         onNodeWithText("GBP / CHF").assertExists()
+        onNodeWithText("EUR / CHF").assertDoesNotExist()
         onNodeWithTag(TestTags.RATES_SCREEN).assertDoesNotExist()
     }
 

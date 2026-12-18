@@ -67,7 +67,7 @@ fun RateDetailScreen(
     }
 
     RateDetailScreen(
-        state = state,
+        state = state.forPair(pair),
         deltaPct = deltaPct,
         baseName = baseName,
         quoteName = quoteName,
