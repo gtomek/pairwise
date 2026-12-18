@@ -235,6 +235,7 @@ internal fun ExchangeRatesScreen(
                         label = stringResource(Res.string.rates_search_label),
                         placeholder = stringResource(Res.string.rates_search_placeholder),
                         modifier = Modifier.padding(horizontal = 20.dp),
+                        testTag = TestTags.RATES_SEARCH,
                     )
                     ListMeta(
                         state = state,

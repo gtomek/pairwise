@@ -5,9 +5,11 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,6 +19,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairRate
+import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.testing.FakeExchangeRatesRepository
 import uk.org.tomek.pairwise.testing.FakePairPreferences
 import uk.org.tomek.pairwise.testing.FakeTimeProvider
@@ -211,6 +214,120 @@ class AppNavigationTest {
 
         onNodeWithTag(TestTags.sheetCurrency("GBP")).assertExists()
         onNodeWithTag(TestTags.sheetCurrency("JPY")).assertExists()
+    }
+
+    @Test
+    fun changingDeepLinkTargetWhileOnDetailPreservesPeriodAndRoute() = runComposeUiTest {
+        val repository = navigationRepository()
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
+        var pair by mutableStateOf<CurrencyPair?>(null)
+        var token by mutableLongStateOf(0L)
+        var openDetail by mutableStateOf(false)
+
+        setContent {
+            PairwiseTheme {
+                PairwiseAppContent(
+                    initialPair = pair,
+                    initialPairToken = token,
+                    initialOpenDetail = openDetail,
+                    ratesViewModel = ratesViewModel,
+                    detailViewModel = detailViewModel,
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.rateRow("CHF")).performClick()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.detailPeriod(ChartPeriod.M3)).performClick()
+        onNodeWithTag(TestTags.detailPeriod(ChartPeriod.M3)).assertIsSelected()
+
+        runOnIdle {
+            pair = CurrencyPair("GBP", "CHF")
+            token = 1L
+            openDetail = true
+        }
+
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithText("GBP / CHF").assertExists()
+        onNodeWithTag(TestTags.detailPeriod(ChartPeriod.M3)).assertIsSelected()
+        onNodeWithTag(TestTags.RATES_SCREEN).assertDoesNotExist()
+    }
+
+    @Test
+    fun deepLinkWithoutDetailKeepsCurrentDetailRouteAndUpdatesPair() = runComposeUiTest {
+        val repository = navigationRepository()
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
+        var pair by mutableStateOf<CurrencyPair?>(null)
+        var token by mutableLongStateOf(0L)
+        var openDetail by mutableStateOf(false)
+
+        setContent {
+            PairwiseTheme {
+                PairwiseAppContent(
+                    initialPair = pair,
+                    initialPairToken = token,
+                    initialOpenDetail = openDetail,
+                    ratesViewModel = ratesViewModel,
+                    detailViewModel = detailViewModel,
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.rateRow("CHF")).performClick()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+
+        runOnIdle {
+            pair = CurrencyPair("GBP", "CHF")
+            token = 1L
+            openDetail = false
+        }
+
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithText("GBP / CHF").assertExists()
+        onNodeWithTag(TestTags.RATES_SCREEN).assertDoesNotExist()
+    }
+
+    @Test
+    fun deepLinkWithoutDetailKeepsRateSearchState() = runComposeUiTest {
+        val repository = navigationRepository()
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
+        var pair by mutableStateOf<CurrencyPair?>(null)
+        var token by mutableLongStateOf(0L)
+        var openDetail by mutableStateOf(false)
+
+        setContent {
+            PairwiseTheme {
+                PairwiseAppContent(
+                    initialPair = pair,
+                    initialPairToken = token,
+                    initialOpenDetail = openDetail,
+                    ratesViewModel = ratesViewModel,
+                    detailViewModel = detailViewModel,
+                )
+            }
+        }
+
+        waitForIdle()
+        onNodeWithTag(TestTags.RATES_SEARCH).assertExists()
+        onNodeWithTag(TestTags.RATES_SEARCH).performTextInput("CHF")
+        onNodeWithTag(TestTags.rateRow("CHF")).assertExists()
+        onNodeWithTag(TestTags.rateRow("USD")).assertDoesNotExist()
+
+        runOnIdle {
+            pair = CurrencyPair("EUR", "PLN")
+            token = 1L
+            openDetail = false
+        }
+
+        onNodeWithTag(TestTags.RATES_SCREEN).assertExists()
+        onNodeWithTag(TestTags.rateRow("CHF")).assertExists()
+        onNodeWithTag(TestTags.rateRow("USD")).assertDoesNotExist()
     }
 
     @Test
