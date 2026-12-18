@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
@@ -60,8 +59,6 @@ fun PairwiseSearchField(
             text = label.uppercase(),
             style = PairwiseType.FieldLabel,
             color = colors.muted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(6.dp))
         BasicTextField(
@@ -71,7 +68,7 @@ fun PairwiseSearchField(
             cursorBrush = SolidColor(colors.accent),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp)
+                .heightIn(min = 44.dp)
                 .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
                 .semantics { contentDescription = label }
                 .onFocusChanged { focused = it.isFocused }
@@ -93,8 +90,9 @@ fun PairwiseSearchField(
             decorator = { innerTextField ->
                 Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(start = 13.dp, end = 14.dp),
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp)
+                        .padding(start = 13.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -110,8 +108,6 @@ fun PairwiseSearchField(
                                 text = placeholder,
                                 style = PairwiseType.SearchInput,
                                 color = colors.faint,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         innerTextField()
