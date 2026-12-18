@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -21,6 +20,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,14 +34,17 @@ internal fun PeriodControl(selected: ChartPeriod, onSelect: (ChartPeriod) -> Uni
     val colors = LocalPairwiseColors.current
 
     Box(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
         contentAlignment = Alignment.Center,
     ) {
         // Keep the short visual track while the selectable cells extend to a 48dp touch target.
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(42.dp)
+                .matchParentSize()
+                .heightIn(min = 42.dp)
+                .padding(vertical = 3.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(colors.controlTrack),
         )
@@ -72,7 +75,7 @@ internal fun PeriodControl(selected: ChartPeriod, onSelect: (ChartPeriod) -> Uni
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(36.dp)
+                            .heightIn(min = 36.dp)
                             .then(
                                 if (active) {
                                     Modifier.shadow(
@@ -86,7 +89,8 @@ internal fun PeriodControl(selected: ChartPeriod, onSelect: (ChartPeriod) -> Uni
                                 },
                             )
                             .clip(shape)
-                            .background(if (active) colors.controlSelected else colors.controlTrack),
+                            .background(if (active) colors.controlSelected else colors.controlTrack)
+                            .padding(horizontal = 2.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -96,6 +100,7 @@ internal fun PeriodControl(selected: ChartPeriod, onSelect: (ChartPeriod) -> Uni
                                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                             ),
                             color = if (active) colors.ink else colors.muted,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }

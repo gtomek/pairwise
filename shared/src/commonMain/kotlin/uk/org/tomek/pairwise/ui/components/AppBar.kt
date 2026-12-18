@@ -7,12 +7,14 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,11 +33,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -78,15 +80,12 @@ fun PairwiseBrand(modifier: Modifier = Modifier) {
                 text = stringResource(Res.string.app_name),
                 style = PairwiseType.BrandName,
                 color = colors.ink,
-                maxLines = 1,
             )
             Spacer(Modifier.height(1.dp))
             Text(
                 text = stringResource(Res.string.app_subtitle).uppercase(),
                 style = PairwiseType.BrandSubtitle,
                 color = colors.muted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -149,18 +148,19 @@ fun PairPill(pair: CurrencyPair, onClick: () -> Unit, contentDescription: String
     Box(
         // The design draws a 36dp pill; the tap target is the 48dp box around it.
         modifier = modifier
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .clip(shape)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .padding(vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
             modifier = Modifier
-                .height(36.dp)
+                .heightIn(min = 36.dp)
                 .clip(shape)
                 .scale(if (pressed) 0.97f else 1f)
                 .background(background)
-                .padding(horizontal = 10.dp),
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
@@ -193,37 +193,79 @@ fun RatesAppBar(
     themeLabel: String,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(58.dp)
-            .padding(start = 16.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .heightIn(min = 58.dp),
     ) {
-        PairwiseBrand(modifier = Modifier.weight(1f))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            BarIconButton(
-                icon = PairwiseIcons.Moon,
-                contentDescription = themeLabel,
-                onClick = onToggleTheme,
-                toggleState = darkTheme,
-                modifier = Modifier.testTag(TestTags.RATES_THEME),
-            )
-            BarIconButton(
-                icon = PairwiseIcons.Swap,
-                contentDescription = swapLabel,
-                onClick = onSwap,
-                modifier = Modifier.testTag(TestTags.RATES_SWAP),
-            )
-            PairPill(
-                pair = pair,
-                onClick = onOpenPair,
-                contentDescription = pairLabel,
-                modifier = Modifier.testTag(TestTags.RATES_PAIR),
-            )
+        val compact = maxWidth < 380.dp || LocalDensity.current.fontScale > 1.3f
+        if (compact) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
+            ) {
+                PairwiseBrand(modifier = Modifier.fillMaxWidth())
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.End),
+                ) {
+                    BarIconButton(
+                        icon = PairwiseIcons.Moon,
+                        contentDescription = themeLabel,
+                        onClick = onToggleTheme,
+                        toggleState = darkTheme,
+                        modifier = Modifier.testTag(TestTags.RATES_THEME),
+                    )
+                    BarIconButton(
+                        icon = PairwiseIcons.Swap,
+                        contentDescription = swapLabel,
+                        onClick = onSwap,
+                        modifier = Modifier.testTag(TestTags.RATES_SWAP),
+                    )
+                    PairPill(
+                        pair = pair,
+                        onClick = onOpenPair,
+                        contentDescription = pairLabel,
+                        modifier = Modifier.testTag(TestTags.RATES_PAIR),
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 58.dp)
+                    .padding(start = 16.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PairwiseBrand(modifier = Modifier.weight(1f))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    BarIconButton(
+                        icon = PairwiseIcons.Moon,
+                        contentDescription = themeLabel,
+                        onClick = onToggleTheme,
+                        toggleState = darkTheme,
+                        modifier = Modifier.testTag(TestTags.RATES_THEME),
+                    )
+                    BarIconButton(
+                        icon = PairwiseIcons.Swap,
+                        contentDescription = swapLabel,
+                        onClick = onSwap,
+                        modifier = Modifier.testTag(TestTags.RATES_SWAP),
+                    )
+                    PairPill(
+                        pair = pair,
+                        onClick = onOpenPair,
+                        contentDescription = pairLabel,
+                        modifier = Modifier.testTag(TestTags.RATES_PAIR),
+                    )
+                }
+            }
         }
     }
 }
@@ -268,35 +310,74 @@ fun DetailAppBar(
     pairLabel: String,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(58.dp)
-            .padding(start = 8.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .heightIn(min = 58.dp),
     ) {
-        BackButton(
-            onClick = onBack,
-            label = backLabel,
-            modifier = Modifier.testTag(TestTags.DETAIL_BACK),
-        )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            BarIconButton(
-                icon = PairwiseIcons.Swap,
-                contentDescription = swapLabel,
-                onClick = onSwap,
-                modifier = Modifier.testTag(TestTags.DETAIL_SWAP),
-            )
-            PairPill(
-                pair = pair,
-                onClick = onOpenPair,
-                contentDescription = pairLabel,
-                modifier = Modifier.testTag(TestTags.DETAIL_PAIR),
-            )
+        val compact = maxWidth < 380.dp || LocalDensity.current.fontScale > 1.3f
+        if (compact) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 4.dp),
+            ) {
+                BackButton(
+                    onClick = onBack,
+                    label = backLabel,
+                    modifier = Modifier.testTag(TestTags.DETAIL_BACK),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.End),
+                ) {
+                    BarIconButton(
+                        icon = PairwiseIcons.Swap,
+                        contentDescription = swapLabel,
+                        onClick = onSwap,
+                        modifier = Modifier.testTag(TestTags.DETAIL_SWAP),
+                    )
+                    PairPill(
+                        pair = pair,
+                        onClick = onOpenPair,
+                        contentDescription = pairLabel,
+                        modifier = Modifier.testTag(TestTags.DETAIL_PAIR),
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 58.dp)
+                    .padding(start = 8.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                BackButton(
+                    onClick = onBack,
+                    label = backLabel,
+                    modifier = Modifier.testTag(TestTags.DETAIL_BACK),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    BarIconButton(
+                        icon = PairwiseIcons.Swap,
+                        contentDescription = swapLabel,
+                        onClick = onSwap,
+                        modifier = Modifier.testTag(TestTags.DETAIL_SWAP),
+                    )
+                    PairPill(
+                        pair = pair,
+                        onClick = onOpenPair,
+                        contentDescription = pairLabel,
+                        modifier = Modifier.testTag(TestTags.DETAIL_PAIR),
+                    )
+                }
+            }
         }
     }
 }
