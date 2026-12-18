@@ -8,8 +8,8 @@ import uk.org.tomek.pairwise.di.AppGraph
 import uk.org.tomek.pairwise.persistence.JavaPreferencesStore
 import java.awt.Dimension
 
-/** Phone-sized floor so the app bar and rate rows keep their design width. */
-private const val MIN_WINDOW_WIDTH = 360
+/** Narrow floor that still supports the 320dp reflow target with adaptive app bars. */
+private const val MIN_WINDOW_WIDTH = 320
 private const val MIN_WINDOW_HEIGHT = 480
 
 fun main() {
