@@ -18,6 +18,7 @@ import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.pairwise.ui.rates.model.CurrencyOption
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
+import uk.org.tomek.pairwise.ui.rates.model.includingPair
 import uk.org.tomek.pairwise.ui.selection.SelectedPair
 
 @Inject
@@ -134,13 +135,7 @@ class ExchangeRatesViewModel(private val repository: ExchangeRatesRepository, pr
                 val options = currencies
                     .map { CurrencyOption(code = it.code, name = it.name) }
                     .sortedWith { left, right -> CurrencyPriority.compare(left.code, right.code) }
-                _state.update {
-                    it.withCurrencies(
-                        options.ifEmpty {
-                            listOf(CurrencyOption(it.baseCurrency, it.baseCurrency))
-                        },
-                    )
-                }
+                _state.update { it.withCurrencies(options) }
             }
     }
 
@@ -210,22 +205,33 @@ private fun ExchangeRatesUiState.startLoading(): ExchangeRatesUiState = when (th
     )
 }
 
-private fun ExchangeRatesUiState.withCurrencies(currencies: List<CurrencyOption>): ExchangeRatesUiState = when (this) {
-    is ExchangeRatesUiState.Loading -> copy(availableCurrencies = currencies)
+private fun ExchangeRatesUiState.withCurrencies(currencies: List<CurrencyOption>): ExchangeRatesUiState {
+    val ensured = currencies.includingPair(baseCurrency, quoteCurrency)
+    return when (this) {
+        is ExchangeRatesUiState.Loading -> copy(availableCurrencies = ensured)
 
-    is ExchangeRatesUiState.Error -> copy(availableCurrencies = currencies)
+        is ExchangeRatesUiState.Error -> copy(availableCurrencies = ensured)
 
-    is ExchangeRatesUiState.Data -> {
-        val names = currencies.associate { it.code to it.name }
-        copy(
-            availableCurrencies = currencies,
-            rates = rates.map { rate -> rate.copy(name = names[rate.code] ?: rate.name) },
-        )
+        is ExchangeRatesUiState.Data -> {
+            val names = ensured.associate { it.code to it.name }
+            copy(
+                availableCurrencies = ensured,
+                rates = rates.map { rate -> rate.copy(name = names[rate.code] ?: rate.name) },
+            )
+        }
     }
 }
 
-private fun ExchangeRatesUiState.withPair(base: String, quote: String): ExchangeRatesUiState = when (this) {
-    is ExchangeRatesUiState.Loading -> copy(baseCurrency = base, quoteCurrency = quote)
-    is ExchangeRatesUiState.Error -> copy(baseCurrency = base, quoteCurrency = quote)
-    is ExchangeRatesUiState.Data -> copy(baseCurrency = base, quoteCurrency = quote)
+private fun ExchangeRatesUiState.withPair(base: String, quote: String): ExchangeRatesUiState {
+    val currencies = availableCurrencies.includingPair(base, quote)
+    return when (this) {
+        is ExchangeRatesUiState.Loading ->
+            copy(baseCurrency = base, quoteCurrency = quote, availableCurrencies = currencies)
+
+        is ExchangeRatesUiState.Error ->
+            copy(baseCurrency = base, quoteCurrency = quote, availableCurrencies = currencies)
+
+        is ExchangeRatesUiState.Data ->
+            copy(baseCurrency = base, quoteCurrency = quote, availableCurrencies = currencies)
+    }
 }

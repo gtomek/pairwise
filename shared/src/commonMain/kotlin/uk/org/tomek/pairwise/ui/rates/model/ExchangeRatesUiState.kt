@@ -5,6 +5,7 @@ import kotlinx.datetime.LocalDate
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.DEFAULT_BASE_CURRENCY
 import uk.org.tomek.pairwise.domain.model.DEFAULT_QUOTE_CURRENCY
+import uk.org.tomek.pairwise.domain.rates.CurrencyPriority
 
 /**
  * Everything the exchange rates screen needs to render, as three mutually exclusive states.
@@ -38,9 +39,7 @@ sealed interface ExchangeRatesUiState {
     data class Loading(
         override val baseCurrency: String = DEFAULT_BASE_CURRENCY,
         override val quoteCurrency: String = DEFAULT_QUOTE_CURRENCY,
-        override val availableCurrencies: List<CurrencyOption> = listOf(
-            CurrencyOption(code = DEFAULT_BASE_CURRENCY, name = DEFAULT_BASE_CURRENCY),
-        ),
+        override val availableCurrencies: List<CurrencyOption> = fallbackCurrencies(baseCurrency, quoteCurrency),
     ) : ExchangeRatesUiState {
         override val isBusy: Boolean get() = true
     }
@@ -103,6 +102,23 @@ sealed interface ExchangeRatesUiState {
         fun hasMore(query: String, visibleCount: Int): Boolean =
             query.isBlank() && matchingRates("").size > visibleCount
     }
+}
+
+/** Fallback options for a pair whose catalogue is not available yet. */
+internal fun fallbackCurrencies(baseCurrency: String, quoteCurrency: String): List<CurrencyOption> =
+    listOf(baseCurrency, quoteCurrency)
+        .distinct()
+        .map { code -> CurrencyOption(code = code, name = code) }
+        .sortedWith { left, right -> CurrencyPriority.compare(left.code, right.code) }
+
+/** Ensures the selected pair is represented in the picker even while using fallback options. */
+internal fun List<CurrencyOption>.includingPair(baseCurrency: String, quoteCurrency: String): List<CurrencyOption> {
+    val missing = listOf(baseCurrency, quoteCurrency)
+        .distinct()
+        .filter { code -> none { option -> option.code == code } }
+    if (missing.isEmpty()) return this
+    return (this + missing.map { code -> CurrencyOption(code = code, name = code) })
+        .sortedWith { left, right -> CurrencyPriority.compare(left.code, right.code) }
 }
 
 @Immutable

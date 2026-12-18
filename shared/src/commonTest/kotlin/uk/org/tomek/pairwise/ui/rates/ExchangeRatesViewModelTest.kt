@@ -307,7 +307,7 @@ class ExchangeRatesViewModelTest {
     }
 
     @Test
-    fun emptyCurrencyListFallsBackToSelectedCodeWithoutRetrying() = runTest(dispatcher) {
+    fun emptyCurrencyListFallsBackToPairCurrenciesWithoutRetrying() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository(
             currenciesResult = Result.success(emptyList()),
         )
@@ -317,7 +317,7 @@ class ExchangeRatesViewModelTest {
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertEquals(
-            listOf(DEFAULT_BASE_CURRENCY),
+            listOf(DEFAULT_BASE_CURRENCY, DEFAULT_QUOTE_CURRENCY),
             state.availableCurrencies.map { it.code },
         )
 
@@ -326,6 +326,31 @@ class ExchangeRatesViewModelTest {
 
         // An empty answer is treated as final instead of being retried on every load.
         assertEquals(1, repository.currenciesRequests)
+    }
+
+    @Test
+    fun restoredPairSeedsCurrenciesWhenCurrenciesFail() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository(
+            currenciesResult = Result.failure(IllegalStateException("no currencies")),
+            boardResult = Result.failure(IllegalStateException("offline")),
+        )
+        val viewModel = ExchangeRatesViewModel(
+            repository = repository,
+            selectedPair = SelectedPair(FakePairPreferences(stored = CurrencyPair("GBP", "JPY"))),
+        )
+
+        val initial = assertIs<ExchangeRatesUiState.Loading>(viewModel.state.value)
+        assertEquals("GBP", initial.baseCurrency)
+        assertEquals("JPY", initial.quoteCurrency)
+        assertEquals(listOf("GBP", "JPY"), initial.availableCurrencies.map { it.code })
+
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Error>(viewModel.state.value)
+        assertEquals("GBP", state.baseCurrency)
+        assertEquals("JPY", state.quoteCurrency)
+        assertEquals(listOf("GBP", "JPY"), state.availableCurrencies.map { it.code })
+        assertEquals(2, state.availableCurrencies.map { it.code }.distinct().size)
     }
 
     @Test
@@ -440,6 +465,7 @@ class ExchangeRatesViewModelTest {
         val state = assertIs<ExchangeRatesUiState.Loading>(viewModel.state.value)
         assertEquals("GBP", state.baseCurrency)
         assertEquals("JPY", state.quoteCurrency)
+        assertEquals(listOf("GBP", "JPY"), state.availableCurrencies.map { it.code })
     }
 
     @Test

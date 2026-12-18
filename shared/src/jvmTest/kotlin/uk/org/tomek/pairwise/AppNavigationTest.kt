@@ -184,6 +184,35 @@ class AppNavigationTest {
     }
 
     @Test
+    fun offlineRestoredPairOffersBothCurrenciesInPicker() = runComposeUiTest {
+        val repository = FakeExchangeRatesRepository(
+            currenciesResult = Result.failure(IllegalStateException("no currencies")),
+            boardResult = Result.failure(IllegalStateException("offline")),
+        )
+        val selectedPair = SelectedPair(FakePairPreferences(stored = CurrencyPair("GBP", "JPY")))
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair)
+
+        setContent {
+            PairwiseTheme {
+                PairwiseAppContent(
+                    initialPair = null,
+                    initialPairToken = 0L,
+                    initialOpenDetail = false,
+                    ratesViewModel = ratesViewModel,
+                    detailViewModel = detailViewModel,
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.RATES_PAIR).performClick()
+        onNodeWithTag(TestTags.SHEET_FROM).performClick()
+
+        onNodeWithTag(TestTags.sheetCurrency("GBP")).assertExists()
+        onNodeWithTag(TestTags.sheetCurrency("JPY")).assertExists()
+    }
+
+    @Test
     fun repeatedWidgetTapWithANewTokenOpensDetailAgain() = runComposeUiTest {
         val repository = navigationRepository()
         val selectedPair = SelectedPair(FakePairPreferences())
