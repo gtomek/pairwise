@@ -114,9 +114,45 @@ fun RateChart(
         color = colors.tooltipText,
     )
 
+    val tickLabels = remember(points, locale) {
+        val range = chartValueRange(points) ?: return@remember emptyList()
+        List(TICK_COUNT) { tick ->
+            formatAxisValue(range.min + range.tickStep * tick, range.tickStep, locale)
+        }
+    }
+    val firstDateLabel = points.firstOrNull()
+        ?.let { formatAxisDate(it.date, period.months, months, locale) }
+        ?: ""
+    val lastDateLabel = points.lastOrNull()
+        ?.let { formatAxisDate(it.date, period.months, months, locale) }
+        ?: ""
+
+    val tickLayouts = remember(tickLabels, axisStyle, textMeasurer) {
+        tickLabels.map { textMeasurer.measure(it, axisStyle) }
+    }
+    val firstDateLayout = remember(firstDateLabel, axisStyle, textMeasurer) {
+        textMeasurer.measure(firstDateLabel, axisStyle)
+    }
+    val lastDateLayout = remember(lastDateLabel, axisStyle, textMeasurer) {
+        textMeasurer.measure(lastDateLabel, axisStyle)
+    }
+
+    val maxTickWidth = tickLayouts.maxOfOrNull { it.size.width.toFloat() } ?: 0f
+    val maxTickHeight = tickLayouts.maxOfOrNull { it.size.height.toFloat() } ?: 0f
+    val maxDateHeight = max(firstDateLayout.size.height, lastDateLayout.size.height).toFloat()
+    val insets = calculateChartInsets(
+        maxTickLabelWidth = maxTickWidth,
+        maxTickLabelHeight = maxTickHeight,
+        maxDateLabelHeight = maxDateHeight,
+        density = density.density,
+    )
+    val chartHeight = with(density) {
+        (MIN_PLOT_HEIGHT_DP * density.density + insets.top + insets.bottom).toDp()
+    }
+
     Box(
         modifier = modifier
-            .height(222.dp)
+            .height(chartHeight)
             .semantics {
                 contentDescription = helpText
                 if (tooltipRate.isNotEmpty()) {
@@ -151,19 +187,22 @@ fun RateChart(
                 }
             }
             .focusable()
-            .pointerInput(points) {
+            .pointerInput(points, insets) {
                 detectTapGestures { offset ->
                     val geometry = buildChartGeometry(
                         points = points,
                         width = size.width.toFloat(),
                         height = size.height.toFloat(),
                         density = density.density,
+                        padLeft = insets.left,
+                        padTop = insets.top,
+                        padBottom = insets.bottom,
                     ) ?: return@detectTapGestures
                     focusRequester.requestFocus()
                     hoverIndex = geometry.indexAt(offset.x)
                 }
             }
-            .pointerInput(points) {
+            .pointerInput(points, insets) {
                 detectDragGestures(
                     onDragStart = { offset ->
                         buildChartGeometry(
@@ -171,6 +210,9 @@ fun RateChart(
                             width = size.width.toFloat(),
                             height = size.height.toFloat(),
                             density = density.density,
+                            padLeft = insets.left,
+                            padTop = insets.top,
+                            padBottom = insets.bottom,
                         )?.let { hoverIndex = it.indexAt(offset.x) }
                     },
                     onDrag = { change, _ ->
@@ -179,6 +221,9 @@ fun RateChart(
                             width = size.width.toFloat(),
                             height = size.height.toFloat(),
                             density = density.density,
+                            padLeft = insets.left,
+                            padTop = insets.top,
+                            padBottom = insets.bottom,
                         )?.let {
                             change.consume()
                             hoverIndex = it.indexAt(change.position.x)
@@ -193,6 +238,9 @@ fun RateChart(
                 width = size.width.roundToInt().toFloat(),
                 height = size.height.roundToInt().toFloat(),
                 density = density.density,
+                padLeft = insets.left,
+                padTop = insets.top,
+                padBottom = insets.bottom,
             ) ?: return@Canvas
             val gridStroke = 1.dp.toPx()
             val innerRight = geometry.width - geometry.padRight
@@ -208,35 +256,29 @@ fun RateChart(
                     strokeWidth = gridStroke,
                 )
 
-                val label = formatAxisValue(value, geometry.tickStep, locale)
-                val measured = textMeasurer.measure(label, axisStyle)
+                val measured = tickLayouts[tick]
                 drawText(
                     textLayoutResult = measured,
                     topLeft = Offset(
-                        x = geometry.padLeft - 7.dp.toPx() - measured.size.width,
+                        x = geometry.padLeft - TICK_LABEL_GAP_DP.dp.toPx() - measured.size.width,
                         y = y - measured.size.height / 2f,
                     ),
                 )
             }
 
             // Date labels: first and last observation only.
-            val firstLabel = formatAxisDate(points.first().date, period.months, months, locale)
-            val firstMeasured = textMeasurer.measure(firstLabel, axisStyle)
             drawText(
-                textLayoutResult = firstMeasured,
+                textLayoutResult = firstDateLayout,
                 topLeft = Offset(
                     x = geometry.padLeft,
-                    y = geometry.height - 6.dp.toPx() - firstMeasured.size.height,
+                    y = geometry.height - DATE_LABEL_BOTTOM_GAP_DP.dp.toPx() - firstDateLayout.size.height,
                 ),
             )
-
-            val lastLabel = formatAxisDate(points.last().date, period.months, months, locale)
-            val lastMeasured = textMeasurer.measure(lastLabel, axisStyle)
             drawText(
-                textLayoutResult = lastMeasured,
+                textLayoutResult = lastDateLayout,
                 topLeft = Offset(
-                    x = innerRight - lastMeasured.size.width,
-                    y = geometry.height - 6.dp.toPx() - lastMeasured.size.height,
+                    x = innerRight - lastDateLayout.size.width,
+                    y = geometry.height - DATE_LABEL_BOTTOM_GAP_DP.dp.toPx() - lastDateLayout.size.height,
                 ),
             )
 
@@ -295,9 +337,18 @@ fun RateChart(
                 val width = max(dateLayout.size.width, rateLayout.size.width) + padH * 2
                 val height = dateLayout.size.height + gap + rateLayout.size.height + padV * 2
 
-                val left = (x - width / 2f).coerceIn(4.dp.toPx(), geometry.width - width - 4.dp.toPx())
-                var top = y - height - 10.dp.toPx()
-                if (top < 2.dp.toPx()) top = y + 12.dp.toPx()
+                val horizontalMargin = 4.dp.toPx()
+                val maxLeft = max(horizontalMargin, geometry.width - width - horizontalMargin)
+                val left = (x - width / 2f).coerceIn(horizontalMargin, maxLeft)
+
+                val verticalMargin = 2.dp.toPx()
+                val preferredAbove = y - height - 10.dp.toPx()
+                val preferredBelow = y + 12.dp.toPx()
+                val top = when {
+                    preferredAbove >= verticalMargin -> preferredAbove
+                    preferredBelow + height <= geometry.height - verticalMargin -> preferredBelow
+                    else -> max(verticalMargin, geometry.height - height - verticalMargin)
+                }
 
                 drawRoundRect(
                     color = colors.tooltipBackground,

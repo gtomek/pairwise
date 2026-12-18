@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
@@ -92,23 +92,23 @@ internal fun ChartCard(
                 style = PairwiseType.ChartTitle,
                 color = colors.ink,
                 modifier = Modifier.weight(1f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = chartNote(state),
                 style = PairwiseType.ChartNote,
                 color = colors.muted,
                 textAlign = TextAlign.End,
-                maxLines = 2,
             )
         }
 
         Spacer(Modifier.height(8.dp))
+        val hasLoadedChart = state.seriesStatus !is DetailLoad.Loading &&
+            state.seriesStatus !is DetailLoad.Failed &&
+            state.hasChart
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(222.dp),
+                .then(if (hasLoadedChart) Modifier else Modifier.heightIn(min = 222.dp)),
             contentAlignment = Alignment.Center,
         ) {
             when {
@@ -133,7 +133,7 @@ internal fun ChartCard(
                     locale = locale,
                     months = months,
                     helpText = stringResource(Res.string.chart_help),
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
