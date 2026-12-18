@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -205,6 +206,35 @@ class TextScaleScreensTest {
             .performScrollToNode(hasTestTag(TestTags.DETAIL_AMOUNT))
         onNodeWithTag(TestTags.DETAIL_AMOUNT).assertExists()
         onNodeWithText("12,345,678.00").assertExists()
+    }
+
+    @Test
+    fun chartHeaderLeavesUsableWidthForTitleAtDoubleTextScale() = runComposeUiTest {
+        setContent {
+            DoubleTextScaleFrame {
+                PairwiseTheme {
+                    RateDetailScreen(
+                        state = previewDetailState(),
+                        deltaPct = 0.25,
+                        baseName = "Euro",
+                        quoteName = "Swiss Franc",
+                        onBack = {},
+                        onSwap = {},
+                        onOpenPair = {},
+                        onPeriodChange = {},
+                        onRetry = {},
+                        onAmountChange = {},
+                        onTableToggle = {},
+                    )
+                }
+            }
+        }
+
+        onNodeWithTag(TestTags.DETAIL_LIST)
+            .performScrollToNode(hasTestTag(TestTags.DETAIL_CHART))
+        onNodeWithText("EUR / CHF · past week")
+            .assertExists()
+            .assertWidthIsAtLeast(150.dp)
     }
 }
 

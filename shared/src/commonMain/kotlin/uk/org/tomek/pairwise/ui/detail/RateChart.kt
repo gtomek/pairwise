@@ -38,6 +38,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
@@ -329,15 +330,32 @@ fun RateChart(
                 drawCircle(color = colors.accent, radius = 4.dp.toPx(), center = Offset(x, y))
 
                 // Tooltip card, drawn last so it sits above the line.
-                val dateLayout = textMeasurer.measure(tooltipDate, tooltipDateStyle)
-                val rateLayout = textMeasurer.measure(tooltipRate, tooltipRateStyle)
                 val padH = 9.dp.toPx()
                 val padV = 7.dp.toPx()
                 val gap = 1.dp.toPx()
-                val width = max(dateLayout.size.width, rateLayout.size.width) + padH * 2
+                val horizontalMargin = 4.dp.toPx()
+                val maxTextWidth = tooltipContentMaxWidth(
+                    chartWidth = geometry.width,
+                    horizontalMargin = horizontalMargin,
+                    horizontalPadding = padH,
+                )
+                val textConstraints = Constraints(maxWidth = maxTextWidth.roundToInt().coerceAtLeast(1))
+                val dateLayout = textMeasurer.measure(
+                    text = tooltipDate,
+                    style = tooltipDateStyle,
+                    constraints = textConstraints,
+                )
+                val rateLayout = textMeasurer.measure(
+                    text = tooltipRate,
+                    style = tooltipRateStyle,
+                    constraints = textConstraints,
+                )
+                val width = minOf(
+                    max(dateLayout.size.width, rateLayout.size.width) + padH * 2,
+                    geometry.width - horizontalMargin * 2,
+                ).coerceAtLeast(padH * 2 + 1f)
                 val height = dateLayout.size.height + gap + rateLayout.size.height + padV * 2
 
-                val horizontalMargin = 4.dp.toPx()
                 val maxLeft = max(horizontalMargin, geometry.width - width - horizontalMargin)
                 val left = (x - width / 2f).coerceIn(horizontalMargin, maxLeft)
 

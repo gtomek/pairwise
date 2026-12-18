@@ -279,4 +279,21 @@ class ChartGeometryTest {
         val plotHeight = geometry.height - geometry.padTop - geometry.padBottom
         assertTrue(plotHeight >= MIN_PLOT_HEIGHT_DP * density - 0.01f)
     }
+
+    @Test
+    fun tooltipContentWidthKeepsTooltipInsideCanvas() {
+        val chartWidth = 260f
+        val margin = 4f
+        val padding = 9f
+        val maxTextWidth = tooltipContentMaxWidth(chartWidth, margin, padding)
+
+        assertTrue(maxTextWidth > 0f)
+        assertTrue(maxTextWidth + 2f * padding <= chartWidth - 2f * margin)
+        val narrowWidth = tooltipContentMaxWidth(
+            chartWidth = 4f,
+            horizontalMargin = margin,
+            horizontalPadding = padding,
+        )
+        assertTrue(narrowWidth >= 1f)
+    }
 }

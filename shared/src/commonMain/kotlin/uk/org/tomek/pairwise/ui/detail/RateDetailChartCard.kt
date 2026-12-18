@@ -12,7 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,6 +58,7 @@ import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChartCard(
     state: RateDetailUiState,
@@ -77,10 +79,11 @@ internal fun ChartCard(
             .border(1.dp, colors.line, shape)
             .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 10.dp),
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.Bottom,
         ) {
             Text(
                 text = stringResource(
@@ -91,7 +94,6 @@ internal fun ChartCard(
                 ),
                 style = PairwiseType.ChartTitle,
                 color = colors.ink,
-                modifier = Modifier.weight(1f),
             )
             Text(
                 text = chartNote(state),
