@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +43,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -280,12 +280,13 @@ private fun PairOverview(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .heightIn(min = 48.dp)
                 .clip(shape)
                 .scale(if (donePressed) 0.99f else 1f)
                 .background(if (donePressed) colors.accentStrong else colors.accent)
                 .testTag(TestTags.SHEET_DONE)
-                .clickable(interactionSource = doneInteraction, indication = null, onClick = onDone),
+                .clickable(interactionSource = doneInteraction, indication = null, onClick = onDone)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -337,8 +338,6 @@ private fun RoleRow(
                 text = name,
                 style = PairwiseType.BodySmall,
                 color = colors.muted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
         Icon(
@@ -399,8 +398,6 @@ private fun CurrencyPicker(
                 style = PairwiseType.SheetTitle,
                 color = colors.ink,
                 modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width(44.dp))
         }
@@ -478,15 +475,15 @@ private fun PickerRow(currency: CurrencyOption, selected: Boolean, onClick: () -
             text = currency.code,
             style = PairwiseType.Code,
             color = if (selected) colors.accentStrong else colors.ink,
-            modifier = Modifier.width(42.dp),
+            modifier = Modifier.widthIn(min = 42.dp),
+            softWrap = false,
+            maxLines = 1,
         )
         Text(
             text = currency.name,
             style = PairwiseType.CurrencyName,
             color = colors.muted,
             modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         if (selected) {
             Icon(

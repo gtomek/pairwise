@@ -12,11 +12,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
@@ -57,6 +58,7 @@ import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChartCard(
     state: RateDetailUiState,
@@ -77,10 +79,11 @@ internal fun ChartCard(
             .border(1.dp, colors.line, shape)
             .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 10.dp),
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.Bottom,
         ) {
             Text(
                 text = stringResource(
@@ -91,24 +94,23 @@ internal fun ChartCard(
                 ),
                 style = PairwiseType.ChartTitle,
                 color = colors.ink,
-                modifier = Modifier.weight(1f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = chartNote(state),
                 style = PairwiseType.ChartNote,
                 color = colors.muted,
                 textAlign = TextAlign.End,
-                maxLines = 2,
             )
         }
 
         Spacer(Modifier.height(8.dp))
+        val hasLoadedChart = state.seriesStatus !is DetailLoad.Loading &&
+            state.seriesStatus !is DetailLoad.Failed &&
+            state.hasChart
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(222.dp),
+                .then(if (hasLoadedChart) Modifier else Modifier.heightIn(min = 222.dp)),
             contentAlignment = Alignment.Center,
         ) {
             when {
@@ -133,7 +135,7 @@ internal fun ChartCard(
                     locale = locale,
                     months = months,
                     helpText = stringResource(Res.string.chart_help),
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

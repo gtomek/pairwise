@@ -3,6 +3,8 @@ package uk.org.tomek.pairwise.ui.detail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,9 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import uk.org.tomek.pairwise.resources.Res
 import uk.org.tomek.pairwise.resources.chart_unavailable
@@ -40,6 +43,7 @@ import uk.org.tomek.pairwise.ui.format.rememberMonthNames
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DetailHero(
     state: RateDetailUiState,
@@ -54,6 +58,7 @@ internal fun DetailHero(
     val rate = state.rate
     val rateText = rate?.let { formatRate(it, locale) } ?: "—"
     val compact = rateText.length >= 9
+    val rateMaxFontSize = if (compact) 32.sp else 44.sp
     val inverse = rate?.takeIf { it != 0.0 && it.isFinite() }?.let { 1.0 / it }
 
     Column(
@@ -73,8 +78,6 @@ internal fun DetailHero(
             text = stringResource(Res.string.detail_pair_names, baseName, quoteName),
             style = PairwiseType.HeroNames,
             color = colors.heroMuted,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.Bottom) {
@@ -84,12 +87,19 @@ internal fun DetailHero(
                 color = colors.heroText,
                 maxLines = 1,
                 softWrap = false,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 14.sp,
+                    maxFontSize = rateMaxFontSize,
+                    stepSize = 0.5.sp,
+                ),
+                modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(Modifier.width(8.dp))
             Text(
                 text = state.pair.quote,
                 style = PairwiseType.HeroUnit,
                 color = colors.heroMuted,
+                maxLines = 1,
             )
         }
 
@@ -123,24 +133,30 @@ internal fun DetailHero(
         Spacer(Modifier.height(12.dp))
         HorizontalDivider(color = colors.heroLine)
         Spacer(Modifier.height(11.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            DeltaLabel(
-                pct = deltaPct,
-                locale = locale,
-                style = PairwiseType.Meta,
-                onHero = true,
-            )
-            if (state.latestStatus == DetailLoad.Loaded) {
-                Text(
-                    text = stringResource(Res.string.detail_period),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                DeltaLabel(
+                    pct = deltaPct,
+                    locale = locale,
                     style = PairwiseType.Meta,
-                    color = colors.heroMuted,
+                    onHero = true,
                 )
+                if (state.latestStatus == DetailLoad.Loaded) {
+                    Text(
+                        text = stringResource(Res.string.detail_period),
+                        style = PairwiseType.Meta,
+                        color = colors.heroMuted,
+                    )
+                }
             }
-            Spacer(Modifier.weight(1f))
             Text(
                 text = state.latest?.date?.let { formatDateLong(it, months, locale) }
                     ?: stringResource(
@@ -153,7 +169,6 @@ internal fun DetailHero(
                 style = PairwiseType.Meta,
                 color = colors.heroMuted,
                 textAlign = TextAlign.End,
-                maxLines = 1,
             )
         }
     }

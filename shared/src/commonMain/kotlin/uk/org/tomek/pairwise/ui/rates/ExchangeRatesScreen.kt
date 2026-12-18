@@ -14,6 +14,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,11 +26,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -52,7 +56,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -423,6 +426,7 @@ private fun heroDateText(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RateSummary(
     pair: CurrencyPair,
@@ -435,6 +439,7 @@ private fun RateSummary(
     val colors = LocalPairwiseColors.current
     val rateText = rate?.let { formatRate(it, locale) } ?: "—"
     val compact = rateText.length >= 9
+    val rateMaxFontSize = if (compact) 32.sp else 44.sp
 
     Column(
         modifier = modifier
@@ -447,7 +452,6 @@ private fun RateSummary(
             text = stringResource(Res.string.rates_equal, pair.base).uppercase(),
             style = PairwiseType.Eyebrow,
             color = colors.heroMuted,
-            maxLines = 1,
         )
         Spacer(Modifier.height(3.dp))
         Row(verticalAlignment = Alignment.Bottom) {
@@ -457,7 +461,12 @@ private fun RateSummary(
                 color = colors.heroText,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.alignByBaseline(),
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 14.sp,
+                    maxFontSize = rateMaxFontSize,
+                    stepSize = 0.5.sp,
+                ),
+                modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -469,9 +478,10 @@ private fun RateSummary(
             )
         }
         Spacer(Modifier.height(9.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             DeltaLabel(
                 pct = deltaPct,
@@ -484,8 +494,6 @@ private fun RateSummary(
                 text = dateText,
                 style = PairwiseType.Meta,
                 color = colors.heroMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -512,13 +520,12 @@ private fun ListMeta(state: ExchangeRatesUiState, query: String, modifier: Modif
             text = countText.uppercase(),
             style = PairwiseType.ListMeta,
             color = colors.faint,
-            maxLines = 1,
+            modifier = Modifier.weight(1f),
         )
         Text(
             text = stringResource(Res.string.common_rate_period).uppercase(),
             style = PairwiseType.ListMeta,
             color = colors.faint,
-            maxLines = 1,
         )
     }
 }
@@ -587,20 +594,36 @@ private fun CurrencyRow(
                 style = PairwiseType.Code,
                 color = if (isSelected) colors.accentStrong else colors.ink,
                 maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 10.sp,
+                    maxFontSize = 14.sp,
+                    stepSize = 0.5.sp,
+                ),
             )
             Text(
                 text = name,
                 style = PairwiseType.CurrencyName,
                 color = colors.muted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
         Column(
+            modifier = Modifier.widthIn(max = 150.dp),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
-            Text(text = rateText, style = PairwiseType.Rate, color = colors.ink, maxLines = 1)
+            Text(
+                text = rateText,
+                style = PairwiseType.Rate,
+                color = colors.ink,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 9.sp,
+                    maxFontSize = 14.sp,
+                    stepSize = 0.5.sp,
+                ),
+            )
             DeltaLabel(
                 pct = row.deltaPct,
                 locale = locale,

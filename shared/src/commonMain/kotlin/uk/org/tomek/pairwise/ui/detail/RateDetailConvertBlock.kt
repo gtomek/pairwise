@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -118,6 +119,7 @@ internal fun ConvertBlock(
         HorizontalDivider(color = if (focused) colors.accent else colors.lineStrong)
         Spacer(Modifier.height(10.dp))
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -127,6 +129,13 @@ internal fun ConvertBlock(
                 style = PairwiseType.Converted,
                 color = colors.ink,
                 maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 8.sp,
+                    maxFontSize = 21.sp,
+                    stepSize = 0.5.sp,
+                ),
+                modifier = Modifier.weight(1f, fill = false),
             )
             Text(
                 text = state.pair.quote,
