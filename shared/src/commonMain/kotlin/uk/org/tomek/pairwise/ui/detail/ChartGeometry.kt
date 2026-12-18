@@ -32,6 +32,10 @@ internal const val DATE_LABEL_BOTTOM_GAP_DP = 6f
 
 internal data class ChartInsets(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
+/** Maximum width available for tooltip text after margins and horizontal padding. */
+internal fun tooltipContentMaxWidth(chartWidth: Float, horizontalMargin: Float, horizontalPadding: Float): Float =
+    max(1f, chartWidth - 2f * horizontalMargin - 2f * horizontalPadding)
+
 /**
  * Derives chart padding from measured axis label sizes and the minimum paddings.
  *
