@@ -19,6 +19,7 @@ import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairRate
 import uk.org.tomek.pairwise.testing.FakeExchangeRatesRepository
 import uk.org.tomek.pairwise.testing.FakePairPreferences
+import uk.org.tomek.pairwise.testing.FakeTimeProvider
 import uk.org.tomek.pairwise.ui.detail.RateDetailViewModel
 import uk.org.tomek.pairwise.ui.detail.previewDetailSeries
 import uk.org.tomek.pairwise.ui.rates.ExchangeRatesViewModel
@@ -49,7 +50,7 @@ class AppNavigationTest {
         val repository = navigationRepository()
         val selectedPair = SelectedPair(FakePairPreferences())
         val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
-        val detailViewModel = RateDetailViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
 
         setContent {
             PairwiseTheme {
@@ -76,7 +77,7 @@ class AppNavigationTest {
         val repository = navigationRepository()
         val selectedPair = SelectedPair(FakePairPreferences())
         val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
-        val detailViewModel = RateDetailViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
 
         setContent {
             PairwiseTheme {
@@ -101,7 +102,7 @@ class AppNavigationTest {
         val repository = navigationRepository()
         val selectedPair = SelectedPair(FakePairPreferences())
         val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
-        val detailViewModel = RateDetailViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
 
         setContent {
             PairwiseTheme {
@@ -130,7 +131,7 @@ class AppNavigationTest {
         val repository = navigationRepository()
         val selectedPair = SelectedPair(FakePairPreferences())
         val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
-        val detailViewModel = RateDetailViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
 
         setContent {
             PairwiseTheme {
@@ -153,7 +154,7 @@ class AppNavigationTest {
         val repository = navigationRepository()
         val selectedPair = SelectedPair(FakePairPreferences())
         val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
-        val detailViewModel = RateDetailViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
         var pair by mutableStateOf<CurrencyPair?>(null)
         var token by mutableLongStateOf(0L)
         var openDetail by mutableStateOf(false)
@@ -191,7 +192,7 @@ class AppNavigationTest {
         )
         val selectedPair = SelectedPair(FakePairPreferences(stored = CurrencyPair("GBP", "JPY")))
         val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
-        val detailViewModel = RateDetailViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
 
         setContent {
             PairwiseTheme {
@@ -217,7 +218,7 @@ class AppNavigationTest {
         val repository = navigationRepository()
         val selectedPair = SelectedPair(FakePairPreferences())
         val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
-        val detailViewModel = RateDetailViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair, FakeTimeProvider())
         var token by mutableLongStateOf(1L)
 
         setContent {

@@ -38,7 +38,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
@@ -58,7 +57,6 @@ import uk.org.tomek.pairwise.ui.format.rememberAppLocale
 import uk.org.tomek.pairwise.ui.format.rememberMonthNames
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -155,7 +153,12 @@ fun RateChart(
             .focusable()
             .pointerInput(points) {
                 detectTapGestures { offset ->
-                    val geometry = buildGeometry(points, size, density) ?: return@detectTapGestures
+                    val geometry = buildChartGeometry(
+                        points = points,
+                        width = size.width.toFloat(),
+                        height = size.height.toFloat(),
+                        density = density.density,
+                    ) ?: return@detectTapGestures
                     focusRequester.requestFocus()
                     hoverIndex = geometry.indexAt(offset.x)
                 }
@@ -163,10 +166,20 @@ fun RateChart(
             .pointerInput(points) {
                 detectDragGestures(
                     onDragStart = { offset ->
-                        buildGeometry(points, size, density)?.let { hoverIndex = it.indexAt(offset.x) }
+                        buildChartGeometry(
+                            points = points,
+                            width = size.width.toFloat(),
+                            height = size.height.toFloat(),
+                            density = density.density,
+                        )?.let { hoverIndex = it.indexAt(offset.x) }
                     },
                     onDrag = { change, _ ->
-                        buildGeometry(points, size, density)?.let {
+                        buildChartGeometry(
+                            points = points,
+                            width = size.width.toFloat(),
+                            height = size.height.toFloat(),
+                            density = density.density,
+                        )?.let {
                             change.consume()
                             hoverIndex = it.indexAt(change.position.x)
                         }
@@ -175,10 +188,11 @@ fun RateChart(
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val geometry = buildGeometry(
+            val geometry = buildChartGeometry(
                 points = points,
-                size = IntSize(size.width.roundToInt(), size.height.roundToInt()),
-                density = density,
+                width = size.width.roundToInt().toFloat(),
+                height = size.height.roundToInt().toFloat(),
+                density = density.density,
             ) ?: return@Canvas
             val gridStroke = 1.dp.toPx()
             val innerRight = geometry.width - geometry.padRight
@@ -302,88 +316,6 @@ fun RateChart(
             }
         }
     }
-}
-
-private const val TICK_COUNT = 4
-
-/** Vertical padding added to the value range so the line never touches the chart edges. */
-private const val RANGE_PADDING_RATIO = 0.08
-
-/** Fallback padding for a perfectly flat series, where the span is zero. */
-private const val FLAT_RANGE_PADDING_RATIO = 0.01
-
-private data class ChartGeometry(
-    val width: Float,
-    val height: Float,
-    val padLeft: Float,
-    val padRight: Float,
-    val padTop: Float,
-    val padBottom: Float,
-    val min: Double,
-    val max: Double,
-    val tickStep: Double,
-    val xs: List<Float>,
-    val ys: List<Float>,
-) {
-    fun yAt(value: Double): Float = padTop + (1 - (value - min) / (max - min)).toFloat() * (height - padTop - padBottom)
-
-    fun indexAt(x: Float): Int {
-        val inner = max(1f, width - padLeft - padRight)
-        val ratio = ((x - padLeft) / inner).coerceIn(0f, 1f)
-        return (ratio * (xs.size - 1)).roundToInt().coerceIn(0, xs.lastIndex)
-    }
-}
-
-private fun buildGeometry(
-    points: List<RatePoint>,
-    size: IntSize,
-    density: androidx.compose.ui.unit.Density,
-): ChartGeometry? {
-    if (size.width <= 0 || size.height <= 0 || points.size < 2) return null
-
-    val width = size.width.toFloat()
-    val height = size.height.toFloat()
-    val padLeft = with(density) { 44.dp.toPx() }
-    val padRight = with(density) { 10.dp.toPx() }
-    val padTop = with(density) { 12.dp.toPx() }
-    val padBottom = with(density) { 22.dp.toPx() }
-    val innerW = max(1f, width - padLeft - padRight)
-    val innerH = max(1f, height - padTop - padBottom)
-
-    var min = points.minOf { it.rate }
-    var maxValue = points.maxOf { it.rate }
-
-    if (min == maxValue) {
-        val padding = abs(min) * FLAT_RANGE_PADDING_RATIO
-        val usable = if (padding == 0.0) FLAT_RANGE_PADDING_RATIO else padding
-        min -= usable
-        maxValue += usable
-    } else {
-        val span = maxValue - min
-        min -= span * RANGE_PADDING_RATIO
-        maxValue += span * RANGE_PADDING_RATIO
-    }
-
-    val xs = points.mapIndexed { index, _ ->
-        padLeft + (index.toFloat() / (points.size - 1)) * innerW
-    }
-    val ys = points.map { point ->
-        padTop + (1 - (point.rate - min) / (maxValue - min)).toFloat() * innerH
-    }
-
-    return ChartGeometry(
-        width = width,
-        height = height,
-        padLeft = padLeft,
-        padRight = padRight,
-        padTop = padTop,
-        padBottom = padBottom,
-        min = min,
-        max = maxValue,
-        tickStep = (maxValue - min) / (TICK_COUNT - 1),
-        xs = xs,
-        ys = ys,
-    )
 }
 
 @Preview(name = "Rate Chart", heightDp = 260)

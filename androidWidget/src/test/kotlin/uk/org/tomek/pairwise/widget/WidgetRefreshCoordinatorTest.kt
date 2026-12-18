@@ -134,32 +134,145 @@ class WidgetRefreshCoordinatorTest {
         assertEquals(listOf(1, 2), recompositions)
     }
 
+    @Test
+    fun widgetsSharingPairFetchOnceAndUpdateEveryInstance() = runBlocking {
+        val ids = listOf(TestGlanceId(1), TestGlanceId(2))
+        val fetched = mutableListOf<CurrencyPair>()
+        val stateSnapshots = mutableMapOf<Int, CachedSnapshot?>()
+        val retry = refresh(
+            loadGlanceIds = { ids },
+            settingsFor = { WidgetSettings(pair = eurChf) },
+            updateState = { glanceId, _, cached -> stateSnapshots[glanceId.testId] = cached },
+            fetchSnapshot = { pair ->
+                fetched += pair
+                WidgetSnapshotResult(snapshot(pair), retryable = false)
+            },
+        )
+
+        assertFalse(retry)
+        assertEquals(listOf(eurChf), fetched)
+        assertEquals(setOf(1, 2), stateSnapshots.keys)
+        assertEquals(1_000L, stateSnapshots.getValue(1)?.storedAtMillis)
+        assertEquals(stateSnapshots[1], stateSnapshots[2])
+    }
+
+    @Test
+    fun freshCacheSkipsFetchAndReusesCachedSnapshot() = runBlocking {
+        val cached = CachedSnapshot(snapshot(eurChf), storedAtMillis = 699_500L)
+        var fetched = false
+        var applied: CachedSnapshot? = null
+        val retry = refresh(
+            nowMillis = 700_000L,
+            loadGlanceIds = { listOf(TestGlanceId(1)) },
+            loadCached = { pair -> cached.takeIf { pair == eurChf } },
+            fetchSnapshot = { pair ->
+                fetched = true
+                WidgetSnapshotResult(snapshot(pair), retryable = false)
+            },
+            updateState = { _, _, state -> applied = state },
+        )
+
+        assertFalse(retry)
+        assertFalse(fetched)
+        assertEquals(cached, applied)
+    }
+
+    @Test
+    fun staleCacheRefetchesAndStoresWithInjectedNow() = runBlocking {
+        val stale = CachedSnapshot(snapshot(eurChf), storedAtMillis = 100L)
+        val refreshedSnapshot = snapshot(eurChf).copy(rate = 2.0)
+        var fetchCount = 0
+        var storedSnapshot: PairSnapshot? = null
+        var storedAtMillis: Long? = null
+        var applied: CachedSnapshot? = null
+        val retry = refresh(
+            nowMillis = 700_000L,
+            loadGlanceIds = { listOf(TestGlanceId(1)) },
+            loadCached = { stale },
+            fetchSnapshot = {
+                fetchCount += 1
+                WidgetSnapshotResult(refreshedSnapshot, retryable = false)
+            },
+            storeSnapshot = { newSnapshot, now ->
+                storedSnapshot = newSnapshot
+                storedAtMillis = now
+                CachedSnapshot(newSnapshot, now)
+            },
+            updateState = { _, _, state -> applied = state },
+        )
+
+        assertFalse(retry)
+        assertEquals(1, fetchCount)
+        assertEquals(refreshedSnapshot, storedSnapshot)
+        assertEquals(700_000L, storedAtMillis)
+        assertEquals(2.0, applied?.snapshot?.rate)
+        assertEquals(700_000L, applied?.storedAtMillis)
+    }
+
+    @Test
+    fun failedFetchKeepsCachedSnapshotAndHonoursRetryableFlag() = runBlocking {
+        val stale = CachedSnapshot(snapshot(eurChf), storedAtMillis = 100L)
+        for (retryable in listOf(true, false)) {
+            var applied: CachedSnapshot? = null
+            val retry = refresh(
+                nowMillis = 700_000L,
+                loadGlanceIds = { listOf(TestGlanceId(1)) },
+                loadCached = { stale },
+                fetchSnapshot = { WidgetSnapshotResult(snapshot = null, retryable = retryable) },
+                updateState = { _, _, state -> applied = state },
+            )
+
+            assertEquals(retryable, retry)
+            assertEquals(stale, applied)
+        }
+    }
+
+    @Test
+    fun failedFetchWithoutCacheStillRecomposesWithoutSnapshot() = runBlocking {
+        val stateUpdates = mutableListOf<Pair<Int, CachedSnapshot?>>()
+        val recompositions = mutableListOf<Int>()
+        val retry = refresh(
+            loadGlanceIds = { listOf(TestGlanceId(1)) },
+            updateState = { glanceId, _, cached -> stateUpdates += glanceId.testId to cached },
+            updateWidget = { glanceId -> recompositions += glanceId.testId },
+            fetchSnapshot = { WidgetSnapshotResult(snapshot = null, retryable = false) },
+        )
+
+        assertFalse(retry)
+        assertEquals(listOf(1 to null), stateUpdates)
+        assertEquals(listOf(1), recompositions)
+    }
+
     private suspend fun refresh(
+        nowMillis: Long = 1_000L,
         loadGlanceIds: suspend () -> List<GlanceId>,
         appWidgetIdFor: (GlanceId) -> Int = { glanceId -> (glanceId as TestGlanceId).id + 100 },
+        settingsFor: (Int) -> WidgetSettings = { appWidgetId ->
+            WidgetSettings(pair = pairByAppWidgetId.getValue(appWidgetId))
+        },
         updateState: suspend (GlanceId, WidgetSettings, CachedSnapshot?) -> Unit = { _, _, _ -> },
         updateWidget: suspend (GlanceId) -> Unit = {},
+        loadCached: (CurrencyPair) -> CachedSnapshot? = { null },
         fetchSnapshot: suspend (CurrencyPair) -> WidgetSnapshotResult = { pair ->
             WidgetSnapshotResult(snapshot(pair), retryable = false)
+        },
+        storeSnapshot: (PairSnapshot, Long) -> CachedSnapshot = { snapshot, storedAtMillis ->
+            CachedSnapshot(snapshot, storedAtMillis)
         },
     ): Boolean {
         val coordinator = WidgetRefreshCoordinator(
             loadGlanceIds = loadGlanceIds,
             appWidgetIdFor = appWidgetIdFor,
-            loadSettings = { appWidgetId ->
-                WidgetSettings(pair = pairByAppWidgetId.getValue(appWidgetId))
-            },
+            loadSettings = settingsFor,
             updateState = updateState,
             updateWidget = updateWidget,
         )
         return coordinator.refresh(
-            nowMillis = 1_000L,
+            nowMillis = nowMillis,
             freshWindowMillis = 600_000L,
-            loadCached = { null },
+            loadCached = loadCached,
             fetchSnapshot = fetchSnapshot,
-            storeSnapshot = { snapshot, storedAtMillis ->
-                CachedSnapshot(snapshot, storedAtMillis)
-            },
+            storeSnapshot = storeSnapshot,
         )
     }
 

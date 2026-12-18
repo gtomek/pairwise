@@ -15,6 +15,7 @@ import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
 import uk.org.tomek.pairwise.persistence.PairPreferences
 import uk.org.tomek.pairwise.persistence.ThemePreference
 import uk.org.tomek.pairwise.persistence.ThemePreferences
+import uk.org.tomek.pairwise.time.TimeProvider
 
 /**
  * An in-memory [PairPreferences] that records writes, so tests can assert what a view model
@@ -152,4 +153,13 @@ internal class FakeDetailRepository(
         seriesEndDates += endDate
         return series
     }
+}
+
+/** A deterministic [TimeProvider] for date-sensitive view-model tests. */
+internal class FakeTimeProvider(var today: LocalDate = LocalDate(2026, 11, 5), var nowMillis: Long = 0L) :
+    TimeProvider {
+
+    override fun today(): LocalDate = today
+
+    override fun nowMillis(): Long = nowMillis
 }

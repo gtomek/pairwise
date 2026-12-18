@@ -16,8 +16,11 @@ import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.rates.RatesError
 import uk.org.tomek.pairwise.domain.rates.RatesException
+import uk.org.tomek.pairwise.domain.rates.windowEndingAt
 import uk.org.tomek.pairwise.testing.FakeDetailRepository
 import uk.org.tomek.pairwise.testing.FakePairPreferences
+import uk.org.tomek.pairwise.testing.FakeTimeProvider
+import uk.org.tomek.pairwise.time.TimeProvider
 import uk.org.tomek.pairwise.ui.selection.SelectedPair
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -53,7 +56,8 @@ class RateDetailViewModelTest {
     private fun viewModel(
         repository: FakeDetailRepository,
         selectedPair: SelectedPair = SelectedPair(FakePairPreferences(stored = pair)),
-    ) = RateDetailViewModel(repository, selectedPair)
+        timeProvider: TimeProvider = FakeTimeProvider(today = latestDate),
+    ) = RateDetailViewModel(repository, selectedPair, timeProvider)
 
     @Test
     fun openLoadsLatestAndSeries() = runTest(dispatcher) {
@@ -354,5 +358,47 @@ class RateDetailViewModelTest {
 
         assertEquals(listOf("GBP" to "CHF"), repository.rateCalls)
         assertEquals(listOf(Triple("GBP", "CHF", ChartPeriod.W1)), repository.seriesCalls)
+    }
+
+    @Test
+    fun sameCurrencyUsesInjectedTodayForLatestAndSeries() = runTest(dispatcher) {
+        val today = LocalDate(2026, 12, 18)
+        val repository = FakeDetailRepository()
+        val same = CurrencyPair("CHF", "CHF")
+        val model = viewModel(
+            repository = repository,
+            selectedPair = SelectedPair(FakePairPreferences(stored = same)),
+            timeProvider = FakeTimeProvider(today = today),
+        )
+
+        model.setActive(true)
+        advanceUntilIdle()
+
+        val state = model.state.value
+        assertEquals(today, state.latest?.date)
+        assertEquals(2, state.series.size)
+        assertEquals(ChartPeriod.W1.windowEndingAt(today).start, state.series.first().date)
+        assertEquals(today, state.series.last().date)
+    }
+
+    @Test
+    fun failedLatestUsesInjectedTodayAsSeriesFallback() = runTest(dispatcher) {
+        val today = LocalDate(2026, 12, 18)
+        val repository = FakeDetailRepository(
+            rate = Result.failure(RatesException(RatesError.Network)),
+            series = Result.success(series),
+        )
+        val model = viewModel(
+            repository = repository,
+            timeProvider = FakeTimeProvider(today = today),
+        )
+
+        model.setActive(true)
+        advanceUntilIdle()
+        model.selectPeriod(ChartPeriod.M1)
+        advanceUntilIdle()
+
+        assertEquals(today, repository.seriesEndDates.single())
+        assertIs<DetailLoad.Loaded>(model.state.value.seriesStatus)
     }
 }

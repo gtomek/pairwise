@@ -14,8 +14,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairRate
 import uk.org.tomek.pairwise.domain.model.RatePoint
@@ -25,13 +23,17 @@ import uk.org.tomek.pairwise.domain.rates.SeriesStatsCalculator
 import uk.org.tomek.pairwise.domain.rates.asRatesError
 import uk.org.tomek.pairwise.domain.rates.windowEndingAt
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
+import uk.org.tomek.pairwise.time.TimeProvider
 import uk.org.tomek.pairwise.ui.selection.SelectedPair
-import kotlin.time.Clock
 
 @Inject
 @ContributesIntoMap(AppScope::class)
 @ViewModelKey
-class RateDetailViewModel(private val repository: ExchangeRatesRepository, selectedPair: SelectedPair) : ViewModel() {
+class RateDetailViewModel(
+    private val repository: ExchangeRatesRepository,
+    selectedPair: SelectedPair,
+    private val timeProvider: TimeProvider,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(RateDetailUiState(pair = selectedPair.current))
     val state: StateFlow<RateDetailUiState> = _state.asStateFlow()
@@ -123,7 +125,7 @@ class RateDetailViewModel(private val repository: ExchangeRatesRepository, selec
                 val latest = PairRate(
                     base = pair.base,
                     quote = pair.quote,
-                    date = Clock.System.todayIn(TimeZone.currentSystemDefault()),
+                    date = timeProvider.today(),
                     rate = 1.0,
                 )
                 _state.update {
@@ -159,7 +161,7 @@ class RateDetailViewModel(private val repository: ExchangeRatesRepository, selec
     }
 
     private fun loadSeries(pair: CurrencyPair, period: ChartPeriod, endDate: LocalDate? = null) {
-        val end = endDate ?: _state.value.latest?.date ?: Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val end = endDate ?: _state.value.latest?.date ?: timeProvider.today()
 
         seriesJob?.cancel()
         seriesJob = viewModelScope.launch {

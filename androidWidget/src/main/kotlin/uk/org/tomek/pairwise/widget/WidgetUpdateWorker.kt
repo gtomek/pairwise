@@ -3,18 +3,10 @@ package uk.org.tomek.pairwise.widget
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.work.BackoffPolicy
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import uk.org.tomek.pairwise.networking.widget.WidgetRates
-import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 
 /**
@@ -62,47 +54,24 @@ class WidgetUpdateWorker(appContext: Context, params: WorkerParameters) : Corout
 
     companion object {
 
-        private const val ONE_TIME_WORK = "pairwise-widget-refresh"
-        private const val PERIODIC_WORK = "pairwise-widget-periodic"
-        private const val REFRESH_INTERVAL_HOURS = 3L
-
         /**
          * Opening the app repeatedly should not hammer the rate service. Daily reference rates
          * do not change in this window; a later foreground pass will refresh normally.
          */
         private const val FRESH_WINDOW_MILLIS = 30 * 60 * 1000L
 
-        private val networkConstraint = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-
         /** Requests a refresh soon; used when the app opens or a widget is configured. */
         fun enqueueNow(context: Context, policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP) {
-            val request = OneTimeWorkRequestBuilder<WidgetUpdateWorker>()
-                .setConstraints(networkConstraint)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
-                .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(ONE_TIME_WORK, policy, request)
+            widgetWorkScheduler(context).enqueueNow(policy)
         }
 
         /** Keeps widgets fresh while they are on the home screen. */
         fun schedulePeriodic(context: Context) {
-            val request = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(
-                REFRESH_INTERVAL_HOURS,
-                TimeUnit.HOURS,
-            )
-                .setConstraints(networkConstraint)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
-                .build()
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                PERIODIC_WORK,
-                ExistingPeriodicWorkPolicy.KEEP,
-                request,
-            )
+            widgetWorkScheduler(context).schedulePeriodic()
         }
 
         fun cancelPeriodic(context: Context) {
-            WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_WORK)
+            widgetWorkScheduler(context).cancelPeriodic()
         }
     }
 }
