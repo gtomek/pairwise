@@ -25,46 +25,52 @@ import uk.org.tomek.pairwise.domain.rates.SeriesStatsCalculator
 import uk.org.tomek.pairwise.domain.rates.asRatesError
 import uk.org.tomek.pairwise.domain.rates.windowEndingAt
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
+import uk.org.tomek.pairwise.ui.selection.SelectedPair
 import kotlin.time.Clock
 
 @Inject
 @ContributesIntoMap(AppScope::class)
 @ViewModelKey
-class RateDetailViewModel(private val repository: ExchangeRatesRepository) : ViewModel() {
+class RateDetailViewModel(private val repository: ExchangeRatesRepository, selectedPair: SelectedPair) : ViewModel() {
 
-    private val _state = MutableStateFlow(RateDetailUiState())
+    private val _state = MutableStateFlow(RateDetailUiState(pair = selectedPair.current))
     val state: StateFlow<RateDetailUiState> = _state.asStateFlow()
+
+    private val selectedPairRegistration = selectedPair.observe(::onSelectedPairChanged)
 
     private var latestJob: Job? = null
     private var seriesJob: Job? = null
-    private var opened = false
+    private var attached = false
+    private var loadedPair: CurrencyPair? = null
+
+    override fun onCleared() {
+        selectedPairRegistration()
+        super.onCleared()
+    }
 
     /**
-     * The screen's single entry point, safe to call again after composition recreation.
-     *
-     * The first call initializes a fresh screen. Later calls preserve the transient controls
-     * while switching pairs, and reopening the same pair is a no-op.
+     * Marks the detail destination visible. Loads the selected pair the first time; reopening
+     * the same pair keeps its controls and loaded data.
      */
-    fun show(pair: CurrencyPair) {
-        if (opened) {
-            if (pair == _state.value.pair) return
-            cancelRequests()
-            _state.update {
-                it.copy(
-                    pair = pair,
-                    latest = null,
-                    latestStatus = DetailLoad.Loading,
-                    series = emptyList(),
-                    stats = null,
-                    seriesStatus = DetailLoad.Loading,
-                )
-            }
-        } else {
-            cancelRequests()
-            _state.value = RateDetailUiState(pair = pair)
-            opened = true
-        }
+    fun setActive(active: Boolean) {
+        attached = active
+        if (!active) return
+        val pair = _state.value.pair
+        if (loadedPair == pair) return
+        loadedPair = pair
+        cancelRequests()
         load(pair)
+    }
+
+    private fun onSelectedPairChanged(pair: CurrencyPair) {
+        if (_state.value.pair == pair) return
+        cancelRequests()
+        _state.update { it.forPair(pair) }
+        loadedPair = null
+        if (attached) {
+            loadedPair = pair
+            load(pair)
+        }
     }
 
     fun selectPeriod(period: ChartPeriod) {
@@ -114,7 +120,12 @@ class RateDetailViewModel(private val repository: ExchangeRatesRepository) : Vie
         latestJob = viewModelScope.launch {
             if (pair.base == pair.quote) {
                 // A currency against itself needs no request and cannot fail.
-                val latest = PairRate(base = pair.base, quote = pair.quote, date = today(), rate = 1.0)
+                val latest = PairRate(
+                    base = pair.base,
+                    quote = pair.quote,
+                    date = Clock.System.todayIn(TimeZone.currentSystemDefault()),
+                    rate = 1.0,
+                )
                 _state.update {
                     it.copy(latest = latest, latestStatus = DetailLoad.Loaded)
                 }
@@ -148,7 +159,7 @@ class RateDetailViewModel(private val repository: ExchangeRatesRepository) : Vie
     }
 
     private fun loadSeries(pair: CurrencyPair, period: ChartPeriod, endDate: LocalDate? = null) {
-        val end = endDate ?: _state.value.latest?.date ?: today()
+        val end = endDate ?: _state.value.latest?.date ?: Clock.System.todayIn(TimeZone.currentSystemDefault())
 
         seriesJob?.cancel()
         seriesJob = viewModelScope.launch {
@@ -191,8 +202,6 @@ class RateDetailViewModel(private val repository: ExchangeRatesRepository) : Vie
             )
         }
     }
-
-    private fun today(): LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
 }
 
 private fun Throwable?.toRatesError(): RatesError = this?.asRatesError() ?: RatesError.Unknown

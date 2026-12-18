@@ -10,7 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
-import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.rates.RatesError
 import uk.org.tomek.pairwise.resources.Res
@@ -50,7 +49,6 @@ import uk.org.tomek.pairwise.ui.theme.PairwiseType
  */
 @Composable
 fun RateDetailScreen(
-    pair: CurrencyPair,
     deltaPct: Double?,
     baseName: String,
     quoteName: String,
@@ -62,12 +60,13 @@ fun RateDetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(pair) {
-        viewModel.show(pair)
+    DisposableEffect(viewModel) {
+        viewModel.setActive(true)
+        onDispose { viewModel.setActive(false) }
     }
 
     RateDetailScreen(
-        state = state.forPair(pair),
+        state = state,
         deltaPct = deltaPct,
         baseName = baseName,
         quoteName = quoteName,

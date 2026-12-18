@@ -30,6 +30,8 @@ import uk.org.tomek.pairwise.domain.model.PairRate
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.rates.RatesError
 import uk.org.tomek.pairwise.testing.FakeDetailRepository
+import uk.org.tomek.pairwise.testing.FakePairPreferences
+import uk.org.tomek.pairwise.ui.selection.SelectedPair
 import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import kotlin.test.AfterTest
@@ -57,12 +59,11 @@ class RateDetailScreenTest {
     fun openingNonDefaultPairRendersRequestedPairImmediately() = runComposeUiTest {
         val requested = CurrencyPair("GBP", "CHF")
         val repository = FakeDetailRepository().apply { rateGate = CompletableDeferred() }
-        val viewModel = RateDetailViewModel(repository)
+        val viewModel = RateDetailViewModel(repository, SelectedPair(FakePairPreferences(stored = requested)))
 
         setContent {
             PairwiseTheme {
                 RateDetailScreen(
-                    pair = requested,
                     deltaPct = null,
                     baseName = "British Pound",
                     quoteName = "Swiss Franc",

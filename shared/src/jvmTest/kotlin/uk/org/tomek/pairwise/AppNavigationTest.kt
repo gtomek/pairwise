@@ -22,6 +22,7 @@ import uk.org.tomek.pairwise.testing.FakePairPreferences
 import uk.org.tomek.pairwise.ui.detail.RateDetailViewModel
 import uk.org.tomek.pairwise.ui.detail.previewDetailSeries
 import uk.org.tomek.pairwise.ui.rates.ExchangeRatesViewModel
+import uk.org.tomek.pairwise.ui.selection.SelectedPair
 import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import kotlin.test.AfterTest
@@ -46,8 +47,9 @@ class AppNavigationTest {
     @Test
     fun tappingARateRowOpensDetailAndBackReturnsToTheBoard() = runComposeUiTest {
         val repository = navigationRepository()
-        val ratesViewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
-        val detailViewModel = RateDetailViewModel(repository)
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair)
 
         setContent {
             PairwiseTheme {
@@ -72,8 +74,9 @@ class AppNavigationTest {
     @Test
     fun widgetDeepLinkOpensDetailForTheWidgetPair() = runComposeUiTest {
         val repository = navigationRepository()
-        val ratesViewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
-        val detailViewModel = RateDetailViewModel(repository)
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair)
 
         setContent {
             PairwiseTheme {
@@ -94,10 +97,40 @@ class AppNavigationTest {
     }
 
     @Test
+    fun swappingOnDetailUpdatesTheDetailPair() = runComposeUiTest {
+        val repository = navigationRepository()
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair)
+
+        setContent {
+            PairwiseTheme {
+                PairwiseAppContent(
+                    initialPair = null,
+                    initialPairToken = 0L,
+                    initialOpenDetail = false,
+                    ratesViewModel = ratesViewModel,
+                    detailViewModel = detailViewModel,
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.rateRow("CHF")).performClick()
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithText("EUR / CHF").assertExists()
+
+        onNodeWithTag(TestTags.DETAIL_SWAP).performClick()
+
+        onNodeWithText("CHF / EUR").assertExists()
+        onNodeWithText("EUR / CHF").assertDoesNotExist()
+    }
+
+    @Test
     fun widgetDeepLinkWithoutDetailFlagStaysOnTheBoard() = runComposeUiTest {
         val repository = navigationRepository()
-        val ratesViewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
-        val detailViewModel = RateDetailViewModel(repository)
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair)
 
         setContent {
             PairwiseTheme {
@@ -118,8 +151,9 @@ class AppNavigationTest {
     @Test
     fun widgetLaunchClosesAnOpenPairSheet() = runComposeUiTest {
         val repository = navigationRepository()
-        val ratesViewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
-        val detailViewModel = RateDetailViewModel(repository)
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair)
         var pair by mutableStateOf<CurrencyPair?>(null)
         var token by mutableLongStateOf(0L)
         var openDetail by mutableStateOf(false)
@@ -152,8 +186,9 @@ class AppNavigationTest {
     @Test
     fun repeatedWidgetTapWithANewTokenOpensDetailAgain() = runComposeUiTest {
         val repository = navigationRepository()
-        val ratesViewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
-        val detailViewModel = RateDetailViewModel(repository)
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
+        val detailViewModel = RateDetailViewModel(repository, selectedPair)
         var token by mutableLongStateOf(1L)
 
         setContent {

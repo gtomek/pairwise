@@ -171,7 +171,6 @@ internal fun PairwiseAppContent(
                     )
 
                     AppRoute.Detail -> RateDetailScreen(
-                        pair = pair,
                         deltaPct = deltaPct,
                         baseName = ratesState.baseCurrencyName,
                         quoteName = ratesState.quoteCurrencyName,

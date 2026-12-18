@@ -19,6 +19,7 @@ import uk.org.tomek.pairwise.testing.FakeExchangeRatesRepository
 import uk.org.tomek.pairwise.testing.FakePairPreferences
 import uk.org.tomek.pairwise.testing.testBoard
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
+import uk.org.tomek.pairwise.ui.selection.SelectedPair
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -47,7 +48,7 @@ class ExchangeRatesViewModelTest {
     fun loadsRatesOnInit() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
 
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
@@ -70,7 +71,7 @@ class ExchangeRatesViewModelTest {
         val gate = CompletableDeferred<Unit>()
         val repository = FakeExchangeRatesRepository().apply { currenciesGate = gate }
 
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         runCurrent()
 
         // Rates can render before the catalogue arrives, using ISO codes as labels.
@@ -90,7 +91,7 @@ class ExchangeRatesViewModelTest {
     fun boardRowForTheBaseCurrencyIsNotListed() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
 
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
@@ -100,7 +101,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun summaryRateFollowsTheSelectedQuote() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         assertEquals(0.9412, assertIs<ExchangeRatesUiState.Data>(viewModel.state.value).summaryRate)
@@ -118,7 +119,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun selectingQuoteCurrencyDoesNotReload() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         viewModel.selectQuote("PLN")
@@ -133,7 +134,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun selectingBaseCurrencyReloadsRates() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         repository.boardResult = Result.success(
@@ -157,7 +158,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun selectingCurrentBaseCurrencyDoesNotReload() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         viewModel.selectBaseCurrency(DEFAULT_BASE_CURRENCY)
@@ -169,7 +170,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun swappingThePairReloadsWithTheSwappedBase() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         viewModel.swapPair()
@@ -184,7 +185,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun switchingBaseEntersLoadingBeforeTheRequestRuns() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         viewModel.selectBaseCurrency("PLN")
@@ -199,7 +200,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun retryFromDataMarksRefreshing() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         val gate = CompletableDeferred<Unit>()
@@ -225,7 +226,7 @@ class ExchangeRatesViewModelTest {
             boardResult = Result.failure(IllegalStateException("boom")),
         )
 
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         val state = assertIs<ExchangeRatesUiState.Error>(viewModel.state.value)
@@ -237,7 +238,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun failedBaseSwitchShowsErrorInsteadOfStaleRates() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         repository.boardResult = Result.failure(IllegalStateException("boom"))
@@ -254,7 +255,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun failedRefreshKeepsRatesForTheCurrentBase() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         repository.boardResult = Result.failure(IllegalStateException("boom"))
@@ -272,7 +273,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun successfulRetryClearsRefreshFailure() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         repository.boardResult = Result.failure(IllegalStateException("boom"))
@@ -295,7 +296,7 @@ class ExchangeRatesViewModelTest {
             currenciesResult = Result.failure(IllegalStateException("no currencies")),
         )
 
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
@@ -311,7 +312,7 @@ class ExchangeRatesViewModelTest {
             currenciesResult = Result.success(emptyList()),
         )
 
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
@@ -332,7 +333,7 @@ class ExchangeRatesViewModelTest {
         val repository = FakeExchangeRatesRepository(
             boardResult = Result.failure(IllegalStateException("boom")),
         )
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
         assertIs<ExchangeRatesUiState.Error>(viewModel.state.value)
 
@@ -353,7 +354,7 @@ class ExchangeRatesViewModelTest {
             ),
         )
 
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
@@ -367,7 +368,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun baseAndQuoteTheSameCurrencyHasAUnitRate() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         viewModel.selectQuote(DEFAULT_BASE_CURRENCY)
@@ -382,7 +383,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun aLateResponseForAnOldBaseDoesNotOverwriteTheCurrentRates() = runTest(dispatcher) {
         val repository = FakeExchangeRatesRepository()
-        val viewModel = ExchangeRatesViewModel(repository, FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
         advanceUntilIdle()
 
         // Hold the first response open, then move to another base while it is in flight.
@@ -416,7 +417,7 @@ class ExchangeRatesViewModelTest {
 
         val viewModel = ExchangeRatesViewModel(
             repository = repository,
-            preferences = FakePairPreferences(stored = CurrencyPair("GBP", "JPY")),
+            selectedPair = SelectedPair(FakePairPreferences(stored = CurrencyPair("GBP", "JPY"))),
         )
         advanceUntilIdle()
 
@@ -432,7 +433,7 @@ class ExchangeRatesViewModelTest {
     fun theFirstFrameStartsWithTheSavedPair() = runTest(dispatcher) {
         val viewModel = ExchangeRatesViewModel(
             repository = FakeExchangeRatesRepository(),
-            preferences = FakePairPreferences(stored = CurrencyPair("GBP", "JPY")),
+            selectedPair = SelectedPair(FakePairPreferences(stored = CurrencyPair("GBP", "JPY"))),
         )
 
         // Deliberately not advancing: this is the state the first composition reads.
@@ -445,7 +446,7 @@ class ExchangeRatesViewModelTest {
     fun aFreshInstallStartsOnTheDefaultPair() = runTest(dispatcher) {
         val viewModel = ExchangeRatesViewModel(
             repository = FakeExchangeRatesRepository(),
-            preferences = FakePairPreferences(),
+            selectedPair = SelectedPair(FakePairPreferences()),
         )
         advanceUntilIdle()
 
@@ -457,7 +458,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun selectingQuotePersistsThePair() = runTest(dispatcher) {
         val preferences = FakePairPreferences()
-        val viewModel = ExchangeRatesViewModel(FakeExchangeRatesRepository(), preferences)
+        val viewModel = ExchangeRatesViewModel(FakeExchangeRatesRepository(), SelectedPair(preferences))
         advanceUntilIdle()
 
         viewModel.selectQuote("PLN")
@@ -469,7 +470,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun selectingBasePersistsThePair() = runTest(dispatcher) {
         val preferences = FakePairPreferences()
-        val viewModel = ExchangeRatesViewModel(FakeExchangeRatesRepository(), preferences)
+        val viewModel = ExchangeRatesViewModel(FakeExchangeRatesRepository(), SelectedPair(preferences))
         advanceUntilIdle()
 
         viewModel.selectBaseCurrency("PLN")
@@ -481,7 +482,7 @@ class ExchangeRatesViewModelTest {
     @Test
     fun swappingPersistsThePair() = runTest(dispatcher) {
         val preferences = FakePairPreferences()
-        val viewModel = ExchangeRatesViewModel(FakeExchangeRatesRepository(), preferences)
+        val viewModel = ExchangeRatesViewModel(FakeExchangeRatesRepository(), SelectedPair(preferences))
         advanceUntilIdle()
 
         viewModel.swapPair()
@@ -495,7 +496,7 @@ class ExchangeRatesViewModelTest {
         val store = InMemoryKeyValueStore()
         val first = ExchangeRatesViewModel(
             repository = FakeExchangeRatesRepository(),
-            preferences = StoredPairPreferences(store),
+            selectedPair = SelectedPair(StoredPairPreferences(store)),
         )
         advanceUntilIdle()
 
@@ -509,7 +510,7 @@ class ExchangeRatesViewModelTest {
         )
         val second = ExchangeRatesViewModel(
             repository = repository,
-            preferences = StoredPairPreferences(store),
+            selectedPair = SelectedPair(StoredPairPreferences(store)),
         )
         advanceUntilIdle()
 
@@ -520,9 +521,25 @@ class ExchangeRatesViewModelTest {
     }
 
     @Test
+    fun externalPairSelectionUpdatesTheBoard() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository()
+        val selectedPair = SelectedPair(FakePairPreferences())
+        val viewModel = ExchangeRatesViewModel(repository, selectedPair)
+        advanceUntilIdle()
+
+        selectedPair.select(CurrencyPair("PLN", "USD"))
+        advanceUntilIdle()
+
+        val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertEquals("PLN", state.baseCurrency)
+        assertEquals("USD", state.quoteCurrency)
+        assertEquals(listOf(DEFAULT_BASE_CURRENCY, "PLN"), repository.requestedBases)
+    }
+
+    @Test
     fun pickingTheCurrentPairDoesNotPersist() = runTest(dispatcher) {
         val preferences = FakePairPreferences()
-        val viewModel = ExchangeRatesViewModel(FakeExchangeRatesRepository(), preferences)
+        val viewModel = ExchangeRatesViewModel(FakeExchangeRatesRepository(), SelectedPair(preferences))
         advanceUntilIdle()
 
         viewModel.selectBaseCurrency(DEFAULT_BASE_CURRENCY)

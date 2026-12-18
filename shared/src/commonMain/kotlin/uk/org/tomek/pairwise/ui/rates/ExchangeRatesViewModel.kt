@@ -15,21 +15,19 @@ import kotlinx.coroutines.launch
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.rates.CurrencyPriority
 import uk.org.tomek.pairwise.domain.repository.ExchangeRatesRepository
-import uk.org.tomek.pairwise.persistence.PairPreferences
 import uk.org.tomek.pairwise.ui.rates.model.CurrencyOption
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
+import uk.org.tomek.pairwise.ui.selection.SelectedPair
 
 @Inject
 @ContributesIntoMap(AppScope::class)
 @ViewModelKey
-class ExchangeRatesViewModel(
-    private val repository: ExchangeRatesRepository,
-    private val preferences: PairPreferences,
-) : ViewModel() {
+class ExchangeRatesViewModel(private val repository: ExchangeRatesRepository, private val selectedPair: SelectedPair) :
+    ViewModel() {
 
-    /** The pair to start on, taken from storage so the first request already quotes it. */
-    private val restoredPair: CurrencyPair = preferences.load() ?: CurrencyPair.Default
+    /** The pair to start on, taken from the shared selection so the first request quotes it. */
+    private val restoredPair: CurrencyPair = selectedPair.current
 
     private val _state = MutableStateFlow<ExchangeRatesUiState>(
         ExchangeRatesUiState.Loading(
@@ -39,12 +37,19 @@ class ExchangeRatesViewModel(
     )
     val state: StateFlow<ExchangeRatesUiState> = _state.asStateFlow()
 
+    private val selectedPairRegistration = selectedPair.observe(::onSelectedPairChanged)
+
     private var currenciesLoaded = false
     private var currenciesJob: Job? = null
     private var loadJob: Job? = null
 
     init {
         loadBoard(restoredPair.base)
+    }
+
+    override fun onCleared() {
+        selectedPairRegistration()
+        super.onCleared()
     }
 
     /** Chooses only the base side of the pair; the quote stays where it is. */
@@ -64,27 +69,26 @@ class ExchangeRatesViewModel(
      * network call; swapping the base does.
      */
     fun selectPair(base: String, quote: String) {
+        selectedPair.select(CurrencyPair(base = base, quote = quote))
+    }
+
+    private fun onSelectedPairChanged(pair: CurrencyPair) {
         val current = _state.value
-        if (base == current.baseCurrency && quote == current.quoteCurrency) return
+        if (pair.base == current.baseCurrency && pair.quote == current.quoteCurrency) return
 
-        // Remember the choice even if the fetch that follows fails: the user picked this pair,
-        // and restoring it is about the choice rather than the request. The write is
-        // synchronous, so callers observe it as soon as this returns.
-        preferences.save(CurrencyPair(base = base, quote = quote))
-
-        if (base == current.baseCurrency) {
-            _state.value = current.withPair(base = base, quote = quote)
+        if (pair.base == current.baseCurrency) {
+            _state.value = current.withPair(base = pair.base, quote = pair.quote)
             return
         }
 
         // Rates computed against the previous base must not be shown under the new one, so the
         // switch replaces the state outright instead of carrying the old list forward.
         _state.value = ExchangeRatesUiState.Loading(
-            baseCurrency = base,
-            quoteCurrency = quote,
+            baseCurrency = pair.base,
+            quoteCurrency = pair.quote,
             availableCurrencies = current.availableCurrencies,
         )
-        loadBoard(base)
+        loadBoard(pair.base)
     }
 
     fun swapPair() {
@@ -105,20 +109,17 @@ class ExchangeRatesViewModel(
     private fun loadBoard(baseCurrency: String) {
         // Rates and currency metadata are independent: a slow catalogue must not hide usable
         // rates, and rows can start with ISO-code labels.
-        ensureCurrenciesLoaded()
+        if (!currenciesLoaded && currenciesJob?.isActive != true) {
+            currenciesJob = viewModelScope.launch {
+                loadCurrenciesIfNeeded()
+            }
+        }
 
         // A new request supersedes an in-flight one.
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _state.update { it.startLoading() }
             loadRates(baseCurrency)
-        }
-    }
-
-    private fun ensureCurrenciesLoaded() {
-        if (currenciesLoaded || currenciesJob?.isActive == true) return
-        currenciesJob = viewModelScope.launch {
-            loadCurrenciesIfNeeded()
         }
     }
 
