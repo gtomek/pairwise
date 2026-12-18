@@ -12,15 +12,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
 import uk.org.tomek.pairwise.ui.theme.PairwiseType
@@ -95,8 +96,6 @@ fun SectionHeader(title: String, note: String?, modifier: Modifier = Modifier) {
                 text = note.uppercase(),
                 style = PairwiseType.SectionNote,
                 color = colors.muted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -119,14 +118,23 @@ fun StatCell(
     ) {
         Text(text = label.uppercase(), style = PairwiseType.StatLabel, color = colors.muted)
         Spacer(Modifier.height(4.dp))
-        Text(text = value, style = PairwiseType.StatValue, color = colors.ink, maxLines = 1)
+        Text(
+            text = value,
+            style = PairwiseType.StatValue,
+            color = colors.ink,
+            maxLines = 1,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 9.sp,
+                maxFontSize = 14.sp,
+                stepSize = 0.5.sp,
+            ),
+        )
         Spacer(Modifier.height(1.dp))
         Text(
             text = note,
             style = PairwiseType.StatNote,
             color = colors.muted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
