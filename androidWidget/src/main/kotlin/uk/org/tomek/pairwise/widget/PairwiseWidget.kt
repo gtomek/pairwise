@@ -48,7 +48,6 @@ import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.PairSnapshot
 import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.ui.format.AppLocale
-import uk.org.tomek.pairwise.ui.format.formatConverted
 import uk.org.tomek.pairwise.ui.format.formatDelta
 import uk.org.tomek.pairwise.ui.format.formatRate
 
@@ -178,10 +177,14 @@ internal fun PairwiseWidgetContent(
     val useWeekChange = !isMini && settings.showWeekChange
     val deltaPct = if (useWeekChange) snapshot?.weekDeltaPct else snapshot?.deltaPct
     val delta = formatDelta(deltaPct, locale)
-    val compactRate = when {
-        rate.length <= 9 -> rate
-        snapshot != null -> formatConverted(snapshot.rate, locale)
-        else -> rate
+    val compactRate = if (snapshot != null) {
+        formatWidgetRate(
+            value = snapshot.rate,
+            locale = locale,
+            maxChars = widgetRateMaxChars(width.value, isMini),
+        )
+    } else {
+        rate
     }
     val cornerRadius = if (isMini) 12.dp else 18.dp
     val outerPadding = if (isMini) 1.dp else 2.dp
@@ -233,7 +236,7 @@ internal fun PairwiseWidgetContent(
                     verticalPadding = verticalPadding,
                 )
             } else {
-                val rateFontSize = if (compactRate.length > 6) 20f else 26f
+                val rateFontSize = regularRateFontSize(width.value, compactRate.length)
                 val sparkline = if (height >= 110.dp) {
                     val chartWidthDp = (width.value - REGULAR_HORIZONTAL_CHROME_DP)
                         .coerceAtLeast(MIN_SPARKLINE_WIDTH_DP)

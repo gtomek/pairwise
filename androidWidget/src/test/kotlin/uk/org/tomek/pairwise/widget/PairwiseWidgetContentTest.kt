@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
+import androidx.glance.testing.unit.hasContentDescription
 import androidx.glance.testing.unit.hasText
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.datetime.LocalDate
@@ -170,6 +171,51 @@ class PairwiseWidgetContentTest {
 
         onNode(hasText("1.2345")).assert(hasText("1.2345"))
         onNode(hasText("+0.25%")).assert(hasText("+0.25%"))
+    }
+
+    @Test
+    fun narrowMiniWidgetCompactsTinyRatesWithoutClipping() = runGlanceAppWidgetUnitTest {
+        val idrUsd = CurrencyPair(base = "IDR", quote = "USD")
+        val extreme = snapshot.copy(base = "IDR", quote = "USD", rate = 0.000062)
+
+        setContext(ApplicationProvider.getApplicationContext())
+        setAppWidgetSize(DpSize(width = 40.dp, height = 40.dp))
+
+        provideComposable {
+            PairwiseWidgetContent(
+                context = ApplicationProvider.getApplicationContext(),
+                settings = WidgetSettings(pair = idrUsd),
+                snapshot = extreme,
+                locale = AppLocale.English,
+                launchIntent = null,
+            )
+        }
+
+        onNode(hasText("6.2e-5")).assert(hasText("6.2e-5"))
+        onNode(hasText("0.000062")).assertDoesNotExist()
+        onNode(hasContentDescription("0.000062")).assert(hasContentDescription("0.000062"))
+    }
+
+    @Test
+    fun narrowRegularWidgetCompactsLargeRatesWithoutClipping() = runGlanceAppWidgetUnitTest {
+        val extreme = snapshot.copy(base = "USD", quote = "IDR", rate = 12345678.9)
+
+        setContext(ApplicationProvider.getApplicationContext())
+        setAppWidgetSize(DpSize(width = 120.dp, height = 160.dp))
+
+        provideComposable {
+            PairwiseWidgetContent(
+                context = ApplicationProvider.getApplicationContext(),
+                settings = WidgetSettings(pair = CurrencyPair("USD", "IDR")),
+                snapshot = extreme,
+                locale = AppLocale.English,
+                launchIntent = null,
+            )
+        }
+
+        onNode(hasText("12345678.9")).assert(hasText("12345678.9"))
+        onNode(hasText("12,345,678.9")).assertDoesNotExist()
+        onNode(hasContentDescription("12,345,678.9")).assert(hasContentDescription("12,345,678.9"))
     }
 
     @Test
