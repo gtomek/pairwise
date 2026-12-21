@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -219,6 +220,7 @@ private fun ChartMessage(text: String, onRetry: () -> Unit) {
 }
 
 @Preview(name = "Chart Card", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun ChartCardPreview() {
     DetailPreviewScaffold {
@@ -233,6 +235,7 @@ private fun ChartCardPreview() {
 }
 
 @Preview(name = "Chart Card – Loading", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun ChartCardLoadingPreview() {
     DetailPreviewScaffold {
@@ -247,6 +250,7 @@ private fun ChartCardLoadingPreview() {
 }
 
 @Preview(name = "Chart Card – Failed", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun ChartCardFailedPreview() {
     DetailPreviewScaffold {
@@ -261,6 +265,7 @@ private fun ChartCardFailedPreview() {
 }
 
 @Preview(name = "Chart Card – Empty", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun ChartCardEmptyPreview() {
     DetailPreviewScaffold {
@@ -275,6 +280,7 @@ private fun ChartCardEmptyPreview() {
 }
 
 @Preview(name = "Chart Skeleton", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun ChartSkeletonPreview() {
     DetailPreviewScaffold {
@@ -285,6 +291,7 @@ private fun ChartSkeletonPreview() {
 }
 
 @Preview(name = "Chart Message", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun ChartMessagePreview() {
     DetailPreviewScaffold {

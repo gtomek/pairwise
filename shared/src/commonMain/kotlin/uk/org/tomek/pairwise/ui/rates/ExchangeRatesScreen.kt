@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -693,6 +694,7 @@ private fun PullToRefresh(
 }
 
 @Preview(name = "Light Mode")
+@PreviewFontScale(1f)
 @Composable
 private fun ExchangeRatesScreenPreview() {
     PairwiseTheme(darkTheme = false) {
@@ -710,6 +712,7 @@ private fun ExchangeRatesScreenPreview() {
 }
 
 @Preview(name = "Dark Mode")
+@PreviewFontScale(1f)
 @Composable
 private fun ExchangeRatesScreenDarkPreview() {
     PairwiseTheme(darkTheme = true) {
@@ -728,6 +731,7 @@ private fun ExchangeRatesScreenDarkPreview() {
 
 /** Two-pane layout used by tablets, foldables and desktop windows. */
 @Preview(name = "Wide", widthDp = 1000, heightDp = 780)
+@PreviewFontScale(1f)
 @Composable
 private fun ExchangeRatesScreenWidePreview() {
     CompositionLocalProvider(LocalPairwiseWidthClass provides PairwiseWidthClass.Expanded) {
@@ -747,6 +751,7 @@ private fun ExchangeRatesScreenWidePreview() {
 }
 
 @Preview(name = "Loading")
+@PreviewFontScale(1f)
 @Composable
 private fun ExchangeRatesScreenLoadingPreview() {
     PairwiseTheme {
@@ -764,6 +769,7 @@ private fun ExchangeRatesScreenLoadingPreview() {
 }
 
 @Preview(name = "Error")
+@PreviewFontScale(1f)
 @Composable
 private fun ExchangeRatesScreenErrorPreview() {
     PairwiseTheme {

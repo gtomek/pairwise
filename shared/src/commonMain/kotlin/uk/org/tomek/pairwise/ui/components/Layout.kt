@@ -21,6 +21,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
@@ -143,6 +144,7 @@ fun StatCell(
 }
 
 @Preview(name = "Pairwise App Frame")
+@PreviewFontScale(1f)
 @Composable
 private fun PairwiseAppFramePreview() {
     PairwiseTheme {
@@ -163,6 +165,7 @@ private fun PairwiseAppFramePreview() {
 }
 
 @Preview(name = "Section Header")
+@PreviewFontScale(1f)
 @Composable
 private fun SectionHeaderPreview() {
     PairwiseTheme {
@@ -173,6 +176,7 @@ private fun SectionHeaderPreview() {
 }
 
 @Preview(name = "Stat Cell")
+@PreviewFontScale(1f)
 @Composable
 private fun StatCellPreview() {
     PairwiseTheme {

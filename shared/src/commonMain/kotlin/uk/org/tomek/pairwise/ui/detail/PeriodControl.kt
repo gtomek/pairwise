@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
@@ -118,6 +119,7 @@ private fun ChartPeriod.label(): String = when (this) {
 }
 
 @Preview(name = "Period Control", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun PeriodControlPreview() {
     DetailPreviewScaffold {

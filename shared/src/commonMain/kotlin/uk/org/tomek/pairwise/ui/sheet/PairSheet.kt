@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
@@ -546,6 +547,7 @@ private fun PreviewCurrencyPicker(
 }
 
 @Preview(name = "Pair Overview")
+@PreviewFontScale(1f)
 @Composable
 private fun PairOverviewPreview() {
     SheetContentPreview {
@@ -561,6 +563,7 @@ private fun PairOverviewPreview() {
 }
 
 @Preview(name = "Pair Overview (Dark)")
+@PreviewFontScale(1f)
 @Composable
 private fun PairOverviewDarkPreview() {
     SheetContentPreview(darkTheme = true) {
@@ -576,6 +579,7 @@ private fun PairOverviewDarkPreview() {
 }
 
 @Preview(name = "Currency Picker")
+@PreviewFontScale(1f)
 @Composable
 private fun CurrencyPickerPreview() {
     SheetContentPreview {
@@ -584,6 +588,7 @@ private fun CurrencyPickerPreview() {
 }
 
 @Preview(name = "Currency Picker (Dark)")
+@PreviewFontScale(1f)
 @Composable
 private fun CurrencyPickerDarkPreview() {
     SheetContentPreview(darkTheme = true) {
@@ -595,6 +600,7 @@ private fun CurrencyPickerDarkPreview() {
 }
 
 @Preview(name = "Currency Picker – Filtered")
+@PreviewFontScale(1f)
 @Composable
 private fun CurrencyPickerFilteredPreview() {
     SheetContentPreview {
@@ -607,6 +613,7 @@ private fun CurrencyPickerFilteredPreview() {
 }
 
 @Preview(name = "Currency Picker – Show All")
+@PreviewFontScale(1f)
 @Composable
 private fun CurrencyPickerShowAllPreview() {
     SheetContentPreview {
@@ -619,6 +626,7 @@ private fun CurrencyPickerShowAllPreview() {
 }
 
 @Preview(name = "Currency Picker – No Matches")
+@PreviewFontScale(1f)
 @Composable
 private fun CurrencyPickerNoMatchesPreview() {
     SheetContentPreview {
@@ -630,6 +638,7 @@ private fun CurrencyPickerNoMatchesPreview() {
 }
 
 @Preview(name = "Role Row")
+@PreviewFontScale(1f)
 @Composable
 private fun RoleRowPreview() {
     SheetContentPreview {
@@ -656,6 +665,7 @@ private fun RoleRowPreview() {
 }
 
 @Preview(name = "Picker Row")
+@PreviewFontScale(1f)
 @Composable
 private fun PickerRowPreview() {
     SheetContentPreview {
@@ -675,6 +685,7 @@ private fun PickerRowPreview() {
 }
 
 @Preview(name = "Picker Row (Dark)")
+@PreviewFontScale(1f)
 @Composable
 private fun PickerRowDarkPreview() {
     SheetContentPreview(darkTheme = true) {

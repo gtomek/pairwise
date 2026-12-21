@@ -12,6 +12,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import uk.org.tomek.pairwise.domain.rates.SeriesStats
@@ -84,6 +85,7 @@ internal fun StatsBlock(
 }
 
 @Preview(name = "Stats Block", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun StatsBlockPreview() {
     DetailPreviewScaffold {
