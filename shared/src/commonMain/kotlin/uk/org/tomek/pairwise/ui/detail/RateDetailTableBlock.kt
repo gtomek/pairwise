@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import uk.org.tomek.pairwise.resources.Res
@@ -157,6 +158,7 @@ internal fun TableBlock(
 }
 
 @Preview(name = "Table Block – Closed", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun TableBlockClosedPreview() {
     DetailPreviewScaffold {
@@ -171,6 +173,7 @@ private fun TableBlockClosedPreview() {
 }
 
 @Preview(name = "Table Block – Open", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun TableBlockOpenPreview() {
     DetailPreviewScaffold {

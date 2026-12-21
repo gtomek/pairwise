@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.WidgetCurrencies
@@ -431,6 +432,7 @@ private fun CurrencyFlag(code: String) {
 }
 
 @Preview
+@PreviewFontScale(1f)
 @Composable
 private fun WidgetConfigScreenPreview() {
     PairwiseTheme {

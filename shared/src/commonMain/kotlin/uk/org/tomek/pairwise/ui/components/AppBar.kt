@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -383,6 +384,7 @@ fun DetailAppBar(
 }
 
 @Preview(name = "Pair Pill")
+@PreviewFontScale(1f)
 @Composable
 private fun PairPillPreview() {
     PairwiseTheme {

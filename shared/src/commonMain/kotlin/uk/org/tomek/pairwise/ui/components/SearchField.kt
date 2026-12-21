@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import uk.org.tomek.pairwise.ui.theme.LocalPairwiseColors
 import uk.org.tomek.pairwise.ui.theme.PairwiseIcons
@@ -119,6 +120,7 @@ fun PairwiseSearchField(
 }
 
 @Preview(name = "Search Field")
+@PreviewFontScale(1f)
 @Composable
 private fun PairwiseSearchFieldPreview() {
     PairwiseTheme {

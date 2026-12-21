@@ -38,6 +38,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -388,6 +389,7 @@ fun RateChart(
 }
 
 @Preview(name = "Rate Chart", heightDp = 260)
+@PreviewFontScale(1f)
 @Composable
 private fun RateChartPreview() {
     val months = rememberMonthNames()

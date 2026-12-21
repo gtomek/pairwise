@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
@@ -157,6 +158,7 @@ internal fun ConvertBlock(
 }
 
 @Preview(name = "Convert Block", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun ConvertBlockPreview() {
     DetailPreviewScaffold {
@@ -169,6 +171,7 @@ private fun ConvertBlockPreview() {
 }
 
 @Preview(name = "Convert Block – Invalid", widthDp = 420)
+@PreviewFontScale(1f)
 @Composable
 private fun ConvertBlockInvalidPreview() {
     DetailPreviewScaffold {
