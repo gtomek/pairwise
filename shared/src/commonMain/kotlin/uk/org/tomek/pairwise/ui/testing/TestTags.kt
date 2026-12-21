@@ -27,6 +27,7 @@ object TestTags {
     const val DETAIL_SWAP = "detail.swap"
     const val DETAIL_PAIR = "detail.pair"
     const val DETAIL_CHART = "detail.chart"
+    const val DETAIL_CHART_PLOT = "detail.chart.plot"
     const val DETAIL_AMOUNT = "detail.amount"
     const val DETAIL_TABLE_TOGGLE = "detail.table_toggle"
     const val DETAIL_TABLE = "detail.table"

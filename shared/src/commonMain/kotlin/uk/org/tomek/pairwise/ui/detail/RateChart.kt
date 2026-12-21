@@ -1,20 +1,24 @@
 package uk.org.tomek.pairwise.ui.detail
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -30,7 +34,11 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -48,6 +56,9 @@ import uk.org.tomek.pairwise.domain.model.CurrencyPair
 import uk.org.tomek.pairwise.domain.model.RatePoint
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.resources.Res
+import uk.org.tomek.pairwise.resources.chart_action_next
+import uk.org.tomek.pairwise.resources.chart_action_previous
+import uk.org.tomek.pairwise.resources.chart_point_a11y
 import uk.org.tomek.pairwise.resources.chart_tooltip_rate
 import uk.org.tomek.pairwise.ui.format.AppLocale
 import uk.org.tomek.pairwise.ui.format.MonthNames
@@ -78,6 +89,7 @@ fun RateChart(
     locale: AppLocale,
     months: MonthNames,
     helpText: String,
+    summaryText: String,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalPairwiseColors.current
@@ -86,6 +98,7 @@ fun RateChart(
     val focusRequester = remember { FocusRequester() }
 
     var hoverIndex by remember(points) { mutableIntStateOf(-1) }
+    var focused by remember { mutableStateOf(false) }
 
     val hovered = points.getOrNull(hoverIndex)
     val tooltipDate = hovered?.let { formatDateLong(it.date, months, locale) } ?: ""
@@ -99,6 +112,15 @@ fun RateChart(
     } else {
         ""
     }
+    val selectedPointDescription = hovered?.let {
+        stringResource(
+            Res.string.chart_point_a11y,
+            formatDateLong(it.date, months, locale),
+            tooltipRate,
+        )
+    }
+    val previousActionLabel = stringResource(Res.string.chart_action_previous)
+    val nextActionLabel = stringResource(Res.string.chart_action_next)
 
     val axisStyle = TextStyle(
         fontFamily = FontFamily.Monospace,
@@ -155,33 +177,44 @@ fun RateChart(
     Box(
         modifier = modifier
             .height(chartHeight)
+            .then(
+                if (focused) {
+                    Modifier.border(2.dp, colors.accent, RoundedCornerShape(12.dp))
+                } else {
+                    Modifier
+                },
+            )
             .semantics {
-                contentDescription = helpText
-                if (tooltipRate.isNotEmpty()) {
-                    stateDescription = "$tooltipRate, $tooltipDate"
+                contentDescription = summaryText
+                stateDescription = selectedPointDescription ?: helpText
+                liveRegion = LiveRegionMode.Polite
+                if (points.size >= 2) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(previousActionLabel) {
+                            hoverIndex = previousPointIndex(hoverIndex, points.lastIndex)
+                            true
+                        },
+                        CustomAccessibilityAction(nextActionLabel) {
+                            hoverIndex = nextPointIndex(hoverIndex, points.lastIndex)
+                            true
+                        },
+                    )
                 }
             }
             .focusRequester(focusRequester)
+            .onFocusChanged { focused = it.isFocused }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown || points.size < 2) {
                     return@onKeyEvent false
                 }
                 when (event.key) {
                     Key.DirectionLeft -> {
-                        hoverIndex = when {
-                            hoverIndex < 0 -> points.lastIndex
-                            hoverIndex == 0 -> 0
-                            else -> hoverIndex - 1
-                        }
+                        hoverIndex = previousPointIndex(hoverIndex, points.lastIndex)
                         true
                     }
 
                     Key.DirectionRight -> {
-                        hoverIndex = when {
-                            hoverIndex < 0 -> 0
-                            hoverIndex == points.lastIndex -> points.lastIndex
-                            else -> hoverIndex + 1
-                        }
+                        hoverIndex = nextPointIndex(hoverIndex, points.lastIndex)
                         true
                     }
 
@@ -388,6 +421,18 @@ fun RateChart(
     }
 }
 
+private fun previousPointIndex(current: Int, lastIndex: Int): Int = when {
+    current < 0 -> lastIndex
+    current == 0 -> 0
+    else -> current - 1
+}
+
+private fun nextPointIndex(current: Int, lastIndex: Int): Int = when {
+    current < 0 -> 0
+    current >= lastIndex -> lastIndex
+    else -> current + 1
+}
+
 @Preview(name = "Rate Chart", heightDp = 260)
 @PreviewFontScale
 @Composable
@@ -414,6 +459,7 @@ private fun RateChartPreview() {
             locale = locale,
             months = months,
             helpText = "Interactive chart.",
+            summaryText = "Rate chart for EUR/CHF, past month.",
             modifier = Modifier,
         )
     }
