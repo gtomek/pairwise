@@ -76,7 +76,11 @@
     <string name="chart_loading">Verlauf wird geladen…</string>
     <string name="chart_empty">Nicht genug Daten für diesen Zeitraum.</string>
     <string name="chart_unavailable">Nicht verfügbar</string>
-    <string name="chart_help">Interaktives Diagramm. Ziehe oder nutze die Pfeiltasten links und rechts, um ein Datum zu prüfen.</string>
+    <string name="chart_help">Interaktives Diagramm. Nutze die Aktionen „Vorheriger Punkt“ und „Nächster Punkt“ oder die Pfeiltasten links und rechts, um ein Datum zu prüfen.</string>
+    <string name="chart_summary">Kursdiagramm für %1$s/%2$s, %3$s.</string>
+    <string name="chart_point_a11y">Datum %1$s, Kurs %2$s</string>
+    <string name="chart_action_previous">Vorheriger Punkt</string>
+    <string name="chart_action_next">Nächster Punkt</string>
     <string name="chart_tooltip_rate">1 %1$s = %2$s %3$s</string>
     <string name="stats_high">Hoch</string>
     <string name="stats_low">Tief</string>
@@ -90,6 +94,8 @@
     <string name="convert_invalid">Gib eine Zahl ein, zum Beispiel 100 oder 12,5.</string>
     <string name="table_show">Datentabelle anzeigen</string>
     <string name="table_hide">Datentabelle ausblenden</string>
+    <string name="table_collapsed">Eingeklappt</string>
+    <string name="table_expanded">Ausgeklappt</string>
     <string name="table_caption">Schlusskurse %1$s/%2$s · %3$s</string>
     <string name="table_date">Datum</string>
     <string name="table_rate">Kurs · %1$s</string>

@@ -47,6 +47,7 @@ import uk.org.tomek.pairwise.resources.chart_loading
 import uk.org.tomek.pairwise.resources.chart_note_daily
 import uk.org.tomek.pairwise.resources.chart_note_monthly
 import uk.org.tomek.pairwise.resources.chart_note_weekly
+import uk.org.tomek.pairwise.resources.chart_summary
 import uk.org.tomek.pairwise.resources.chart_unavailable
 import uk.org.tomek.pairwise.resources.common_retry
 import uk.org.tomek.pairwise.resources.detail_chart_title
@@ -136,7 +137,15 @@ internal fun ChartCard(
                     locale = locale,
                     months = months,
                     helpText = stringResource(Res.string.chart_help),
-                    modifier = Modifier.fillMaxWidth(),
+                    summaryText = stringResource(
+                        Res.string.chart_summary,
+                        state.pair.base,
+                        state.pair.quote,
+                        periodTitle,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(TestTags.DETAIL_CHART_PLOT),
                 )
             }
         }

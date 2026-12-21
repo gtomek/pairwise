@@ -76,7 +76,11 @@
     <string name="chart_loading">Chargement de l’historique…</string>
     <string name="chart_empty">Données insuffisantes pour cette période.</string>
     <string name="chart_unavailable">Indisponible</string>
-    <string name="chart_help">Graphique interactif. Faites glisser ou utilisez les flèches gauche et droite pour examiner une date.</string>
+    <string name="chart_help">Graphique interactif. Utilisez les actions « Point précédent » et « Point suivant », ou les flèches gauche et droite, pour examiner une date.</string>
+    <string name="chart_summary">Graphique des taux pour %1$s/%2$s, %3$s.</string>
+    <string name="chart_point_a11y">Date %1$s, taux %2$s</string>
+    <string name="chart_action_previous">Point précédent</string>
+    <string name="chart_action_next">Point suivant</string>
     <string name="chart_tooltip_rate">1 %1$s = %2$s %3$s</string>
     <string name="stats_high">Plus haut</string>
     <string name="stats_low">Plus bas</string>
@@ -90,6 +94,8 @@
     <string name="convert_invalid">Saisissez un nombre, par exemple 100 ou 12,5.</string>
     <string name="table_show">Afficher le tableau</string>
     <string name="table_hide">Masquer le tableau</string>
+    <string name="table_collapsed">Réduit</string>
+    <string name="table_expanded">Développé</string>
     <string name="table_caption">Clôtures %1$s/%2$s · %3$s</string>
     <string name="table_date">Date</string>
     <string name="table_rate">Taux · %1$s</string>

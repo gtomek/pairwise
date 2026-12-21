@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -23,6 +23,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.CollectionItemInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.collectionItemInfo
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,7 +41,9 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import uk.org.tomek.pairwise.resources.Res
 import uk.org.tomek.pairwise.resources.table_caption
+import uk.org.tomek.pairwise.resources.table_collapsed
 import uk.org.tomek.pairwise.resources.table_date
+import uk.org.tomek.pairwise.resources.table_expanded
 import uk.org.tomek.pairwise.resources.table_hide
 import uk.org.tomek.pairwise.resources.table_rate
 import uk.org.tomek.pairwise.resources.table_show
@@ -58,6 +70,12 @@ internal fun TableBlock(
     val colors = LocalPairwiseColors.current
     val enabled = state.hasChart
     val shape = RoundedCornerShape(12.dp)
+    val toggleLabel = stringResource(
+        if (state.tableOpen) Res.string.table_hide else Res.string.table_show,
+    )
+    val toggleStateLabel = stringResource(
+        if (state.tableOpen) Res.string.table_expanded else Res.string.table_collapsed,
+    )
 
     Column(modifier = modifier.fillMaxWidth()) {
         HorizontalDivider(color = colors.line)
@@ -66,13 +84,29 @@ internal fun TableBlock(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .testTag(TestTags.DETAIL_TABLE_TOGGLE)
-                .then(if (enabled) Modifier.clickable(onClick = onToggle) else Modifier),
+                .clickable(enabled = enabled, role = Role.Button, onClick = onToggle)
+                .semantics {
+                    if (enabled) {
+                        stateDescription = toggleStateLabel
+                        if (state.tableOpen) {
+                            collapse {
+                                onToggle()
+                                true
+                            }
+                        } else {
+                            expand {
+                                onToggle()
+                                true
+                            }
+                        }
+                    } else {
+                        disabled()
+                    }
+                },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(
-                    if (state.tableOpen) Res.string.table_hide else Res.string.table_show,
-                ),
+                text = toggleLabel,
                 style = PairwiseType.Body.copy(fontWeight = FontWeight.Medium),
                 color = if (enabled) colors.inkSecondary else colors.faint,
                 modifier = Modifier.weight(1f),
@@ -96,7 +130,13 @@ internal fun TableBlock(
                     .clip(shape)
                     .border(1.dp, colors.line, shape)
                     .background(colors.surface)
-                    .testTag(TestTags.DETAIL_TABLE),
+                    .testTag(TestTags.DETAIL_TABLE)
+                    .semantics {
+                        collectionInfo = CollectionInfo(
+                            rowCount = state.series.size + 1,
+                            columnCount = 2,
+                        )
+                    },
             ) {
                 Text(
                     text = stringResource(
@@ -114,7 +154,15 @@ internal fun TableBlock(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(colors.tableHeader)
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                        .semantics(mergeDescendants = true) {
+                            collectionItemInfo = CollectionItemInfo(
+                                rowIndex = 0,
+                                rowSpan = 1,
+                                columnIndex = 0,
+                                columnSpan = 2,
+                            )
+                        },
                 ) {
                     Text(
                         text = stringResource(Res.string.table_date).uppercase(),
@@ -130,11 +178,22 @@ internal fun TableBlock(
                     )
                 }
                 LazyColumn(modifier = Modifier.heightIn(max = 200.dp)) {
-                    items(state.series.asReversed(), key = { it.date.toString() }) { point ->
+                    itemsIndexed(
+                        items = state.series.asReversed(),
+                        key = { _, point -> point.date.toString() },
+                    ) { index, point ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                                .padding(horizontal = 12.dp, vertical = 7.dp)
+                                .semantics(mergeDescendants = true) {
+                                    collectionItemInfo = CollectionItemInfo(
+                                        rowIndex = index + 1,
+                                        rowSpan = 1,
+                                        columnIndex = 0,
+                                        columnSpan = 2,
+                                    )
+                                },
                         ) {
                             Text(
                                 text = formatDateLong(point.date, months, locale),
