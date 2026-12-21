@@ -694,7 +694,7 @@ private fun PullToRefresh(
 }
 
 @Preview(name = "Light Mode")
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ExchangeRatesScreenPreview() {
     PairwiseTheme(darkTheme = false) {
@@ -712,7 +712,7 @@ private fun ExchangeRatesScreenPreview() {
 }
 
 @Preview(name = "Dark Mode")
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ExchangeRatesScreenDarkPreview() {
     PairwiseTheme(darkTheme = true) {
@@ -731,7 +731,7 @@ private fun ExchangeRatesScreenDarkPreview() {
 
 /** Two-pane layout used by tablets, foldables and desktop windows. */
 @Preview(name = "Wide", widthDp = 1000, heightDp = 780)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ExchangeRatesScreenWidePreview() {
     CompositionLocalProvider(LocalPairwiseWidthClass provides PairwiseWidthClass.Expanded) {
@@ -751,7 +751,7 @@ private fun ExchangeRatesScreenWidePreview() {
 }
 
 @Preview(name = "Loading")
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ExchangeRatesScreenLoadingPreview() {
     PairwiseTheme {
@@ -769,7 +769,7 @@ private fun ExchangeRatesScreenLoadingPreview() {
 }
 
 @Preview(name = "Error")
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ExchangeRatesScreenErrorPreview() {
     PairwiseTheme {

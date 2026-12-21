@@ -204,7 +204,7 @@ private fun ChartPeriod.title(): String = when (this) {
 }
 
 @Preview(name = "Detail – Light", widthDp = 420, heightDp = 940)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun RateDetailLightPreview() {
     PairwiseTheme(darkTheme = false) {
@@ -227,7 +227,7 @@ private fun RateDetailLightPreview() {
 }
 
 @Preview(name = "Detail – Dark", widthDp = 420, heightDp = 940)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun RateDetailDarkPreview() {
     PairwiseTheme(darkTheme = true) {
@@ -250,7 +250,7 @@ private fun RateDetailDarkPreview() {
 }
 
 @Preview(name = "Detail – Loading", widthDp = 420, heightDp = 940)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun RateDetailLoadingPreview() {
     PairwiseTheme {
@@ -276,7 +276,7 @@ private fun RateDetailLoadingPreview() {
 }
 
 @Preview(name = "Detail – Error", widthDp = 420, heightDp = 940)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun RateDetailErrorPreview() {
     PairwiseTheme {
@@ -302,7 +302,7 @@ private fun RateDetailErrorPreview() {
 }
 
 @Preview(name = "Detail – Empty chart", widthDp = 420, heightDp = 940)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun RateDetailEmptyChartPreview() {
     PairwiseTheme {

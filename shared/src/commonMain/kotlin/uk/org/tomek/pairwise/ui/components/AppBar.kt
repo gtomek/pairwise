@@ -384,7 +384,7 @@ fun DetailAppBar(
 }
 
 @Preview(name = "Pair Pill")
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun PairPillPreview() {
     PairwiseTheme {
