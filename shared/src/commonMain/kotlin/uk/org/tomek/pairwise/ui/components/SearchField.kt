@@ -120,7 +120,7 @@ fun PairwiseSearchField(
 }
 
 @Preview(name = "Search Field")
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun PairwiseSearchFieldPreview() {
     PairwiseTheme {

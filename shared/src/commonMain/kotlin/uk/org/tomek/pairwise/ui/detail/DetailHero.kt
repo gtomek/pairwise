@@ -176,7 +176,7 @@ internal fun DetailHero(
 }
 
 @Preview(name = "Detail Hero", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun DetailHeroPreview() {
     DetailPreviewScaffold {

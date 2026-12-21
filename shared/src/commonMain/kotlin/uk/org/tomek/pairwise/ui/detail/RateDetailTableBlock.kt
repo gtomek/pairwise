@@ -158,7 +158,7 @@ internal fun TableBlock(
 }
 
 @Preview(name = "Table Block – Closed", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun TableBlockClosedPreview() {
     DetailPreviewScaffold {
@@ -173,7 +173,7 @@ private fun TableBlockClosedPreview() {
 }
 
 @Preview(name = "Table Block – Open", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun TableBlockOpenPreview() {
     DetailPreviewScaffold {

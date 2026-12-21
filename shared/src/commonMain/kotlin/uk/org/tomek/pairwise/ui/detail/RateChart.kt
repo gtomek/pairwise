@@ -389,7 +389,7 @@ fun RateChart(
 }
 
 @Preview(name = "Rate Chart", heightDp = 260)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun RateChartPreview() {
     val months = rememberMonthNames()

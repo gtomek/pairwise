@@ -220,7 +220,7 @@ private fun ChartMessage(text: String, onRetry: () -> Unit) {
 }
 
 @Preview(name = "Chart Card", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ChartCardPreview() {
     DetailPreviewScaffold {
@@ -235,7 +235,7 @@ private fun ChartCardPreview() {
 }
 
 @Preview(name = "Chart Card – Loading", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ChartCardLoadingPreview() {
     DetailPreviewScaffold {
@@ -250,7 +250,7 @@ private fun ChartCardLoadingPreview() {
 }
 
 @Preview(name = "Chart Card – Failed", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ChartCardFailedPreview() {
     DetailPreviewScaffold {
@@ -265,7 +265,7 @@ private fun ChartCardFailedPreview() {
 }
 
 @Preview(name = "Chart Card – Empty", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ChartCardEmptyPreview() {
     DetailPreviewScaffold {
@@ -280,7 +280,7 @@ private fun ChartCardEmptyPreview() {
 }
 
 @Preview(name = "Chart Skeleton", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ChartSkeletonPreview() {
     DetailPreviewScaffold {
@@ -291,7 +291,7 @@ private fun ChartSkeletonPreview() {
 }
 
 @Preview(name = "Chart Message", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ChartMessagePreview() {
     DetailPreviewScaffold {

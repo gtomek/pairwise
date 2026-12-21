@@ -85,7 +85,7 @@ internal fun StatsBlock(
 }
 
 @Preview(name = "Stats Block", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun StatsBlockPreview() {
     DetailPreviewScaffold {

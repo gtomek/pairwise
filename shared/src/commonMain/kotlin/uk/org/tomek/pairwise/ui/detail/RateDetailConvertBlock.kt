@@ -158,7 +158,7 @@ internal fun ConvertBlock(
 }
 
 @Preview(name = "Convert Block", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ConvertBlockPreview() {
     DetailPreviewScaffold {
@@ -171,7 +171,7 @@ private fun ConvertBlockPreview() {
 }
 
 @Preview(name = "Convert Block – Invalid", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun ConvertBlockInvalidPreview() {
     DetailPreviewScaffold {

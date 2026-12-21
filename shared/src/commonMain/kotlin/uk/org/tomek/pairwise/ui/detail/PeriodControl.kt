@@ -119,7 +119,7 @@ private fun ChartPeriod.label(): String = when (this) {
 }
 
 @Preview(name = "Period Control", widthDp = 420)
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun PeriodControlPreview() {
     DetailPreviewScaffold {

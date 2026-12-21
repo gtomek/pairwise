@@ -432,7 +432,7 @@ private fun CurrencyFlag(code: String) {
 }
 
 @Preview
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun WidgetConfigScreenPreview() {
     PairwiseTheme {

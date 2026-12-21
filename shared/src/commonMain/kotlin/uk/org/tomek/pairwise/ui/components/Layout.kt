@@ -144,7 +144,7 @@ fun StatCell(
 }
 
 @Preview(name = "Pairwise App Frame")
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun PairwiseAppFramePreview() {
     PairwiseTheme {
@@ -165,7 +165,7 @@ private fun PairwiseAppFramePreview() {
 }
 
 @Preview(name = "Section Header")
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun SectionHeaderPreview() {
     PairwiseTheme {
@@ -176,7 +176,7 @@ private fun SectionHeaderPreview() {
 }
 
 @Preview(name = "Stat Cell")
-@PreviewFontScale(1f)
+@PreviewFontScale
 @Composable
 private fun StatCellPreview() {
     PairwiseTheme {
