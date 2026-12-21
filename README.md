@@ -71,18 +71,6 @@
   </tr>
 </table>
 
-## Changes Table: Before and After Android Screenshots
-
-| Feature | Before (Original) | After (Updated in PR 7) |
-|---------|------------------|--------------------------|
-| Android rates board (dark theme) | ![Android rates board in dark theme](docs/screenshots/android-dark-before.png) | ![Android rates board in dark theme](docs/screenshots/android-dark.png) |
-| Android converter showing 100 EUR equals 107.11 USD | ![Android converter showing 100 EUR equals 107.09 USD](docs/screenshots/android-convert-before.png) | ![Android converter showing 100 EUR equals 107.11 USD](docs/screenshots/android-convert.png) |
-| Android detail screen chart | ![Android detail screen with a three month chart](docs/screenshots/android-detail-before.png) | ![Android detail screen with a three month chart](docs/screenshots/android-detail.png) |
-| Android rates board | ![Android rates board with EUR to CHF and a list of currencies](docs/screenshots/android-rates-before.png) | ![Android rates board](docs/screenshots/android-rates.png) |
-| Android currency pair bottom sheet | ![Android currency pair bottom sheet for picking the base and quote currency](docs/screenshots/android-sheet-before.png) | ![Android currency pair bottom sheet](docs/screenshots/android-sheet.png) |
-
-The screenshots above show the changes made in PR 7 (PAI-28 text scaling) to the Android screens. All images were regenerated according to the capture notes in [docs/screenshots/README.md](docs/screenshots/README.md).
-
 **iPhone and browser:**
 
 <table>
