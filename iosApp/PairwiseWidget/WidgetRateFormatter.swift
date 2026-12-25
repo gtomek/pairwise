@@ -3,7 +3,7 @@ import Foundation
 /// Mirrors `RateFormatter.kt` so the widget and the app agree on decimal places and signs.
 enum WidgetRateFormatter {
 
-    /// Match the app's supported number locales: French, German, and English fallback.
+    /// Match the app's supported number locales: French, German, Italian, and English fallback.
     static var displayLocale: Locale {
         displayLocale(for: Locale.current.language.languageCode?.identifier ?? "en")
     }
@@ -12,6 +12,7 @@ enum WidgetRateFormatter {
         let language = languageCode.lowercased()
         if language.hasPrefix("fr") { return Locale(identifier: "fr") }
         if language.hasPrefix("de") { return Locale(identifier: "de") }
+        if language.hasPrefix("it") { return Locale(identifier: "it") }
         return Locale(identifier: "en")
     }
 

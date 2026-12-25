@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * Compose Resources silently falls back to the default `values/` file when a key is
- * missing from a translation, so a missing French or German string would ship as English
+ * missing from a translation, so a missing translated string would ship as English
  * without anyone noticing. These tests keep every locale in lockstep with English.
  */
 class TranslationParityTest {

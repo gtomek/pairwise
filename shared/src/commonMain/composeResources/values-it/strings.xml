@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pairwise</string>
+    <string name="app_subtitle">Tassi di cambio</string>
+
+    <string name="common_swap">Inverti le valute da e verso</string>
+    <string name="common_close">Chiudi</string>
+    <string name="common_back">Indietro</string>
+    <string name="common_retry">Riprova</string>
+    <string name="common_show_more">Mostra più valute</string>
+    <string name="common_show_all">Mostra tutte le valute</string>
+    <string name="common_rate_period">Tasso · 1G</string>
+    <string name="theme_switch_to_dark">Passa al tema scuro</string>
+    <string name="theme_switch_to_light">Passa al tema chiaro</string>
+
+    <string name="rates_equal">1 %1$s equivale a</string>
+    <string name="rates_loading_latest">Caricamento dei tassi più recenti…</string>
+    <string name="rates_search_label">Cerca valute</string>
+    <string name="rates_search_placeholder">Codice o valuta</string>
+    <plurals name="rates_currency_count">
+        <item quantity="one">%1$d valuta</item>
+        <item quantity="other">%1$d valute</item>
+    </plurals>
+    <plurals name="rates_match_count">
+        <item quantity="one">%1$d risultato</item>
+        <item quantity="other">%1$d risultati</item>
+    </plurals>
+    <string name="rates_empty">Nessun tasso disponibile per questa valuta di base.</string>
+    <string name="rates_empty_search">Nessuna valuta corrisponde.</string>
+    <string name="rates_error_title">Tassi non disponibili</string>
+    <string name="rates_error_load">Impossibile caricare i tassi di cambio. Controlla la connessione e riprova.</string>
+    <string name="rates_error_refresh">Impossibile aggiornare i tassi. Visualizzazione dell’ultimo aggiornamento.</string>
+    <string name="rates_source_prefix">Tassi forniti da </string>
+    <string name="rates_source_suffix">. Tassi di riferimento pubblicati nei giorni lavorativi verso le 16:00 CET; nel fine settimana vengono riproposti i valori dell’ultima chiusura.</string>
+    <string name="rates_row_a11y">%1$s, %2$s. 1 %3$s equivale a %4$s %1$s.</string>
+    <string name="rates_row_delta_a11y">%1$s rispetto al giorno precedente.</string>
+
+    <string name="sheet_title">Coppia di valute</string>
+    <string name="sheet_note">I tassi sono quotati dalla prima valuta verso la seconda.</string>
+    <string name="sheet_from">Da</string>
+    <string name="sheet_to">A</string>
+    <string name="sheet_done">Fatto</string>
+    <string name="sheet_open_pair">Apri la coppia di valute</string>
+    <string name="sheet_choose_from">Scegli la valuta di partenza</string>
+    <string name="sheet_choose_to">Scegli la valuta di arrivo</string>
+    <string name="sheet_selected">%1$s, %2$s, selezionata</string>
+
+    <string name="month_1">gen</string>
+    <string name="month_2">feb</string>
+    <string name="month_3">mar</string>
+    <string name="month_4">apr</string>
+    <string name="month_5">mag</string>
+    <string name="month_6">giu</string>
+    <string name="month_7">lug</string>
+    <string name="month_8">ago</string>
+    <string name="month_9">set</string>
+    <string name="month_10">ott</string>
+    <string name="month_11">nov</string>
+    <string name="month_12">dic</string>
+
+    <string name="rates_error_not_found">Questa coppia non è disponibile nel servizio dei tassi.</string>
+    <string name="rates_error_http">Il servizio dei tassi ha risposto con %1$d. Riprova.</string>
+    <string name="rates_error_network">Impossibile raggiungere il servizio dei tassi. Controlla la connessione e riprova.</string>
+    <string name="rates_error_generic">Si è verificato un errore durante il caricamento dei tassi. Riprova.</string>
+    <string name="detail_back">Tassi</string>
+    <string name="detail_pair_title">%1$s / %2$s</string>
+    <string name="detail_pair_names">%1$s verso %2$s</string>
+    <string name="detail_direct">1 %1$s = %2$s %3$s</string>
+    <string name="detail_inverse">1 %1$s = %2$s %3$s</string>
+    <string name="detail_chart_title">%1$s / %2$s · %3$s</string>
+    <string name="period_past_week">ultima settimana</string>
+    <string name="period_past_month">ultimo mese</string>
+    <string name="period_past_three_months">ultimi 3 mesi</string>
+    <string name="period_past_year">ultimo anno</string>
+    <string name="period_past_five_years">ultimi 5 anni</string>
+    <string name="chart_loading">Caricamento dello storico…</string>
+    <string name="chart_empty">Dati insufficienti per questo periodo.</string>
+    <string name="chart_unavailable">Non disponibile</string>
+    <string name="chart_help">Grafico interattivo. Usa le azioni «Punto precedente» e «Punto successivo», oppure i tasti freccia sinistra e destra, per esaminare una data.</string>
+    <string name="chart_summary">Grafico dei tassi per %1$s/%2$s, %3$s.</string>
+    <string name="chart_point_a11y">Data %1$s, tasso %2$s</string>
+    <string name="chart_action_previous">Punto precedente</string>
+    <string name="chart_action_next">Punto successivo</string>
+    <string name="chart_tooltip_rate">1 %1$s = %2$s %3$s</string>
+    <string name="stats_high">Massimo</string>
+    <string name="stats_low">Minimo</string>
+    <string name="stats_average">Media</string>
+    <string name="stats_spread">Differenziale</string>
+    <string name="stats_spread_note">%1$s% del minimo</string>
+    <string name="convert_title">Converti</string>
+    <string name="convert_latest_rate">Tasso più recente</string>
+    <string name="convert_amount_in">Importo in %1$s</string>
+    <string name="convert_empty">Inserisci un importo da convertire.</string>
+    <string name="convert_invalid">Inserisci un numero, ad esempio 100 o 12,5.</string>
+    <string name="table_show">Mostra tabella dati</string>
+    <string name="table_hide">Nascondi tabella dati</string>
+    <string name="table_collapsed">Compressa</string>
+    <string name="table_expanded">Espansa</string>
+    <string name="table_caption">Chiusure %1$s/%2$s · %3$s</string>
+    <string name="table_date">Data</string>
+    <string name="table_rate">Tasso · %1$s</string>
+    <string name="method_note">Frankfurter combina i tassi di riferimento delle banche centrali e li pubblica nei giorni lavorativi, di solito verso le 16:00 CET. Nel fine settimana e nei giorni festivi vengono riproposti i valori dell’ultima chiusura. Questi tassi sono indicativi e non negoziabili.</string>
+    <plurals name="chart_note_daily">
+        <item quantity="one">%1$d chiusura giornaliera</item>
+        <item quantity="other">%1$d chiusure giornaliere</item>
+    </plurals>
+    <plurals name="chart_note_weekly">
+        <item quantity="one">%1$d chiusura settimanale</item>
+        <item quantity="other">%1$d chiusure settimanali</item>
+    </plurals>
+    <plurals name="chart_note_monthly">
+        <item quantity="one">%1$d chiusura mensile</item>
+        <item quantity="other">%1$d chiusure mensili</item>
+    </plurals>
+    <string name="detail_period">1G</string>
+</resources>

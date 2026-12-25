@@ -331,7 +331,7 @@ tests. Declare the Java toolchain in the root build or a convention plugin.
 ### 15. Localization — aligned
 
 User-facing text lives in `shared/src/commonMain/composeResources`, with `values`,
-`values-fr`, and `values-de`. The resource class is generated into an app-owned package.
+`values-fr`, `values-de`, and `values-it`. The resource class is generated into an app-owned package.
 `TranslationParityTest` checks key parity, placeholder parity, and blank strings across locales.
 `AppLocale`, `RateFormatter`, `MonthNames`, and `DateFormatter` keep number and date formatting
 locale-aware. Android exposes per-app language selection through `locales_config.xml`.

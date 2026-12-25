@@ -22,6 +22,12 @@
             "state": "translated",
             "value": "1 %@ équivaut à %@ %@, %@ par rapport à la veille."
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %@ equivale a %@ %@, %@ rispetto al giorno precedente."
+          }
         }
       }
     },
@@ -44,6 +50,12 @@
             "state": "translated",
             "value": "Dernier taux, variation quotidienne et tendance sur sept jours en option."
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasso più recente, variazione giornaliera e andamento su sette giorni opzionale."
+          }
         }
       }
     },
@@ -62,6 +74,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairwise"
+          }
+        },
+        "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Pairwise"
@@ -88,6 +106,12 @@
             "state": "translated",
             "value": "Choisissez les devises et l’apparence du widget."
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli le valute e l’aspetto del widget."
+          }
         }
       }
     },
@@ -109,6 +133,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da"
           }
         }
       }
@@ -132,6 +162,12 @@
             "state": "translated",
             "value": "Paire de devises"
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coppia di valute"
+          }
         }
       }
     },
@@ -153,6 +189,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vers"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A"
           }
         }
       }
@@ -176,6 +218,12 @@
             "state": "translated",
             "value": "1 %@ équivaut à %@ %@, %@ par rapport à il y a une semaine."
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %@ equivale a %@ %@, %@ rispetto a una settimana fa."
+          }
         }
       }
     },
@@ -197,6 +245,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apparence"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aspetto"
           }
         }
       }
@@ -220,6 +274,12 @@
             "state": "translated",
             "value": "Système"
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistema"
+          }
         }
       }
     },
@@ -241,6 +301,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sombre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scuro"
           }
         }
       }
@@ -264,6 +330,12 @@
             "state": "translated",
             "value": "Clair"
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiaro"
+          }
         }
       }
     },
@@ -286,6 +358,12 @@
             "state": "translated",
             "value": "Variation sur 7 J"
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variazione 7G"
+          }
         }
       }
     },
@@ -307,6 +385,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun historique"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun storico"
           }
         }
       }

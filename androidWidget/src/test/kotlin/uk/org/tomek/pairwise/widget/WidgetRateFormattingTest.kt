@@ -64,5 +64,6 @@ class WidgetRateFormattingTest {
     fun compactFormattingUsesLocaleDecimalSeparator() {
         assertEquals("6,2e-5", formatWidgetRate(0.000062, AppLocale.French, maxChars = 7))
         assertEquals("6,2e-5", formatWidgetRate(0.000062, AppLocale.German, maxChars = 7))
+        assertEquals("6,2e-5", formatWidgetRate(0.000062, AppLocale.Italian, maxChars = 7))
     }
 }

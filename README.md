@@ -52,7 +52,7 @@
   desktop and the browser, with width-aware layouts and a dark theme that follows the system
   until you override it with the remembered theme toggle; on desktop `Esc` closes the detail
   screen or the pair sheet.
-- **Localized** — English, French and German, including number and date formatting.
+- **Localized** — English, French, German and Italian, including number and date formatting.
 - **Resilient** — a failed load shows a retryable error instead of a blank screen, and the
   widgets keep their last good value when a refresh fails.
 
@@ -343,6 +343,7 @@ User-facing text lives in Compose Multiplatform resources under
 - `values/strings.xml` — English, and the fallback for any locale without a translation.
 - `values-fr/strings.xml` — French.
 - `values-de/strings.xml` — German.
+- `values-it/strings.xml` — Italian.
 
 The app follows the device language, and on Android 13+ users can pick a language for Pairwise
 alone under *Settings → Apps → Pairwise → Language*, driven by
@@ -353,7 +354,11 @@ To add a language:
 
 1. Copy `values/strings.xml` to `values-<language>/strings.xml` (for example `values-es`).
 2. Translate the values, keeping the `name` attributes and `%1$s` placeholders unchanged.
-3. Add the language code to `androidApp/src/main/res/xml/locales_config.xml`.
+3. Add the matching translations for the Android widget (`androidWidget/src/main/res/values-<language>/strings.xml`),
+   the Android launcher label (`androidApp/src/main/res/values-<language>/strings.xml`), and the iOS widget
+   string catalog (`iosApp/PairwiseWidget/Localizable.xcstrings`).
+4. Add the language code to `AppLocale` and `WidgetRateFormatter.displayLocale`, plus the Android
+   locale list in `androidApp/src/main/res/xml/locales_config.xml`.
 
 `TranslationParityTest` fails the build if a locale is missing a key, drops a placeholder, or
 defines a blank string.

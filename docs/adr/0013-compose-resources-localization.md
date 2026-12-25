@@ -9,7 +9,7 @@
 
 ## Context
 
-The app ships in English, French, and German. The same screens run on four platforms, so text
+The app ships in English, French, German, and Italian. The same screens run on four platforms, so text
 could live in Android `strings.xml`, iOS `.strings`/`.xcstrings`, a JS resource bundle, and a
 desktop properties file, or in one shared resource system.
 
@@ -17,7 +17,7 @@ The app also formats numbers, dates, and chart axis labels. A translated string 
 untranslated decimal separator looks worse than an untranslated sentence, so the formatting layer
 has to be locale-aware as well.
 
-Separate platform resource files would duplicate every key three times and make it easy for one
+Separate platform resource files would duplicate every key four times and make it easy for one
 platform to lag behind. Compose Multiplatform resources provide one source of truth with typed
 accessors, but they silently fall back to the default locale when a key is missing. That failure
 mode is invisible in a normal build, which is the main risk of using them.
@@ -27,7 +27,7 @@ mode is invisible in a normal build, which is the main risk of using them.
 We will keep all shared user-facing text in Compose Multiplatform resources.
 
 - Strings live in `shared/src/commonMain/composeResources/values/strings.xml` (English and the
-  fallback), `values-fr/strings.xml`, and `values-de/strings.xml`.
+  fallback), `values-fr/strings.xml`, `values-de/strings.xml`, and `values-it/strings.xml`.
 - Plurals and formatted strings use the resource system's plural and format support.
 - The generated resource class is moved to the app's package with
   `compose.resources { packageOfResClass = "uk.org.tomek.pairwise.resources" }`.
@@ -49,7 +49,7 @@ We will keep all shared user-facing text in Compose Multiplatform resources.
   Multiplatform resources are already part of the Compose plugin the project uses, with typed
   accessors and no extra dependency.
 - **A gettext/PO workflow.** Good translator tooling, but it adds a build step and a runtime
-  library. The project has three locales and a small string set.
+  library. The project has four locales and a small string set.
 - **English only.** Removes the translation surface but drops a shipped feature.
 - **A runtime translation service.** Network-dependent, adds latency and a backend, and is
   overkill for static UI strings.
@@ -87,7 +87,7 @@ We will keep all shared user-facing text in Compose Multiplatform resources.
 - `TranslationParityTest` runs in `:shared:jvmTest` and checks keys, placeholders, and blank
   values.
 - `RateFormatterTest` covers locale-aware number formatting.
-- The README documents the three resource directories and the steps to add a language.
+- The README documents the resource directories and the steps to add a language.
 - Android's `locales_config.xml` lists the supported languages.
 
 ## References

@@ -5,6 +5,7 @@ final class WidgetRateFormatterTests: XCTestCase {
     private let english = Locale(identifier: "en")
     private let french = Locale(identifier: "fr")
     private let german = Locale(identifier: "de")
+    private let italian = Locale(identifier: "it")
 
     func testRateMatchesAppFormatting() {
         XCTAssertEqual(WidgetRateFormatter.formatRate(1.105, locale: english), "1.105")
@@ -20,14 +21,16 @@ final class WidgetRateFormatterTests: XCTestCase {
         XCTAssertEqual(WidgetRateFormatter.formatDelta(nil, locale: english), "—")
     }
 
-    func testFrenchAndGermanSeparators() {
+    func testFrenchGermanAndItalianSeparators() {
         XCTAssertEqual(WidgetRateFormatter.formatRate(1.105, locale: french), "1,105")
         XCTAssertEqual(WidgetRateFormatter.formatRate(1.105, locale: german), "1,105")
+        XCTAssertEqual(WidgetRateFormatter.formatRate(1.105, locale: italian), "1,105")
     }
 
     func testDisplayLocaleUsesTheSameFallbackAsTheApp() {
         XCTAssertEqual(WidgetRateFormatter.displayLocale(for: "fr-CA").identifier, "fr")
         XCTAssertEqual(WidgetRateFormatter.displayLocale(for: "de-AT").identifier, "de")
+        XCTAssertEqual(WidgetRateFormatter.displayLocale(for: "it-IT").identifier, "it")
         XCTAssertEqual(WidgetRateFormatter.displayLocale(for: "es").identifier, "en")
     }
 }

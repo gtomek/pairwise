@@ -41,6 +41,7 @@ class RateFormatterTest {
     fun languageRegionsMatchTheirBaseLanguage() {
         assertEquals(AppLocale.French, AppLocale.of("fr-CA"))
         assertEquals(AppLocale.German, AppLocale.of("de-AT"))
+        assertEquals(AppLocale.Italian, AppLocale.of("it-IT"))
         assertEquals(AppLocale.English, AppLocale.of("es"))
     }
 
@@ -55,6 +56,11 @@ class RateFormatterTest {
     }
 
     @Test
+    fun usesItalianSeparators() {
+        assertEquals("1.234,57", formatRate(1234.5678, AppLocale.Italian))
+    }
+
+    @Test
     fun formatsDeltasWithAnExplicitSign() {
         assertEquals("+1.50%", formatDelta(1.5))
         assertEquals("\u22120.50%", formatDelta(-0.5))
@@ -66,6 +72,7 @@ class RateFormatterTest {
     fun formatsDeltasWithLocaleSeparators() {
         assertEquals("+12,50%", formatDelta(12.5, AppLocale.French))
         assertEquals("+12,50%", formatDelta(12.5, AppLocale.German))
+        assertEquals("+12,50%", formatDelta(12.5, AppLocale.Italian))
     }
 
     @Test
@@ -80,5 +87,6 @@ class RateFormatterTest {
         assertEquals("6 Nov 2026", formatDateLong(LocalDate(2026, 11, 6), months, AppLocale.English))
         assertEquals("6 Nov 2026", formatDateLong(LocalDate(2026, 11, 6), months, AppLocale.French))
         assertEquals("6. Nov 2026", formatDateLong(LocalDate(2026, 11, 6), months, AppLocale.German))
+        assertEquals("6 Nov 2026", formatDateLong(LocalDate(2026, 11, 6), months, AppLocale.Italian))
     }
 }
