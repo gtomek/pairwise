@@ -1,0 +1,1 @@
+Pairwise 0.1.11 opens the currency detail screen from a home-screen widget as a root destination. The back arrow is hidden on that screen, and pressing Android Back closes the app instead of navigating to the currency list.
