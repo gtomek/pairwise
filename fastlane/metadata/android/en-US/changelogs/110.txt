@@ -1,0 +1,1 @@
+Pairwise 0.1.10 adds Italian to the app and widgets, including localized number and date formatting. It also improves accessibility with larger-text layouts across the rates board, detail screen and currency sheet, an interactive chart and data table that work with keyboard, screen readers and 200% text scaling, and tighter formatting of tooltips and chart headers.
