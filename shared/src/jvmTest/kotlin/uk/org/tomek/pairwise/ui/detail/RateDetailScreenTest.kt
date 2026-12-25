@@ -229,6 +229,32 @@ class RateDetailScreenTest {
     }
 
     @Test
+    fun rootDetailOmitsBackActionAndKeepsOtherControls() = runComposeUiTest {
+        setContent {
+            PairwiseTheme {
+                RateDetailScreen(
+                    state = previewDetailState(),
+                    deltaPct = 0.25,
+                    baseName = "Euro",
+                    quoteName = "Swiss Franc",
+                    onBack = null,
+                    onSwap = {},
+                    onOpenPair = {},
+                    onPeriodChange = {},
+                    onRetry = {},
+                    onAmountChange = {},
+                    onTableToggle = {},
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
+        onNodeWithTag(TestTags.DETAIL_SWAP).assertExists()
+        onNodeWithTag(TestTags.DETAIL_PAIR).assertExists()
+    }
+
+    @Test
     fun amountInputIsForwarded() = runComposeUiTest {
         var amount: String? = null
 

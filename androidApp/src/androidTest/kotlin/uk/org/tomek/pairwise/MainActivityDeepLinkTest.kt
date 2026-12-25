@@ -11,6 +11,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,6 +37,26 @@ class MainActivityDeepLinkTest {
                     .isNotEmpty()
             }
             composeRule.onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+            composeRule.onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun urlDetailSystemBackFinishesActivity() {
+        val scenario = ActivityScenario.launch<MainActivity>(deepLinkIntent(openDetail = true))
+
+        scenario.use { scenario ->
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.DETAIL_SCREEN)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeRule.onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
+
+            scenario.onActivity { activity ->
+                activity.onBackPressedDispatcher.onBackPressed()
+                assertTrue(activity.isFinishing)
+            }
         }
     }
 

@@ -50,7 +50,8 @@ import uk.org.tomek.pairwise.ui.theme.ThemeViewModel
  * The graph is created once by the platform and passed down; this supplies the graph-backed
  * view model factory, the app theme, the system-bar insets, the width-capped app frame, and
  * the small amount of navigation the app has: the rates board is the root destination and a
- * tapped row opens the pair's detail screen.
+ * tapped row opens the pair's detail screen. A detail screen opened directly from a deep link
+ * or widget is itself a root destination with no back navigation to the rates board.
  */
 @Composable
 fun App(
@@ -97,6 +98,7 @@ internal fun PairwiseAppContent(
 
     var routeName by rememberSaveable { mutableStateOf(AppRoute.Rates.name) }
     var sheetVisible by rememberSaveable { mutableStateOf(false) }
+    var detailIsRoot by rememberSaveable { mutableStateOf(false) }
 
     // A widget tap carries its pair into the app. The token makes a repeated tap select the
     // pair again even when that pair is already the current one.
@@ -105,6 +107,7 @@ internal fun PairwiseAppContent(
             ratesViewModel.selectPair(initialPair.base, initialPair.quote)
             if (initialOpenDetail) {
                 sheetVisible = false
+                detailIsRoot = true
                 routeName = AppRoute.Detail.name
             }
         }
@@ -124,14 +127,17 @@ internal fun PairwiseAppContent(
         }
     }
 
+    val detailCanNavigateBack = route == AppRoute.Detail && !detailIsRoot
+
     fun closeOverlay() {
         when {
             sheetVisible -> sheetVisible = false
-            route == AppRoute.Detail -> routeName = AppRoute.Rates.name
+            detailCanNavigateBack -> routeName = AppRoute.Rates.name
         }
     }
 
-    PlatformBackHandler(enabled = sheetVisible || route == AppRoute.Detail) { closeOverlay() }
+    // Root detail has no in-app history, so Android's default back action finishes the app.
+    PlatformBackHandler(enabled = sheetVisible || detailCanNavigateBack) { closeOverlay() }
 
     // Desktop and web have no system back gesture, so Escape closes the top overlay.
     val rootFocus = remember { FocusRequester() }
@@ -146,7 +152,7 @@ internal fun PairwiseAppContent(
             .focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
-                    val handled = sheetVisible || route == AppRoute.Detail
+                    val handled = sheetVisible || detailCanNavigateBack
                     if (handled) closeOverlay()
                     handled
                 } else {
@@ -166,6 +172,7 @@ internal fun PairwiseAppContent(
                         onOpenPair = { sheetVisible = true },
                         onRateClick = { code ->
                             ratesViewModel.selectQuote(code)
+                            detailIsRoot = false
                             routeName = AppRoute.Detail.name
                         },
                     )
@@ -174,7 +181,7 @@ internal fun PairwiseAppContent(
                         deltaPct = deltaPct,
                         baseName = ratesState.baseCurrencyName,
                         quoteName = ratesState.quoteCurrencyName,
-                        onBack = { routeName = AppRoute.Rates.name },
+                        onBack = if (detailIsRoot) null else ({ routeName = AppRoute.Rates.name }),
                         onSwap = ratesViewModel::swapPair,
                         onOpenPair = { sheetVisible = true },
                         viewModel = detailViewModel,

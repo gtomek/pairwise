@@ -303,7 +303,7 @@ fun BackButton(
 @Composable
 fun DetailAppBar(
     pair: CurrencyPair,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onSwap: () -> Unit,
     onOpenPair: () -> Unit,
     backLabel: String,
@@ -323,13 +323,17 @@ fun DetailAppBar(
                     .fillMaxWidth()
                     .padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 4.dp),
             ) {
-                BackButton(
-                    onClick = onBack,
-                    label = backLabel,
-                    modifier = Modifier.testTag(TestTags.DETAIL_BACK),
-                )
+                if (onBack != null) {
+                    BackButton(
+                        onClick = onBack,
+                        label = backLabel,
+                        modifier = Modifier.testTag(TestTags.DETAIL_BACK),
+                    )
+                }
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = if (onBack != null) 4.dp else 0.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.End),
                 ) {
@@ -354,13 +358,19 @@ fun DetailAppBar(
                     .heightIn(min = 58.dp)
                     .padding(start = 8.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = if (onBack != null) {
+                    Arrangement.SpaceBetween
+                } else {
+                    Arrangement.End
+                },
             ) {
-                BackButton(
-                    onClick = onBack,
-                    label = backLabel,
-                    modifier = Modifier.testTag(TestTags.DETAIL_BACK),
-                )
+                if (onBack != null) {
+                    BackButton(
+                        onClick = onBack,
+                        label = backLabel,
+                        modifier = Modifier.testTag(TestTags.DETAIL_BACK),
+                    )
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp),

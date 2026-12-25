@@ -69,6 +69,7 @@ class AppNavigationTest {
 
         onNodeWithTag(TestTags.rateRow("CHF")).performClick()
         onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_BACK).assertExists()
 
         onNodeWithTag(TestTags.DETAIL_BACK).performClick()
         onNodeWithTag(TestTags.RATES_SCREEN).assertExists()
@@ -95,6 +96,7 @@ class AppNavigationTest {
         }
 
         onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
         onNodeWithText("GBP / CHF").assertExists()
         onNodeWithText("EUR / CHF").assertDoesNotExist()
         onNodeWithTag(TestTags.RATES_SCREEN).assertDoesNotExist()
@@ -184,6 +186,7 @@ class AppNavigationTest {
         }
 
         onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
         onNodeWithTag(TestTags.SHEET).assertDoesNotExist()
     }
 
@@ -240,6 +243,7 @@ class AppNavigationTest {
 
         onNodeWithTag(TestTags.rateRow("CHF")).performClick()
         onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_BACK).assertExists()
         onNodeWithTag(TestTags.detailPeriod(ChartPeriod.M3)).performClick()
         onNodeWithTag(TestTags.detailPeriod(ChartPeriod.M3)).assertIsSelected()
 
@@ -250,6 +254,7 @@ class AppNavigationTest {
         }
 
         onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
         onNodeWithText("GBP / CHF").assertExists()
         onNodeWithTag(TestTags.detailPeriod(ChartPeriod.M3)).assertIsSelected()
         onNodeWithTag(TestTags.RATES_SCREEN).assertDoesNotExist()
@@ -331,7 +336,7 @@ class AppNavigationTest {
     }
 
     @Test
-    fun repeatedWidgetTapWithANewTokenOpensDetailAgain() = runComposeUiTest {
+    fun repeatedWidgetTapWithANewTokenKeepsRootDetail() = runComposeUiTest {
         val repository = navigationRepository()
         val selectedPair = SelectedPair(FakePairPreferences())
         val ratesViewModel = ExchangeRatesViewModel(repository, selectedPair)
@@ -351,13 +356,13 @@ class AppNavigationTest {
         }
 
         onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
-
-        onNodeWithTag(TestTags.DETAIL_BACK).performClick()
-        onNodeWithTag(TestTags.RATES_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
 
         runOnIdle { token = 2L }
 
         onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+        onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
+        onNodeWithTag(TestTags.RATES_SCREEN).assertDoesNotExist()
     }
 }
 

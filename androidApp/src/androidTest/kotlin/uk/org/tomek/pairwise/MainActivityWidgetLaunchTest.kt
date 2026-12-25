@@ -5,9 +5,12 @@ import android.content.Intent
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,6 +52,63 @@ class MainActivityWidgetLaunchTest {
                     .isNotEmpty()
             }
             composeRule.onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+            composeRule.onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun widgetDetailSystemBackFinishesActivity() {
+        val scenario = ActivityScenario.launch<MainActivity>(widgetIntent(openDetail = true))
+
+        scenario.use { scenario ->
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.DETAIL_SCREEN)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeRule.onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
+
+            scenario.onActivity { activity ->
+                activity.onBackPressedDispatcher.onBackPressed()
+                assertTrue(activity.isFinishing)
+            }
+        }
+    }
+
+    @Test
+    fun systemBackClosesPairSheetBeforeFinishingWidgetDetail() {
+        val scenario = ActivityScenario.launch<MainActivity>(widgetIntent(openDetail = true))
+
+        scenario.use { scenario ->
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.DETAIL_SCREEN)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeRule.onNodeWithTag(TestTags.DETAIL_PAIR).performClick()
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.SHEET)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+
+            scenario.onActivity { activity ->
+                activity.onBackPressedDispatcher.onBackPressed()
+                assertFalse(activity.isFinishing)
+            }
+
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag(TestTags.SHEET)
+                    .fetchSemanticsNodes()
+                    .isEmpty()
+            }
+            composeRule.onNodeWithTag(TestTags.DETAIL_SCREEN).assertExists()
+            composeRule.onNodeWithTag(TestTags.DETAIL_BACK).assertDoesNotExist()
+
+            scenario.onActivity { activity ->
+                activity.onBackPressedDispatcher.onBackPressed()
+                assertTrue(activity.isFinishing)
+            }
         }
     }
 
