@@ -52,11 +52,29 @@ fun InlineNote(
     mode: LiveRegionMode? = null,
     announceText: String? = text,
 ) {
+    InlineNote(
+        text = text,
+        modifier = modifier,
+        mode = mode,
+        announceText = announceText,
+        statusState = null,
+    )
+}
+
+@Composable
+internal fun InlineNote(
+    text: String,
+    modifier: Modifier,
+    mode: LiveRegionMode?,
+    announceText: String?,
+    statusState: LiveStatusState?,
+) {
     val colors = LocalPairwiseColors.current
     LiveStatusText(
         text = text,
         mode = mode,
         announceText = announceText,
+        state = statusState,
         style = PairwiseType.Body,
         color = colors.muted,
         modifier = modifier.padding(horizontal = 16.dp, vertical = 18.dp),
@@ -71,6 +89,27 @@ fun InlineError(
     modifier: Modifier = Modifier,
     retryTestTag: String? = null,
     messageTestTag: String? = null,
+) {
+    InlineError(
+        title = title,
+        message = message,
+        onRetry = onRetry,
+        modifier = modifier,
+        retryTestTag = retryTestTag,
+        messageTestTag = messageTestTag,
+        statusState = null,
+    )
+}
+
+@Composable
+internal fun InlineError(
+    title: String,
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier,
+    retryTestTag: String?,
+    messageTestTag: String?,
+    statusState: LiveStatusState?,
 ) {
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(12.dp)
@@ -88,6 +127,7 @@ fun InlineError(
         LiveStatusText(
             text = message,
             mode = LiveRegionMode.Assertive,
+            state = statusState,
             style = PairwiseType.Body,
             color = colors.errorMessage,
             modifier = if (messageTestTag != null) Modifier.testTag(messageTestTag) else Modifier,

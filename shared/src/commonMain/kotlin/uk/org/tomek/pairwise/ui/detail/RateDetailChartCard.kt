@@ -52,6 +52,7 @@ import uk.org.tomek.pairwise.resources.chart_summary
 import uk.org.tomek.pairwise.resources.chart_unavailable
 import uk.org.tomek.pairwise.resources.common_retry
 import uk.org.tomek.pairwise.resources.detail_chart_title
+import uk.org.tomek.pairwise.ui.components.LiveStatusState
 import uk.org.tomek.pairwise.ui.components.LiveStatusText
 import uk.org.tomek.pairwise.ui.components.message
 import uk.org.tomek.pairwise.ui.format.AppLocale
@@ -71,6 +72,9 @@ internal fun ChartCard(
     months: MonthNames,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    loadingStatusState: LiveStatusState? = null,
+    errorStatusState: LiveStatusState? = null,
+    emptyStatusState: LiveStatusState? = null,
 ) {
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(16.dp)
@@ -103,6 +107,7 @@ internal fun ChartCard(
             LiveStatusText(
                 text = chartNote(state),
                 mode = LiveRegionMode.Polite.takeIf { loadingNote },
+                state = loadingStatusState,
                 style = PairwiseType.ChartNote,
                 color = colors.muted,
                 textAlign = TextAlign.End,
@@ -130,11 +135,13 @@ internal fun ChartCard(
                 state.seriesStatus is DetailLoad.Failed -> ChartMessage(
                     text = state.seriesStatus.error.message(),
                     onRetry = onRetry,
+                    statusState = errorStatusState,
                 )
 
                 !state.hasChart -> LiveStatusText(
                     text = stringResource(Res.string.chart_empty),
                     mode = LiveRegionMode.Polite,
+                    state = emptyStatusState,
                     style = PairwiseType.Body,
                     color = colors.muted,
                     textAlign = TextAlign.Center,
@@ -213,7 +220,7 @@ private fun ChartSkeleton() {
 }
 
 @Composable
-private fun ChartMessage(text: String, onRetry: () -> Unit) {
+private fun ChartMessage(text: String, onRetry: () -> Unit, statusState: LiveStatusState? = null) {
     val colors = LocalPairwiseColors.current
 
     Column(
@@ -223,6 +230,7 @@ private fun ChartMessage(text: String, onRetry: () -> Unit) {
         LiveStatusText(
             text = text,
             mode = LiveRegionMode.Assertive,
+            state = statusState,
             style = PairwiseType.Body,
             color = colors.inkSecondary,
             textAlign = TextAlign.Center,
