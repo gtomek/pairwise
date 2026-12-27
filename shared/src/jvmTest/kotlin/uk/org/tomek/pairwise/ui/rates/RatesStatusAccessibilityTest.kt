@@ -176,7 +176,54 @@ class RatesStatusAccessibilityTest {
     }
 
     @Test
-    fun scrollingRefreshFailureOutAndBackDoesNotReannounce() = runComposeUiTest {
+    fun refreshBusyAndSuccessArePoliteStatuses() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        var state by mutableStateOf(previewExchangeRatesData())
+        setRatesScreen { state }
+
+        advanceFrames(1)
+        onNodeWithTag(TestTags.RATES_REFRESH_STATUS).assertDoesNotExist()
+
+        state = previewExchangeRatesData(isRefreshing = true)
+        advanceFrames()
+        onNodeWithTag(TestTags.RATES_REFRESH_STATUS)
+            .assertLiveStatus(LiveRegionMode.Polite, "Refreshing rates…")
+        assertSingleLiveStatus(LiveRegionMode.Polite, "Refreshing rates…")
+
+        state = previewExchangeRatesData(refreshSucceeded = true)
+        advanceFrames()
+        onNodeWithTag(TestTags.RATES_REFRESH_STATUS)
+            .assertLiveStatus(LiveRegionMode.Polite, "Rates updated.")
+        assertSingleLiveStatus(LiveRegionMode.Polite, "Rates updated.")
+    }
+
+    @Test
+    fun refreshSuccessClearsAndCanBeAnnouncedAgain() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        var state by mutableStateOf(previewExchangeRatesData(refreshSucceeded = true))
+        setRatesScreen { state }
+
+        advanceFrames()
+        onNodeWithTag(TestTags.RATES_REFRESH_STATUS)
+            .assertLiveStatus(LiveRegionMode.Polite, "Rates updated.")
+
+        mainClock.advanceTimeBy(REFRESH_SUCCESS_STATUS_MILLIS)
+        advanceFrames()
+        onNodeWithTag(TestTags.RATES_REFRESH_STATUS).assertDoesNotExist()
+
+        state = previewExchangeRatesData(isRefreshing = true)
+        advanceFrames()
+        onNodeWithTag(TestTags.RATES_REFRESH_STATUS)
+            .assertLiveStatus(LiveRegionMode.Polite, "Refreshing rates…")
+
+        state = previewExchangeRatesData(refreshSucceeded = true)
+        advanceFrames()
+        onNodeWithTag(TestTags.RATES_REFRESH_STATUS)
+            .assertLiveStatus(LiveRegionMode.Polite, "Rates updated.")
+    }
+
+    @Test
+    fun refreshFailureStaysAnnouncedWhileTheListIsScrolled() = runComposeUiTest {
         mainClock.autoAdvance = false
         setRatesScreen {
             previewExchangeRatesData(rates = manyRates(), refreshFailed = true)
@@ -184,12 +231,11 @@ class RatesStatusAccessibilityTest {
         advanceFrames()
         assertSingleLiveStatus(LiveRegionMode.Assertive, refreshErrorText)
 
-        onNodeWithTag(TestTags.RATES_LIST).performScrollToIndex(37)
+        onNodeWithTag(TestTags.RATES_LIST).performScrollToIndex(30)
         advanceFrames(1)
-        onNodeWithTag(TestTags.RATES_ERROR_STATUS).assertDoesNotExist()
-
-        onNodeWithTag(TestTags.RATES_LIST).performScrollToIndex(0)
-        advanceFrames(1)
+        onNodeWithTag(TestTags.RATES_ERROR_STATUS)
+            .assertLiveStatus(LiveRegionMode.Assertive, refreshErrorText)
+        onNodeWithTag(TestTags.RATES_RETRY).assertExists()
         assertSingleLiveStatus(LiveRegionMode.Assertive, refreshErrorText)
     }
 

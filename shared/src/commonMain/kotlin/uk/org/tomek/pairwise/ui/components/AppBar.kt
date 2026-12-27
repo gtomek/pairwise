@@ -1,6 +1,7 @@
 package uk.org.tomek.pairwise.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -20,22 +21,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
@@ -99,19 +107,33 @@ fun BarIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     toggleState: Boolean? = null,
+    enabled: Boolean = true,
+    busy: Boolean = false,
+    stateDescription: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalPairwiseColors.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val hovered by interactionSource.collectIsHoveredAsState()
+    var focused by remember { mutableStateOf(false) }
     val background = when {
         pressed -> colors.barButtonPressed
-        hovered -> colors.barButtonHover
+        hovered || focused -> colors.barButtonHover
         else -> Color.Transparent
+    }
+    val focusRing = if (focused) {
+        Modifier.border(2.dp, colors.accent, CircleShape)
+    } else {
+        Modifier
     }
     val toggleSemantics = if (toggleState != null) {
         Modifier.semantics { toggleableState = ToggleableState(toggleState) }
+    } else {
+        Modifier
+    }
+    val stateSemantics = if (stateDescription != null) {
+        Modifier.semantics { this.stateDescription = stateDescription }
     } else {
         Modifier
     }
@@ -119,16 +141,29 @@ fun BarIconButton(
     IconButton(
         onClick = onClick,
         modifier = modifier
+            .onFocusChanged { focused = it.isFocused }
             .background(background, CircleShape)
-            .then(toggleSemantics),
+            .then(focusRing)
+            .then(toggleSemantics)
+            .then(stateSemantics)
+            .semantics { this.contentDescription = contentDescription },
+        enabled = enabled,
         interactionSource = interactionSource,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = colors.inkSecondary,
-            modifier = Modifier.size(18.dp),
-        )
+        if (busy) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp).clearAndSetSemantics {},
+                color = if (enabled) colors.inkSecondary else colors.muted,
+                strokeWidth = 2.dp,
+            )
+        } else {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (enabled) colors.inkSecondary else colors.muted,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 
@@ -187,11 +222,15 @@ fun RatesAppBar(
     pair: CurrencyPair,
     onSwap: () -> Unit,
     onOpenPair: () -> Unit,
+    onRefresh: () -> Unit,
     swapLabel: String,
     pairLabel: String,
+    refreshLabel: String,
     darkTheme: Boolean,
     onToggleTheme: () -> Unit,
     themeLabel: String,
+    isBusy: Boolean,
+    refreshStateLabel: String?,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(
@@ -212,6 +251,15 @@ fun RatesAppBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.End),
                 ) {
+                    BarIconButton(
+                        icon = PairwiseIcons.Refresh,
+                        contentDescription = refreshLabel,
+                        onClick = onRefresh,
+                        enabled = !isBusy,
+                        busy = isBusy,
+                        stateDescription = refreshStateLabel,
+                        modifier = Modifier.testTag(TestTags.RATES_REFRESH),
+                    )
                     BarIconButton(
                         icon = PairwiseIcons.Moon,
                         contentDescription = themeLabel,
@@ -246,6 +294,15 @@ fun RatesAppBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
+                    BarIconButton(
+                        icon = PairwiseIcons.Refresh,
+                        contentDescription = refreshLabel,
+                        onClick = onRefresh,
+                        enabled = !isBusy,
+                        busy = isBusy,
+                        stateDescription = refreshStateLabel,
+                        modifier = Modifier.testTag(TestTags.RATES_REFRESH),
+                    )
                     BarIconButton(
                         icon = PairwiseIcons.Moon,
                         contentDescription = themeLabel,

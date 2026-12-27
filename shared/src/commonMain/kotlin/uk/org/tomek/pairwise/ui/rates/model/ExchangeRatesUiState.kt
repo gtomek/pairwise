@@ -59,7 +59,8 @@ sealed interface ExchangeRatesUiState {
      *
      * [rates] is kept while a manual refresh is in flight, so the list does not flash empty
      * every time the user pulls to refresh. A failed refresh sets [refreshFailed] instead of
-     * discarding the last good rates.
+     * discarding the last good rates, while a successful refresh sets [refreshSucceeded] so the
+     * screen can announce the result even if it misses the transient refreshing state.
      */
     @Immutable
     data class Data(
@@ -70,6 +71,7 @@ sealed interface ExchangeRatesUiState {
         val rates: List<ExchangeRateUi>,
         val isRefreshing: Boolean = false,
         val refreshFailed: Boolean = false,
+        val refreshSucceeded: Boolean = false,
     ) : ExchangeRatesUiState {
         override val isBusy: Boolean get() = isRefreshing
 

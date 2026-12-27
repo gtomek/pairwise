@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
@@ -79,6 +81,9 @@ import uk.org.tomek.pairwise.resources.rates_error_refresh
 import uk.org.tomek.pairwise.resources.rates_error_title
 import uk.org.tomek.pairwise.resources.rates_loading_latest
 import uk.org.tomek.pairwise.resources.rates_match_count
+import uk.org.tomek.pairwise.resources.rates_refresh
+import uk.org.tomek.pairwise.resources.rates_refresh_success
+import uk.org.tomek.pairwise.resources.rates_refreshing
 import uk.org.tomek.pairwise.resources.rates_row_a11y
 import uk.org.tomek.pairwise.resources.rates_row_delta_a11y
 import uk.org.tomek.pairwise.resources.rates_search_label
@@ -119,6 +124,9 @@ private const val RATES_PAGE_SIZE = 32
 /** Share of a wide window taken by the summary and search pane. */
 private const val SUMMARY_PANE_WEIGHT = 0.42f
 
+/** Time a completed refresh confirmation stays on screen and in the live region. */
+internal const val REFRESH_SUCCESS_STATUS_MILLIS = 4_000L
+
 /** Status text, announcements and holders kept above the rates list so scrolling cannot reset them. */
 private class RatesStatus(
     val loading: LiveStatusState,
@@ -126,6 +134,7 @@ private class RatesStatus(
     val countAnnouncement: String?,
     val count: LiveStatusState,
     val rows: List<ExchangeRateUi>,
+    val refresh: LiveStatusState,
     val emptyAnnouncement: String?,
     val empty: LiveStatusState,
     val errorMessage: String?,
@@ -226,12 +235,37 @@ internal fun ExchangeRatesScreen(
     }
     val loadingStatus = rememberLiveStatusState(loadingAnnouncement)
 
+    val refreshSucceeded = data?.refreshSucceeded == true && data.refreshFailed != true
+    var refreshSuccessExpired by remember { mutableStateOf(false) }
+    LaunchedEffect(refreshSucceeded) {
+        if (refreshSucceeded) {
+            refreshSuccessExpired = false
+            delay(REFRESH_SUCCESS_STATUS_MILLIS)
+            refreshSuccessExpired = true
+        } else {
+            refreshSuccessExpired = false
+        }
+    }
+    val refreshAnnouncement = when {
+        isRefreshing -> stringResource(Res.string.rates_refreshing)
+        refreshSucceeded && !refreshSuccessExpired -> stringResource(Res.string.rates_refresh_success)
+        else -> null
+    }
+    val refreshStatus = rememberLiveStatusState(refreshAnnouncement)
+
+    val refreshStateLabel = when {
+        isRefreshing -> stringResource(Res.string.rates_refreshing)
+        state is ExchangeRatesUiState.Loading -> stringResource(Res.string.rates_loading_latest)
+        else -> null
+    }
+
     val status = RatesStatus(
         loading = loadingStatus,
         countText = countText,
         countAnnouncement = countAnnouncement,
         count = countStatus,
         rows = rows,
+        refresh = refreshStatus,
         emptyAnnouncement = emptyAnnouncement,
         empty = emptyStatus,
         errorMessage = errorMessage,
@@ -245,14 +279,44 @@ internal fun ExchangeRatesScreen(
             pair = state.pair,
             onSwap = onSwap,
             onOpenPair = onOpenPair,
+            onRefresh = onRefresh,
             swapLabel = stringResource(Res.string.common_swap),
             pairLabel = stringResource(Res.string.sheet_open_pair),
+            refreshLabel = stringResource(Res.string.rates_refresh),
             darkTheme = darkTheme,
             onToggleTheme = onToggleTheme,
             themeLabel = stringResource(
                 if (darkTheme) Res.string.theme_switch_to_light else Res.string.theme_switch_to_dark,
             ),
+            isBusy = state.isBusy,
+            refreshStateLabel = refreshStateLabel,
         )
+
+        if (data?.refreshFailed == true) {
+            InlineError(
+                title = stringResource(Res.string.rates_error_title),
+                message = status.errorMessage ?: stringResource(Res.string.rates_error_refresh),
+                onRetry = onRetry,
+                modifier = Modifier,
+                retryTestTag = TestTags.RATES_RETRY,
+                messageTestTag = TestTags.RATES_ERROR_STATUS,
+                statusState = status.error,
+            )
+        }
+
+        refreshAnnouncement?.let { message ->
+            LiveStatusText(
+                text = message,
+                mode = LiveRegionMode.Polite,
+                state = status.refresh,
+                style = PairwiseType.BodySmall,
+                color = LocalPairwiseColors.current.muted,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
+                    .testTag(TestTags.RATES_REFRESH_STATUS),
+            )
+        }
 
         if (widthClass != PairwiseWidthClass.Expanded) {
             PullToRefresh(
@@ -435,20 +499,6 @@ private fun LazyListScope.bodyItems(
         }
 
         is ExchangeRatesUiState.Data -> {
-            if (state.refreshFailed) {
-                item {
-                    InlineError(
-                        title = stringResource(Res.string.rates_error_title),
-                        message = status.errorMessage ?: stringResource(Res.string.rates_error_refresh),
-                        onRetry = onRetry,
-                        modifier = Modifier,
-                        retryTestTag = TestTags.RATES_RETRY,
-                        messageTestTag = TestTags.RATES_ERROR_STATUS,
-                        statusState = status.error,
-                    )
-                }
-            }
-
             if (status.rows.isEmpty()) {
                 item {
                     val message = if (query.isBlank()) {

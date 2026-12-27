@@ -54,6 +54,7 @@ class ExchangeRatesViewModelTest {
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertFalse(state.isRefreshing)
         assertFalse(state.refreshFailed)
+        assertFalse(state.refreshSucceeded)
         assertEquals(DEFAULT_BASE_CURRENCY, state.baseCurrency)
         assertEquals(DEFAULT_QUOTE_CURRENCY, state.quoteCurrency)
         assertEquals(LocalDate(2026, 11, 6), state.date)
@@ -211,6 +212,7 @@ class ExchangeRatesViewModelTest {
         val refreshing = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertTrue(refreshing.isRefreshing)
         assertFalse(refreshing.refreshFailed)
+        assertFalse(refreshing.refreshSucceeded)
         assertEquals(listOf("USD", "CHF", "PLN"), refreshing.rates.map { it.code })
 
         gate.complete(Unit)
@@ -218,6 +220,32 @@ class ExchangeRatesViewModelTest {
 
         val loaded = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertFalse(loaded.isRefreshing)
+        assertFalse(loaded.refreshFailed)
+        assertTrue(loaded.refreshSucceeded)
+    }
+
+    @Test
+    fun startingRefreshClearsThePreviousSuccessMarker() = runTest(dispatcher) {
+        val repository = FakeExchangeRatesRepository()
+        val viewModel = ExchangeRatesViewModel(repository, SelectedPair(FakePairPreferences()))
+        advanceUntilIdle()
+
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertTrue(assertIs<ExchangeRatesUiState.Data>(viewModel.state.value).refreshSucceeded)
+
+        val gate = CompletableDeferred<Unit>()
+        repository.boardGate = gate
+        viewModel.refresh()
+        runCurrent()
+
+        val refreshing = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
+        assertTrue(refreshing.isRefreshing)
+        assertFalse(refreshing.refreshSucceeded)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(assertIs<ExchangeRatesUiState.Data>(viewModel.state.value).refreshSucceeded)
     }
 
     @Test
@@ -265,6 +293,7 @@ class ExchangeRatesViewModelTest {
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertTrue(state.refreshFailed)
         assertFalse(state.isRefreshing)
+        assertFalse(state.refreshSucceeded)
         assertEquals(DEFAULT_BASE_CURRENCY, state.baseCurrency)
         assertEquals(listOf("USD", "CHF", "PLN"), state.rates.map { it.code })
         assertEquals(LocalDate(2026, 11, 6), state.date)
@@ -287,6 +316,7 @@ class ExchangeRatesViewModelTest {
 
         val state = assertIs<ExchangeRatesUiState.Data>(viewModel.state.value)
         assertFalse(state.refreshFailed)
+        assertTrue(state.refreshSucceeded)
         assertEquals(listOf("USD", "CHF", "PLN"), state.rates.map { it.code })
     }
 

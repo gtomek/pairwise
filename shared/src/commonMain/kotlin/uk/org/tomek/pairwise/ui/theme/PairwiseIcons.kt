@@ -45,6 +45,14 @@ object PairwiseIcons {
     val Moon: ImageVector = icon("Moon") {
         stroke("M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z", width = 1.7f)
     }
+
+    val Refresh: ImageVector = icon("Refresh") {
+        stroke(
+            "M20 11a8 8 0 0 0-13.7-5.7L4 7.5M4 4v4h4" +
+                "M4 13a8 8 0 0 0 13.7 5.7L20 16.5M20 20v-4h-4",
+            width = 1.7f,
+        )
+    }
 }
 
 private fun icon(name: String, block: ImageVector.Builder.() -> Unit): ImageVector = ImageVector.Builder(

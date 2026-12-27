@@ -165,6 +165,7 @@ class ExchangeRatesViewModel(private val repository: ExchangeRatesRepository, pr
                                     deltaPct = row.deltaPct,
                                 )
                             },
+                        refreshSucceeded = current is ExchangeRatesUiState.Data && current.isRefreshing,
                     )
                 }
             }
@@ -176,7 +177,7 @@ class ExchangeRatesViewModel(private val repository: ExchangeRatesRepository, pr
                         // Same base by construction, so the last good rates stay visible
                         // with an inline error instead of flashing the full error screen.
                         is ExchangeRatesUiState.Data ->
-                            current.copy(isRefreshing = false, refreshFailed = true)
+                            current.copy(isRefreshing = false, refreshFailed = true, refreshSucceeded = false)
 
                         is ExchangeRatesUiState.Loading,
                         is ExchangeRatesUiState.Error,
@@ -194,7 +195,11 @@ class ExchangeRatesViewModel(private val repository: ExchangeRatesRepository, pr
 
 /** Kicks a load off while keeping the data already on screen, if there is any. */
 private fun ExchangeRatesUiState.startLoading(): ExchangeRatesUiState = when (this) {
-    is ExchangeRatesUiState.Data -> copy(isRefreshing = true, refreshFailed = false)
+    is ExchangeRatesUiState.Data -> copy(
+        isRefreshing = true,
+        refreshFailed = false,
+        refreshSucceeded = false,
+    )
 
     is ExchangeRatesUiState.Loading,
     is ExchangeRatesUiState.Error,
