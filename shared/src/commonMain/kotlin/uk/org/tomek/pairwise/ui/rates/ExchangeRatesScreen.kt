@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -89,11 +90,13 @@ import uk.org.tomek.pairwise.ui.components.DeltaLabel
 import uk.org.tomek.pairwise.ui.components.InlineError
 import uk.org.tomek.pairwise.ui.components.InlineNote
 import uk.org.tomek.pairwise.ui.components.ListSkeleton
+import uk.org.tomek.pairwise.ui.components.LiveStatusText
 import uk.org.tomek.pairwise.ui.components.LocalPairwiseWidthClass
 import uk.org.tomek.pairwise.ui.components.PairwiseSearchField
 import uk.org.tomek.pairwise.ui.components.PairwiseWidthClass
 import uk.org.tomek.pairwise.ui.components.RatesAppBar
 import uk.org.tomek.pairwise.ui.components.SourceNote
+import uk.org.tomek.pairwise.ui.components.rememberSettledAnnouncement
 import uk.org.tomek.pairwise.ui.format.AppLocale
 import uk.org.tomek.pairwise.ui.format.MonthNames
 import uk.org.tomek.pairwise.ui.format.formatDateLong
@@ -229,6 +232,7 @@ internal fun ExchangeRatesScreen(
                         rate = data?.summaryRate,
                         deltaPct = data?.summaryDeltaPct,
                         dateText = heroDateText(state, data, months, locale),
+                        dateLiveMode = LiveRegionMode.Polite.takeIf { state is ExchangeRatesUiState.Loading },
                         locale = locale,
                         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 3.dp),
                     )
@@ -286,6 +290,7 @@ private fun LazyListScope.headerItems(
             rate = data?.summaryRate,
             deltaPct = data?.summaryDeltaPct,
             dateText = heroDateText(state, data, months, locale),
+            dateLiveMode = LiveRegionMode.Polite.takeIf { state is ExchangeRatesUiState.Loading },
             locale = locale,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 3.dp),
         )
@@ -350,6 +355,7 @@ private fun LazyListScope.bodyItems(
                     message = stringResource(Res.string.rates_error_load),
                     onRetry = onRetry,
                     retryTestTag = TestTags.RATES_RETRY,
+                    messageTestTag = TestTags.RATES_ERROR_STATUS,
                 )
             }
         }
@@ -362,6 +368,7 @@ private fun LazyListScope.bodyItems(
                         message = stringResource(Res.string.rates_error_refresh),
                         onRetry = onRetry,
                         retryTestTag = TestTags.RATES_RETRY,
+                        messageTestTag = TestTags.RATES_ERROR_STATUS,
                     )
                 }
             }
@@ -369,12 +376,17 @@ private fun LazyListScope.bodyItems(
             val rows = state.visibleRates(query, visibleCount)
             if (rows.isEmpty()) {
                 item {
+                    val message = if (query.isBlank()) {
+                        stringResource(Res.string.rates_empty)
+                    } else {
+                        stringResource(Res.string.rates_empty_search)
+                    }
+                    val announcement = rememberSettledAnnouncement(message)
                     InlineNote(
-                        text = if (query.isBlank()) {
-                            stringResource(Res.string.rates_empty)
-                        } else {
-                            stringResource(Res.string.rates_empty_search)
-                        },
+                        text = message,
+                        mode = LiveRegionMode.Polite.takeIf { announcement != null },
+                        announceText = announcement,
+                        modifier = Modifier.testTag(TestTags.RATES_EMPTY_STATUS),
                     )
                 }
             } else {
@@ -434,6 +446,7 @@ private fun RateSummary(
     rate: Double?,
     deltaPct: Double?,
     dateText: String,
+    dateLiveMode: LiveRegionMode?,
     locale: AppLocale,
     modifier: Modifier = Modifier,
 ) {
@@ -491,10 +504,16 @@ private fun RateSummary(
                 onHero = true,
             )
             Text(text = "·", style = PairwiseType.Meta, color = colors.heroLine)
-            Text(
+            LiveStatusText(
                 text = dateText,
+                mode = dateLiveMode,
                 style = PairwiseType.Meta,
                 color = colors.heroMuted,
+                modifier = if (dateLiveMode != null) {
+                    Modifier.testTag(TestTags.RATES_LOADING_STATUS)
+                } else {
+                    Modifier
+                },
             )
         }
     }
@@ -504,24 +523,31 @@ private fun RateSummary(
 private fun ListMeta(state: ExchangeRatesUiState, query: String, modifier: Modifier = Modifier) {
     val colors = LocalPairwiseColors.current
     val data = state as? ExchangeRatesUiState.Data
+    val count = if (query.isBlank()) {
+        data?.rates?.size ?: 0
+    } else {
+        data?.matchingRates(query)?.size ?: 0
+    }
     val countText = if (query.isBlank()) {
-        val count = data?.rates?.size ?: 0
         pluralStringResource(Res.plurals.rates_currency_count, count, count)
     } else {
-        val count = data?.matchingRates(query)?.size ?: 0
         pluralStringResource(Res.plurals.rates_match_count, count, count)
     }
+    val message = countText.takeIf { data != null && count > 0 }
+    val announcement = rememberSettledAnnouncement(message)?.takeIf { message != null }
 
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
+        LiveStatusText(
             text = countText.uppercase(),
+            mode = LiveRegionMode.Polite.takeIf { announcement != null },
+            announceText = announcement,
             style = PairwiseType.ListMeta,
             color = colors.faint,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).testTag(TestTags.RATES_RESULT_STATUS),
         )
         Text(
             text = stringResource(Res.string.common_rate_period).uppercase(),

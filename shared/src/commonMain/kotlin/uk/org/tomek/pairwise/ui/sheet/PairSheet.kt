@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,7 +67,9 @@ import uk.org.tomek.pairwise.resources.sheet_selected
 import uk.org.tomek.pairwise.resources.sheet_title
 import uk.org.tomek.pairwise.resources.sheet_to
 import uk.org.tomek.pairwise.ui.components.BarIconButton
+import uk.org.tomek.pairwise.ui.components.LiveStatusText
 import uk.org.tomek.pairwise.ui.components.PairwiseSearchField
+import uk.org.tomek.pairwise.ui.components.rememberSettledAnnouncement
 import uk.org.tomek.pairwise.ui.rates.model.CurrencyOption
 import uk.org.tomek.pairwise.ui.rates.previewCurrencies
 import uk.org.tomek.pairwise.ui.testing.TestTags
@@ -424,11 +427,17 @@ private fun CurrencyPicker(
         }
 
         if (visible.isEmpty()) {
-            Text(
-                text = stringResource(Res.string.rates_empty_search),
+            val emptyText = stringResource(Res.string.rates_empty_search)
+            val announcement = rememberSettledAnnouncement(emptyText)
+            LiveStatusText(
+                text = emptyText,
+                mode = LiveRegionMode.Polite.takeIf { announcement != null },
+                announceText = announcement,
                 style = PairwiseType.Body,
                 color = colors.muted,
-                modifier = Modifier.padding(vertical = 18.dp),
+                modifier = Modifier
+                    .padding(vertical = 18.dp)
+                    .testTag(TestTags.SHEET_EMPTY_STATUS),
             )
         }
 
