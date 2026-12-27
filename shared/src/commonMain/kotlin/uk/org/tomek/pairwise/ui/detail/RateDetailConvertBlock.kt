@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
@@ -39,6 +40,7 @@ import uk.org.tomek.pairwise.resources.convert_empty
 import uk.org.tomek.pairwise.resources.convert_invalid
 import uk.org.tomek.pairwise.resources.convert_latest_rate
 import uk.org.tomek.pairwise.resources.convert_title
+import uk.org.tomek.pairwise.ui.components.LiveStatusText
 import uk.org.tomek.pairwise.ui.components.SectionHeader
 import uk.org.tomek.pairwise.ui.components.rememberBridgedTextFieldState
 import uk.org.tomek.pairwise.ui.format.AppLocale
@@ -146,12 +148,14 @@ internal fun ConvertBlock(
         }
         if (!valid) {
             Spacer(Modifier.height(7.dp))
-            Text(
+            LiveStatusText(
                 text = stringResource(
                     if (state.amount.isBlank()) Res.string.convert_empty else Res.string.convert_invalid,
                 ),
+                mode = LiveRegionMode.Assertive,
                 style = PairwiseType.BodySmall,
                 color = colors.down,
+                modifier = Modifier.testTag(TestTags.DETAIL_CONVERT_STATUS),
             )
         }
     }

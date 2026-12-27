@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,6 +52,7 @@ import uk.org.tomek.pairwise.resources.chart_summary
 import uk.org.tomek.pairwise.resources.chart_unavailable
 import uk.org.tomek.pairwise.resources.common_retry
 import uk.org.tomek.pairwise.resources.detail_chart_title
+import uk.org.tomek.pairwise.ui.components.LiveStatusText
 import uk.org.tomek.pairwise.ui.components.message
 import uk.org.tomek.pairwise.ui.format.AppLocale
 import uk.org.tomek.pairwise.ui.format.MonthNames
@@ -97,11 +99,18 @@ internal fun ChartCard(
                 style = PairwiseType.ChartTitle,
                 color = colors.ink,
             )
-            Text(
+            val loadingNote = state.seriesStatus is DetailLoad.Loading
+            LiveStatusText(
                 text = chartNote(state),
+                mode = LiveRegionMode.Polite.takeIf { loadingNote },
                 style = PairwiseType.ChartNote,
                 color = colors.muted,
                 textAlign = TextAlign.End,
+                modifier = if (loadingNote) {
+                    Modifier.testTag(TestTags.DETAIL_CHART_LOADING_STATUS)
+                } else {
+                    Modifier
+                },
             )
         }
 
@@ -123,11 +132,13 @@ internal fun ChartCard(
                     onRetry = onRetry,
                 )
 
-                !state.hasChart -> Text(
+                !state.hasChart -> LiveStatusText(
                     text = stringResource(Res.string.chart_empty),
+                    mode = LiveRegionMode.Polite,
                     style = PairwiseType.Body,
                     color = colors.muted,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag(TestTags.DETAIL_CHART_EMPTY_STATUS),
                 )
 
                 else -> RateChart(
@@ -209,11 +220,13 @@ private fun ChartMessage(text: String, onRetry: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
+        LiveStatusText(
             text = text,
+            mode = LiveRegionMode.Assertive,
             style = PairwiseType.Body,
             color = colors.inkSecondary,
             textAlign = TextAlign.Center,
+            modifier = Modifier.testTag(TestTags.DETAIL_CHART_ERROR_STATUS),
         )
         Text(
             text = stringResource(Res.string.common_retry),
