@@ -38,6 +38,7 @@ internal fun previewExchangeRatesData(
     rates: List<ExchangeRateUi> = previewRates,
     isRefreshing: Boolean = false,
     refreshFailed: Boolean = false,
+    refreshSucceeded: Boolean = false,
 ) = ExchangeRatesUiState.Data(
     baseCurrency = DEFAULT_BASE_CURRENCY,
     quoteCurrency = DEFAULT_QUOTE_CURRENCY,
@@ -46,6 +47,7 @@ internal fun previewExchangeRatesData(
     rates = rates,
     isRefreshing = isRefreshing,
     refreshFailed = refreshFailed,
+    refreshSucceeded = refreshSucceeded,
 )
 
 internal fun previewExchangeRatesLoading() = ExchangeRatesUiState.Loading(

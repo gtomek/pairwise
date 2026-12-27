@@ -15,6 +15,9 @@
 
     <string name="rates_equal">1 %1$s equivale a</string>
     <string name="rates_loading_latest">Caricamento dei tassi più recenti…</string>
+    <string name="rates_refresh">Aggiorna i tassi</string>
+    <string name="rates_refreshing">Aggiornamento dei tassi…</string>
+    <string name="rates_refresh_success">Tassi aggiornati.</string>
     <string name="rates_search_label">Cerca valute</string>
     <string name="rates_search_placeholder">Codice o valuta</string>
     <plurals name="rates_currency_count">

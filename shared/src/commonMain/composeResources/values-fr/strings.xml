@@ -15,6 +15,9 @@
 
     <string name="rates_equal">1 %1$s vaut</string>
     <string name="rates_loading_latest">Chargement des taux…</string>
+    <string name="rates_refresh">Actualiser les taux</string>
+    <string name="rates_refreshing">Actualisation des taux…</string>
+    <string name="rates_refresh_success">Taux actualisés.</string>
     <string name="rates_search_label">Rechercher une devise</string>
     <string name="rates_search_placeholder">Code ou devise</string>
     <plurals name="rates_currency_count">

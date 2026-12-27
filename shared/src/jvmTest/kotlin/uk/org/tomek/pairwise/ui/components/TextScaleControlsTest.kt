@@ -37,6 +37,7 @@ class TextScaleControlsTest {
 
     @Test
     fun ratesAppBarControlsStayReachableAtLargeText() = runComposeUiTest {
+        var refreshes = 0
         var themeToggles = 0
         var swaps = 0
         var pairOpens = 0
@@ -47,15 +48,23 @@ class TextScaleControlsTest {
                     pair = CurrencyPair("EUR", "CHF"),
                     onSwap = { swaps += 1 },
                     onOpenPair = { pairOpens += 1 },
+                    onRefresh = { refreshes += 1 },
                     swapLabel = "Swap currencies",
                     pairLabel = "Open currency pair",
+                    refreshLabel = "Refresh rates",
                     darkTheme = false,
                     onToggleTheme = { themeToggles += 1 },
                     themeLabel = "Switch to dark theme",
+                    isBusy = false,
+                    refreshStateLabel = null,
                 )
             }
         }
 
+        onNodeWithTag(TestTags.RATES_REFRESH)
+            .assertExists()
+            .assertHasClickAction()
+            .performClick()
         onNodeWithTag(TestTags.RATES_THEME)
             .assertExists()
             .assertHasClickAction()
@@ -70,6 +79,7 @@ class TextScaleControlsTest {
             .assertHeightIsAtLeast(48.dp)
             .performClick()
 
+        assertEquals(1, refreshes)
         assertEquals(1, themeToggles)
         assertEquals(1, swaps)
         assertEquals(1, pairOpens)

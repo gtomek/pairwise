@@ -15,6 +15,9 @@
 
     <string name="rates_equal">1 %1$s entspricht</string>
     <string name="rates_loading_latest">Aktuelle Kurse werden geladen…</string>
+    <string name="rates_refresh">Kurse aktualisieren</string>
+    <string name="rates_refreshing">Kurse werden aktualisiert…</string>
+    <string name="rates_refresh_success">Kurse aktualisiert.</string>
     <string name="rates_search_label">Währungen durchsuchen</string>
     <string name="rates_search_placeholder">Code oder Währung</string>
     <plurals name="rates_currency_count">
