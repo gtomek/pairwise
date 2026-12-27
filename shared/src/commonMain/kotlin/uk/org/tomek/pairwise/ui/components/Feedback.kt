@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -45,10 +46,17 @@ fun RatesError.message(): String = when (this) {
 }
 
 @Composable
-fun InlineNote(text: String, modifier: Modifier = Modifier) {
+fun InlineNote(
+    text: String,
+    modifier: Modifier = Modifier,
+    mode: LiveRegionMode? = null,
+    announceText: String? = text,
+) {
     val colors = LocalPairwiseColors.current
-    Text(
+    LiveStatusText(
         text = text,
+        mode = mode,
+        announceText = announceText,
         style = PairwiseType.Body,
         color = colors.muted,
         modifier = modifier.padding(horizontal = 16.dp, vertical = 18.dp),
@@ -62,6 +70,7 @@ fun InlineError(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     retryTestTag: String? = null,
+    messageTestTag: String? = null,
 ) {
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(12.dp)
@@ -76,7 +85,13 @@ fun InlineError(
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(text = title, style = PairwiseType.Body.copy(fontWeight = FontWeight.SemiBold), color = colors.down)
-        Text(text = message, style = PairwiseType.Body, color = colors.errorMessage)
+        LiveStatusText(
+            text = message,
+            mode = LiveRegionMode.Assertive,
+            style = PairwiseType.Body,
+            color = colors.errorMessage,
+            modifier = if (messageTestTag != null) Modifier.testTag(messageTestTag) else Modifier,
+        )
         TextButton(
             onClick = onRetry,
             modifier = Modifier
