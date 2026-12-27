@@ -25,6 +25,8 @@ import org.jetbrains.compose.resources.stringResource
 import uk.org.tomek.pairwise.domain.rates.ChartPeriod
 import uk.org.tomek.pairwise.domain.rates.RatesError
 import uk.org.tomek.pairwise.resources.Res
+import uk.org.tomek.pairwise.resources.chart_empty
+import uk.org.tomek.pairwise.resources.chart_loading
 import uk.org.tomek.pairwise.resources.common_swap
 import uk.org.tomek.pairwise.resources.detail_back
 import uk.org.tomek.pairwise.resources.method_note
@@ -35,6 +37,8 @@ import uk.org.tomek.pairwise.resources.period_past_week
 import uk.org.tomek.pairwise.resources.period_past_year
 import uk.org.tomek.pairwise.resources.sheet_open_pair
 import uk.org.tomek.pairwise.ui.components.DetailAppBar
+import uk.org.tomek.pairwise.ui.components.message
+import uk.org.tomek.pairwise.ui.components.rememberLiveStatusState
 import uk.org.tomek.pairwise.ui.format.rememberAppLocale
 import uk.org.tomek.pairwise.ui.format.rememberMonthNames
 import uk.org.tomek.pairwise.ui.testing.TestTags
@@ -105,6 +109,33 @@ internal fun RateDetailScreen(
     val months = rememberMonthNames()
     val periodTitle = state.period.title()
 
+    val chartLoadingAnnouncement = if (state.seriesStatus is DetailLoad.Loading) {
+        stringResource(Res.string.chart_loading)
+    } else {
+        null
+    }
+    val chartLoadingStatus = rememberLiveStatusState(chartLoadingAnnouncement)
+
+    val chartErrorAnnouncement = when (val series = state.seriesStatus) {
+        is DetailLoad.Failed -> series.error.message()
+        else -> null
+    }
+    val chartErrorStatus = rememberLiveStatusState(chartErrorAnnouncement)
+
+    val chartEmptyAnnouncement = if (
+        state.seriesStatus !is DetailLoad.Loading &&
+        state.seriesStatus !is DetailLoad.Failed &&
+        !state.hasChart
+    ) {
+        stringResource(Res.string.chart_empty)
+    } else {
+        null
+    }
+    val chartEmptyStatus = rememberLiveStatusState(chartEmptyAnnouncement)
+
+    val convertStatusAnnouncement = convertStatusMessage(state.amount)
+    val convertStatus = rememberLiveStatusState(convertStatusAnnouncement)
+
     Box(
         modifier = modifier.fillMaxSize().testTag(TestTags.DETAIL_SCREEN),
         contentAlignment = Alignment.TopCenter,
@@ -152,6 +183,9 @@ internal fun RateDetailScreen(
                         modifier = Modifier
                             .padding(start = 16.dp, end = 16.dp, top = 16.dp)
                             .testTag(TestTags.DETAIL_CHART),
+                        loadingStatusState = chartLoadingStatus,
+                        errorStatusState = chartErrorStatus,
+                        emptyStatusState = chartEmptyStatus,
                     )
                 }
                 item {
@@ -169,6 +203,7 @@ internal fun RateDetailScreen(
                         locale = locale,
                         onAmountChange = onAmountChange,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                        statusState = convertStatus,
                     )
                 }
                 item {

@@ -40,6 +40,7 @@ import uk.org.tomek.pairwise.resources.convert_empty
 import uk.org.tomek.pairwise.resources.convert_invalid
 import uk.org.tomek.pairwise.resources.convert_latest_rate
 import uk.org.tomek.pairwise.resources.convert_title
+import uk.org.tomek.pairwise.ui.components.LiveStatusState
 import uk.org.tomek.pairwise.ui.components.LiveStatusText
 import uk.org.tomek.pairwise.ui.components.SectionHeader
 import uk.org.tomek.pairwise.ui.components.rememberBridgedTextFieldState
@@ -55,21 +56,33 @@ import uk.org.tomek.pairwise.ui.theme.PairwiseType
 /** Upper bound for the convert card; values above it are treated as a typo. */
 private const val MAX_CONVERTIBLE_AMOUNT = 1e12
 
+private fun convertibleAmount(amountText: String): Double? = (parseAmount(amountText) as? ParsedAmount.Valid)?.value
+    ?.takeIf { it >= 0 && it <= MAX_CONVERTIBLE_AMOUNT }
+
+@Composable
+internal fun convertStatusMessage(amountText: String): String? = if (convertibleAmount(amountText) == null) {
+    stringResource(
+        if (amountText.isBlank()) Res.string.convert_empty else Res.string.convert_invalid,
+    )
+} else {
+    null
+}
+
 @Composable
 internal fun ConvertBlock(
     state: RateDetailUiState,
     locale: AppLocale,
     onAmountChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    statusState: LiveStatusState? = null,
 ) {
     val colors = LocalPairwiseColors.current
     val shape = RoundedCornerShape(16.dp)
     var focused by remember { mutableStateOf(false) }
     val amountFieldState = rememberBridgedTextFieldState(state.amount, onAmountChange)
 
-    val parsed = parseAmount(state.amount)
-    val amount = (parsed as? ParsedAmount.Valid)?.value
-        ?.takeIf { it >= 0 && it <= MAX_CONVERTIBLE_AMOUNT }
+    val amount = convertibleAmount(state.amount)
+    val statusMessage = convertStatusMessage(state.amount)
     val valid = amount != null
     val rate = state.rate
     val converted = if (amount != null && rate != null) {
@@ -146,13 +159,12 @@ internal fun ConvertBlock(
                 color = colors.muted,
             )
         }
-        if (!valid) {
+        if (statusMessage != null) {
             Spacer(Modifier.height(7.dp))
             LiveStatusText(
-                text = stringResource(
-                    if (state.amount.isBlank()) Res.string.convert_empty else Res.string.convert_invalid,
-                ),
+                text = statusMessage,
                 mode = LiveRegionMode.Assertive,
+                state = statusState,
                 style = PairwiseType.BodySmall,
                 color = colors.down,
                 modifier = Modifier.testTag(TestTags.DETAIL_CONVERT_STATUS),

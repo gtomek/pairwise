@@ -90,12 +90,14 @@ import uk.org.tomek.pairwise.ui.components.DeltaLabel
 import uk.org.tomek.pairwise.ui.components.InlineError
 import uk.org.tomek.pairwise.ui.components.InlineNote
 import uk.org.tomek.pairwise.ui.components.ListSkeleton
+import uk.org.tomek.pairwise.ui.components.LiveStatusState
 import uk.org.tomek.pairwise.ui.components.LiveStatusText
 import uk.org.tomek.pairwise.ui.components.LocalPairwiseWidthClass
 import uk.org.tomek.pairwise.ui.components.PairwiseSearchField
 import uk.org.tomek.pairwise.ui.components.PairwiseWidthClass
 import uk.org.tomek.pairwise.ui.components.RatesAppBar
 import uk.org.tomek.pairwise.ui.components.SourceNote
+import uk.org.tomek.pairwise.ui.components.rememberLiveStatusState
 import uk.org.tomek.pairwise.ui.components.rememberSettledAnnouncement
 import uk.org.tomek.pairwise.ui.format.AppLocale
 import uk.org.tomek.pairwise.ui.format.MonthNames
@@ -116,6 +118,19 @@ private const val RATES_PAGE_SIZE = 32
 
 /** Share of a wide window taken by the summary and search pane. */
 private const val SUMMARY_PANE_WEIGHT = 0.42f
+
+/** Status text, announcements and holders kept above the rates list so scrolling cannot reset them. */
+private class RatesStatus(
+    val loading: LiveStatusState,
+    val countText: String,
+    val countAnnouncement: String?,
+    val count: LiveStatusState,
+    val rows: List<ExchangeRateUi>,
+    val emptyAnnouncement: String?,
+    val empty: LiveStatusState,
+    val errorMessage: String?,
+    val error: LiveStatusState,
+)
 
 /**
  * Stateful entry point: resolves the view model and hands its state to the stateless screen below.
@@ -174,6 +189,54 @@ internal fun ExchangeRatesScreen(
 
     val data = state as? ExchangeRatesUiState.Data
     val isRefreshing = data?.isRefreshing == true
+    val rows = data?.visibleRates(query, visibleCount).orEmpty()
+
+    val count = if (query.isBlank()) {
+        data?.rates?.size ?: 0
+    } else {
+        data?.matchingRates(query)?.size ?: 0
+    }
+    val countText = if (query.isBlank()) {
+        pluralStringResource(Res.plurals.rates_currency_count, count, count)
+    } else {
+        pluralStringResource(Res.plurals.rates_match_count, count, count)
+    }
+    val countAnnouncement = rememberSettledAnnouncement(countText.takeIf { data != null && count > 0 })
+    val countStatus = rememberLiveStatusState(countAnnouncement)
+
+    val emptyMessage = when {
+        data == null || rows.isNotEmpty() -> null
+        query.isBlank() -> stringResource(Res.string.rates_empty)
+        else -> stringResource(Res.string.rates_empty_search)
+    }
+    val emptyAnnouncement = rememberSettledAnnouncement(emptyMessage)
+    val emptyStatus = rememberLiveStatusState(emptyAnnouncement)
+
+    val errorMessage = when {
+        state is ExchangeRatesUiState.Error -> stringResource(Res.string.rates_error_load)
+        data?.refreshFailed == true -> stringResource(Res.string.rates_error_refresh)
+        else -> null
+    }
+    val errorStatus = rememberLiveStatusState(errorMessage)
+
+    val loadingAnnouncement = if (state is ExchangeRatesUiState.Loading) {
+        stringResource(Res.string.rates_loading_latest)
+    } else {
+        null
+    }
+    val loadingStatus = rememberLiveStatusState(loadingAnnouncement)
+
+    val status = RatesStatus(
+        loading = loadingStatus,
+        countText = countText,
+        countAnnouncement = countAnnouncement,
+        count = countStatus,
+        rows = rows,
+        emptyAnnouncement = emptyAnnouncement,
+        empty = emptyStatus,
+        errorMessage = errorMessage,
+        error = errorStatus,
+    )
     val onQueryChange = { value: String -> query = value }
     val onShowMore = { visibleCount += RATES_PAGE_SIZE }
 
@@ -204,6 +267,7 @@ internal fun ExchangeRatesScreen(
                         months = months,
                         locale = locale,
                         query = query,
+                        status = status,
                         onQueryChange = onQueryChange,
                     )
                     bodyItems(
@@ -211,6 +275,7 @@ internal fun ExchangeRatesScreen(
                         query = query,
                         visibleCount = visibleCount,
                         locale = locale,
+                        status = status,
                         onRetry = onRetry,
                         onShowMore = onShowMore,
                         onRateClick = onRateClick,
@@ -233,6 +298,7 @@ internal fun ExchangeRatesScreen(
                         deltaPct = data?.summaryDeltaPct,
                         dateText = heroDateText(state, data, months, locale),
                         dateLiveMode = LiveRegionMode.Polite.takeIf { state is ExchangeRatesUiState.Loading },
+                        dateStatusState = status.loading,
                         locale = locale,
                         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 3.dp),
                     )
@@ -246,8 +312,9 @@ internal fun ExchangeRatesScreen(
                         testTag = TestTags.RATES_SEARCH,
                     )
                     ListMeta(
-                        state = state,
-                        query = query,
+                        countText = status.countText,
+                        announcement = status.countAnnouncement,
+                        statusState = status.count,
                         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 2.dp),
                     )
                     Spacer(Modifier.height(10.dp))
@@ -264,6 +331,7 @@ internal fun ExchangeRatesScreen(
                             query = query,
                             visibleCount = visibleCount,
                             locale = locale,
+                            status = status,
                             onRetry = onRetry,
                             onShowMore = onShowMore,
                             onRateClick = onRateClick,
@@ -282,6 +350,7 @@ private fun LazyListScope.headerItems(
     months: MonthNames,
     locale: AppLocale,
     query: String,
+    status: RatesStatus,
     onQueryChange: (String) -> Unit,
 ) {
     item {
@@ -291,6 +360,7 @@ private fun LazyListScope.headerItems(
             deltaPct = data?.summaryDeltaPct,
             dateText = heroDateText(state, data, months, locale),
             dateLiveMode = LiveRegionMode.Polite.takeIf { state is ExchangeRatesUiState.Loading },
+            dateStatusState = status.loading,
             locale = locale,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 3.dp),
         )
@@ -312,8 +382,9 @@ private fun LazyListScope.headerItems(
 
     item {
         ListMeta(
-            state = state,
-            query = query,
+            countText = status.countText,
+            announcement = status.countAnnouncement,
+            statusState = status.count,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 2.dp),
         )
     }
@@ -325,6 +396,7 @@ private fun LazyListScope.bodyItems(
     query: String,
     visibleCount: Int,
     locale: AppLocale,
+    status: RatesStatus,
     onRetry: () -> Unit,
     onShowMore: () -> Unit,
     onRateClick: (String) -> Unit,
@@ -352,10 +424,12 @@ private fun LazyListScope.bodyItems(
             item {
                 InlineError(
                     title = stringResource(Res.string.rates_error_title),
-                    message = stringResource(Res.string.rates_error_load),
+                    message = status.errorMessage ?: stringResource(Res.string.rates_error_load),
                     onRetry = onRetry,
+                    modifier = Modifier,
                     retryTestTag = TestTags.RATES_RETRY,
                     messageTestTag = TestTags.RATES_ERROR_STATUS,
+                    statusState = status.error,
                 )
             }
         }
@@ -365,32 +439,33 @@ private fun LazyListScope.bodyItems(
                 item {
                     InlineError(
                         title = stringResource(Res.string.rates_error_title),
-                        message = stringResource(Res.string.rates_error_refresh),
+                        message = status.errorMessage ?: stringResource(Res.string.rates_error_refresh),
                         onRetry = onRetry,
+                        modifier = Modifier,
                         retryTestTag = TestTags.RATES_RETRY,
                         messageTestTag = TestTags.RATES_ERROR_STATUS,
+                        statusState = status.error,
                     )
                 }
             }
 
-            val rows = state.visibleRates(query, visibleCount)
-            if (rows.isEmpty()) {
+            if (status.rows.isEmpty()) {
                 item {
                     val message = if (query.isBlank()) {
                         stringResource(Res.string.rates_empty)
                     } else {
                         stringResource(Res.string.rates_empty_search)
                     }
-                    val announcement = rememberSettledAnnouncement(message)
                     InlineNote(
                         text = message,
-                        mode = LiveRegionMode.Polite.takeIf { announcement != null },
-                        announceText = announcement,
+                        mode = LiveRegionMode.Polite.takeIf { status.emptyAnnouncement != null },
+                        announceText = status.emptyAnnouncement,
                         modifier = Modifier.testTag(TestTags.RATES_EMPTY_STATUS),
+                        statusState = status.empty,
                     )
                 }
             } else {
-                items(rows, key = { it.code }) { row ->
+                items(status.rows, key = { it.code }) { row ->
                     val colors = LocalPairwiseColors.current
                     Column {
                         HorizontalDivider(color = colors.line)
@@ -449,6 +524,7 @@ private fun RateSummary(
     dateLiveMode: LiveRegionMode?,
     locale: AppLocale,
     modifier: Modifier = Modifier,
+    dateStatusState: LiveStatusState? = null,
 ) {
     val colors = LocalPairwiseColors.current
     val rateText = rate?.let { formatRate(it, locale) } ?: "—"
@@ -507,6 +583,7 @@ private fun RateSummary(
             LiveStatusText(
                 text = dateText,
                 mode = dateLiveMode,
+                state = dateStatusState,
                 style = PairwiseType.Meta,
                 color = colors.heroMuted,
                 modifier = if (dateLiveMode != null) {
@@ -520,21 +597,13 @@ private fun RateSummary(
 }
 
 @Composable
-private fun ListMeta(state: ExchangeRatesUiState, query: String, modifier: Modifier = Modifier) {
+private fun ListMeta(
+    countText: String,
+    announcement: String?,
+    statusState: LiveStatusState?,
+    modifier: Modifier = Modifier,
+) {
     val colors = LocalPairwiseColors.current
-    val data = state as? ExchangeRatesUiState.Data
-    val count = if (query.isBlank()) {
-        data?.rates?.size ?: 0
-    } else {
-        data?.matchingRates(query)?.size ?: 0
-    }
-    val countText = if (query.isBlank()) {
-        pluralStringResource(Res.plurals.rates_currency_count, count, count)
-    } else {
-        pluralStringResource(Res.plurals.rates_match_count, count, count)
-    }
-    val message = countText.takeIf { data != null && count > 0 }
-    val announcement = rememberSettledAnnouncement(message)?.takeIf { message != null }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -545,6 +614,7 @@ private fun ListMeta(state: ExchangeRatesUiState, query: String, modifier: Modif
             text = countText.uppercase(),
             mode = LiveRegionMode.Polite.takeIf { announcement != null },
             announceText = announcement,
+            state = statusState,
             style = PairwiseType.ListMeta,
             color = colors.faint,
             modifier = Modifier.weight(1f).testTag(TestTags.RATES_RESULT_STATUS),

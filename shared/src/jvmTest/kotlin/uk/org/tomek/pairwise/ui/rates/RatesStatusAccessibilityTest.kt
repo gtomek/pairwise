@@ -13,10 +13,12 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import uk.org.tomek.pairwise.ui.components.SEARCH_STATUS_SETTLE_MILLIS
+import uk.org.tomek.pairwise.ui.rates.model.ExchangeRateUi
 import uk.org.tomek.pairwise.ui.rates.model.ExchangeRatesUiState
 import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.testing.advanceFrames
@@ -155,6 +157,42 @@ class RatesStatusAccessibilityTest {
         assertSingleLiveStatus(LiveRegionMode.Polite, "1 match")
     }
 
+    @Test
+    fun scrollingResultCountOutAndBackDoesNotReannounce() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        setRatesScreen { previewExchangeRatesData(rates = manyRates()) }
+        settleSearch()
+        onNodeWithTag(TestTags.RATES_RESULT_STATUS)
+            .assertLiveStatus(LiveRegionMode.Polite, "40 currencies")
+
+        onNodeWithTag(TestTags.RATES_LIST).performScrollToIndex(36)
+        advanceFrames(1)
+        onNodeWithTag(TestTags.RATES_RESULT_STATUS).assertDoesNotExist()
+
+        onNodeWithTag(TestTags.RATES_LIST).performScrollToIndex(0)
+        advanceFrames(1)
+        onNodeWithTag(TestTags.RATES_RESULT_STATUS)
+            .assertLiveStatus(LiveRegionMode.Polite, "40 currencies")
+    }
+
+    @Test
+    fun scrollingRefreshFailureOutAndBackDoesNotReannounce() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        setRatesScreen {
+            previewExchangeRatesData(rates = manyRates(), refreshFailed = true)
+        }
+        advanceFrames()
+        assertSingleLiveStatus(LiveRegionMode.Assertive, refreshErrorText)
+
+        onNodeWithTag(TestTags.RATES_LIST).performScrollToIndex(37)
+        advanceFrames(1)
+        onNodeWithTag(TestTags.RATES_ERROR_STATUS).assertDoesNotExist()
+
+        onNodeWithTag(TestTags.RATES_LIST).performScrollToIndex(0)
+        advanceFrames(1)
+        assertSingleLiveStatus(LiveRegionMode.Assertive, refreshErrorText)
+    }
+
     private fun ComposeUiTest.setRatesScreen(state: () -> ExchangeRatesUiState) {
         setContent {
             PairwiseTheme {
@@ -173,5 +211,14 @@ class RatesStatusAccessibilityTest {
     private fun ComposeUiTest.settleSearch() {
         mainClock.advanceTimeBy(SEARCH_STATUS_SETTLE_MILLIS)
         advanceFrames()
+    }
+
+    private fun manyRates(): List<ExchangeRateUi> = (0 until 40).map { index ->
+        ExchangeRateUi(
+            code = "A${index.toString().padStart(2, '0')}",
+            name = "Currency $index",
+            rate = 1.0 + index,
+            deltaPct = 0.1,
+        )
     }
 }

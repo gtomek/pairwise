@@ -4,6 +4,8 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,9 +43,10 @@ internal fun LiveStatusText(
     style: TextStyle = LocalTextStyle.current,
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
+    state: LiveStatusState? = null,
 ) {
     val announcement = announceText?.takeIf { mode != null }
-    val exposedText = rememberExposedStatusText(announcement)
+    val exposedText = rememberExposedStatusText(announcement, state)
     val liveMode = mode.takeIf { announcement != null }
     val semanticsModifier = if (liveMode == null) {
         modifier
@@ -61,6 +64,44 @@ internal fun LiveStatusText(
         color = color,
         textAlign = textAlign,
     )
+}
+
+/**
+ * Holds the accessible announcement text already exposed for one status.
+ *
+ * Statuses inside lazy lists lose plain remembered state when their item scrolls out of
+ * composition. Hoisting this holder above the list keeps the exposed text across scrolling,
+ * while [rememberLiveStatusState] clears it when the logical status becomes absent so a later
+ * return can announce again.
+ */
+@Stable
+internal class LiveStatusState {
+    internal var exposedText by mutableStateOf("")
+        private set
+
+    internal fun expose(text: String) {
+        exposedText = text
+    }
+
+    internal fun reset() {
+        exposedText = ""
+    }
+}
+
+/**
+ * Remembers a [LiveStatusState] above a lazy list and resets it whenever [announcement] is absent.
+ *
+ * Pass the returned holder to [LiveStatusText] so scrolling does not re-expose an unchanged
+ * status. Clearing a status resets the holder even when its item is not composed, preserving a
+ * fresh announcement when the status returns.
+ */
+@Composable
+internal fun rememberLiveStatusState(announcement: String?): LiveStatusState {
+    val state = remember { LiveStatusState() }
+    SideEffect {
+        if (announcement == null) state.reset()
+    }
+    return state
 }
 
 /**
@@ -91,7 +132,16 @@ internal fun rememberSettledAnnouncement(message: String?, delayMillis: Long = S
 }
 
 @Composable
-private fun rememberExposedStatusText(announcement: String?): String {
+private fun rememberExposedStatusText(announcement: String?, state: LiveStatusState?): String {
+    if (state != null) {
+        LaunchedEffect(state, announcement) {
+            if (announcement == null || announcement == state.exposedText) return@LaunchedEffect
+            if (state.exposedText.isEmpty()) withFrameNanos { }
+            state.expose(announcement)
+        }
+        return state.exposedText
+    }
+
     // A disabled or cleared region starts fresh, so exposing the same message again is a new
     // event rather than a recomposition.
     var exposed by remember(announcement != null) { mutableStateOf("") }
