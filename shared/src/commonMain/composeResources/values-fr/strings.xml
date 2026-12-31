@@ -46,7 +46,6 @@
     <string name="sheet_open_pair">Ouvrir la paire de devises</string>
     <string name="sheet_choose_from">Choisir la devise source</string>
     <string name="sheet_choose_to">Choisir la devise cible</string>
-    <string name="sheet_selected">%1$s, %2$s, sélectionnée</string>
 
     <string name="month_1">janv.</string>
     <string name="month_2">févr.</string>

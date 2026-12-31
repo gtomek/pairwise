@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -723,7 +724,12 @@ private fun CurrencyRow(
             .fillMaxWidth()
             .background(rowBackground)
             .testTag(TestTags.rateRow(row.code))
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .semantics(mergeDescendants = true) {
                 contentDescription = description
                 // The highlight is the only visual cue for the quoted row, so it also has
@@ -797,7 +803,12 @@ private fun ShowMoreButton(onClick: () -> Unit) {
             .fillMaxWidth()
             .background(if (pressed) colors.rowPressed else colors.background)
             .testTag(TestTags.RATES_SHOW_MORE)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .padding(vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {

@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -42,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -63,7 +66,6 @@ import uk.org.tomek.pairwise.resources.sheet_choose_to
 import uk.org.tomek.pairwise.resources.sheet_done
 import uk.org.tomek.pairwise.resources.sheet_from
 import uk.org.tomek.pairwise.resources.sheet_note
-import uk.org.tomek.pairwise.resources.sheet_selected
 import uk.org.tomek.pairwise.resources.sheet_title
 import uk.org.tomek.pairwise.resources.sheet_to
 import uk.org.tomek.pairwise.ui.components.BarIconButton
@@ -289,7 +291,12 @@ private fun PairOverview(
                 .scale(if (donePressed) 0.99f else 1f)
                 .background(if (donePressed) colors.accentStrong else colors.accent)
                 .testTag(TestTags.SHEET_DONE)
-                .clickable(interactionSource = doneInteraction, indication = null, onClick = onDone)
+                .clickable(
+                    interactionSource = doneInteraction,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onDone,
+                )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -323,7 +330,12 @@ private fun RoleRow(
             .clip(shape)
             .border(1.dp, colors.line, shape)
             .background(if (pressed) colors.subtlePressed else colors.surface)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -416,7 +428,12 @@ private fun CurrencyPicker(
         )
         Spacer(Modifier.height(6.dp))
 
-        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectableGroup()
+                .heightIn(max = 360.dp),
+        ) {
             items(visible, key = { it.code }) { currency ->
                 PickerRow(
                     currency = currency,
@@ -452,7 +469,8 @@ private fun CurrencyPicker(
                 modifier = Modifier
                     .padding(top = 4.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onShowAll)
+                    .testTag(TestTags.SHEET_SHOW_ALL)
+                    .clickable(role = Role.Button, onClick = onShowAll)
                     .padding(horizontal = 2.dp, vertical = 12.dp),
             )
         }
@@ -464,11 +482,6 @@ private fun PickerRow(currency: CurrencyOption, selected: Boolean, onClick: () -
     val colors = LocalPairwiseColors.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val description = stringResource(
-        Res.string.sheet_selected,
-        currency.code,
-        currency.name,
-    )
 
     Row(
         modifier = Modifier
@@ -476,7 +489,13 @@ private fun PickerRow(currency: CurrencyOption, selected: Boolean, onClick: () -
             .heightIn(min = 54.dp)
             .background(if (pressed) colors.subtlePressed else colors.surface)
             .testTag(TestTags.sheetCurrency(currency.code))
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .selectable(
+                selected = selected,
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
             .padding(vertical = 8.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -498,7 +517,7 @@ private fun PickerRow(currency: CurrencyOption, selected: Boolean, onClick: () -
         if (selected) {
             Icon(
                 imageVector = PairwiseIcons.Check,
-                contentDescription = description,
+                contentDescription = null,
                 tint = colors.accent,
                 modifier = Modifier.size(18.dp),
             )

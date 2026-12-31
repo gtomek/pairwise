@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotSelected
@@ -219,9 +220,16 @@ class RateDetailScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.DETAIL_BACK).performClick()
+        onNodeWithTag(TestTags.DETAIL_BACK)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertHasClickAction()
+            .performClick()
         onNodeWithTag(TestTags.DETAIL_SWAP).performClick()
-        onNodeWithTag(TestTags.DETAIL_PAIR).performClick()
+        onNodeWithTag(TestTags.DETAIL_PAIR)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertHasClickAction()
+            .assertContentDescriptionEquals("EUR \u2192 CHF, Open currency pair")
+            .performClick()
 
         assertTrue(backed)
         assertTrue(swapped)
@@ -363,7 +371,10 @@ class RateDetailScreenTest {
             }
         }
 
-        onNodeWithTag(TestTags.DETAIL_RETRY).performClick()
+        onNodeWithTag(TestTags.DETAIL_RETRY)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertHasClickAction()
+            .performClick()
 
         assertTrue(retried)
     }
