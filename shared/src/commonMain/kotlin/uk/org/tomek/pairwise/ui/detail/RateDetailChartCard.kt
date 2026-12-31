@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -243,7 +244,7 @@ private fun ChartMessage(text: String, onRetry: () -> Unit, statusState: LiveSta
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
                 .testTag(TestTags.DETAIL_RETRY)
-                .clickable(onClick = onRetry)
+                .clickable(role = Role.Button, onClick = onRetry)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
         )
     }

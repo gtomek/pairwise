@@ -52,6 +52,7 @@ object TestTags {
     const val SHEET_EMPTY_STATUS = "sheet.empty_status"
     const val SHEET_DONE = "sheet.done"
     const val SHEET_BACK = "sheet.back"
+    const val SHEET_SHOW_ALL = "sheet.show_all"
 
     fun sheetCurrency(code: String): String = "sheet.currency.$code"
 }

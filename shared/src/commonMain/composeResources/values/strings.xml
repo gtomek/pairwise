@@ -46,7 +46,6 @@
     <string name="sheet_open_pair">Open currency pair</string>
     <string name="sheet_choose_from">Choose from currency</string>
     <string name="sheet_choose_to">Choose to currency</string>
-    <string name="sheet_selected">%1$s, %2$s, selected</string>
 
     <string name="month_1">Jan</string>
     <string name="month_2">Feb</string>

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
@@ -97,6 +98,23 @@ class RateDetailTableAccessibilityTest {
         onNode(hasCollectionItemInfo(rowIndex = 0))
             .assert(hasText("DATE"))
             .assert(hasCollectionItemInfo(rowIndex = 0, rowSpan = 1, columnIndex = 0, columnSpan = 2))
+    }
+
+    @Test
+    fun toggleIsDisabledWithoutChartData() = runComposeUiTest {
+        setContent {
+            DetailScreenUnderTest(state = previewDetailState(series = emptyList()))
+        }
+
+        onNodeWithTag(TestTags.DETAIL_LIST)
+            .performScrollToNode(hasTestTag(TestTags.DETAIL_TABLE_TOGGLE))
+
+        onNodeWithTag(TestTags.DETAIL_TABLE_TOGGLE)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertIsNotEnabled()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.Expand))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.Collapse))
     }
 
     @Test

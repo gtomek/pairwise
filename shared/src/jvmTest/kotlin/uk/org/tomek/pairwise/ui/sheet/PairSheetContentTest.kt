@@ -1,6 +1,14 @@
 package uk.org.tomek.pairwise.ui.sheet
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -8,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import uk.org.tomek.pairwise.domain.model.CurrencyPair
+import uk.org.tomek.pairwise.ui.rates.model.CurrencyOption
 import uk.org.tomek.pairwise.ui.rates.previewCurrencies
 import uk.org.tomek.pairwise.ui.testing.TestTags
 import uk.org.tomek.pairwise.ui.theme.PairwiseTheme
@@ -129,7 +138,27 @@ class PairSheetContentTest {
     }
 
     @Test
-    fun selectedCurrencyIsMarked() = runComposeUiTest {
+    fun overviewControlsExposeButtonRole() = runComposeUiTest {
+        setContent {
+            PairwiseTheme {
+                PairSheetContent(
+                    pair = CurrencyPair(base = "EUR", quote = "CHF"),
+                    currencies = previewCurrencies,
+                    onDismiss = {},
+                    onPairChange = {},
+                )
+            }
+        }
+
+        listOf(TestTags.SHEET_FROM, TestTags.SHEET_TO, TestTags.SHEET_DONE).forEach { tag ->
+            onNodeWithTag(tag)
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+                .assertHasClickAction()
+        }
+    }
+
+    @Test
+    fun selectedCurrencyExposesSelectedStateWithoutDuplicateDescription() = runComposeUiTest {
         setContent {
             PairwiseTheme {
                 PairSheetContent(
@@ -143,7 +172,45 @@ class PairSheetContentTest {
 
         onNodeWithTag(TestTags.SHEET_FROM).performClick()
 
-        onNodeWithContentDescription("EUR, Euro, selected").assertExists()
+        onNodeWithTag(TestTags.sheetCurrency("EUR"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+            .assertHasClickAction()
+            .assertIsSelected()
+            .assertTextEquals("EUR", "Euro")
+        onNodeWithTag(TestTags.sheetCurrency("CHF"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+            .assertHasClickAction()
+            .assertIsNotSelected()
+        onNodeWithContentDescription("EUR, Euro, selected").assertDoesNotExist()
+    }
+
+    @Test
+    fun showAllExposesButtonRoleAndExpandsPicker() = runComposeUiTest {
+        val currencies = listOf(
+            CurrencyOption(code = "EUR", name = "Euro"),
+            CurrencyOption(code = "CHF", name = "Swiss Franc"),
+        ) + (0 until 48).map { index ->
+            CurrencyOption(code = "C$index", name = "Currency $index")
+        }
+
+        setContent {
+            PairwiseTheme {
+                PairSheetContent(
+                    pair = CurrencyPair(base = "EUR", quote = "CHF"),
+                    currencies = currencies,
+                    onDismiss = {},
+                    onPairChange = {},
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.SHEET_FROM).performClick()
+        onNodeWithTag(TestTags.SHEET_SHOW_ALL)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertHasClickAction()
+            .performClick()
+
+        onNodeWithTag(TestTags.SHEET_SHOW_ALL).assertDoesNotExist()
     }
 
     @Test

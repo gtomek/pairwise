@@ -1,15 +1,19 @@
 package uk.org.tomek.pairwise.ui.rates
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -131,7 +135,10 @@ class ExchangeRatesScreenTest {
 
         onNodeWithTag(TestTags.RATES_LIST)
             .performScrollToNode(hasTestTag(TestTags.RATES_SHOW_MORE))
-        onNodeWithTag(TestTags.RATES_SHOW_MORE).performClick()
+        onNodeWithTag(TestTags.RATES_SHOW_MORE)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertHasClickAction()
+            .performClick()
 
         onNodeWithTag(TestTags.RATES_LIST)
             .performScrollToNode(hasTestTag(TestTags.rateRow("A39")))
@@ -248,6 +255,11 @@ class ExchangeRatesScreenTest {
             }
         }
 
+        onNodeWithTag(TestTags.RATES_PAIR)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertHasClickAction()
+            .assertContentDescriptionEquals("EUR \u2192 CHF, Open currency pair")
+
         onNodeWithTag(TestTags.rateRow("USD")).performClick()
         onNodeWithTag(TestTags.RATES_SWAP).performClick()
         onNodeWithTag(TestTags.RATES_PAIR).performClick()
@@ -255,5 +267,30 @@ class ExchangeRatesScreenTest {
         assertEquals("USD", selected)
         assertTrue(swapped)
         assertTrue(pairOpened)
+    }
+
+    @Test
+    fun rateRowsExposeButtonRoleAndSelectedState() = runComposeUiTest {
+        setContent {
+            PairwiseTheme {
+                ExchangeRatesScreen(
+                    state = previewExchangeRatesData(),
+                    onSwap = {},
+                    onRefresh = {},
+                    onRetry = {},
+                    onOpenPair = {},
+                    onRateClick = {},
+                )
+            }
+        }
+
+        onNodeWithTag(TestTags.rateRow("CHF"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertHasClickAction()
+            .assertIsSelected()
+        onNodeWithTag(TestTags.rateRow("USD"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertHasClickAction()
+            .assertIsNotSelected()
     }
 }

@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -180,13 +181,20 @@ fun PairPill(pair: CurrencyPair, onClick: () -> Unit, contentDescription: String
         hovered -> colors.pairPillHover
         else -> colors.pairPillBackground
     }
+    val pairText = "${pair.base} \u2192 ${pair.quote}"
 
     Box(
         // The design draws a 36dp pill; the tap target is the 48dp box around it.
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(shape)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .semantics { this.contentDescription = "$pairText, $contentDescription" }
             .padding(vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -201,14 +209,14 @@ fun PairPill(pair: CurrencyPair, onClick: () -> Unit, contentDescription: String
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             Text(
-                text = "${pair.base} \u2192 ${pair.quote}",
+                text = pairText,
                 style = PairwiseType.Meta.copy(fontSize = 12.sp, letterSpacing = 0.03.em),
                 color = colors.pairPillText,
                 maxLines = 1,
             )
             Icon(
                 imageVector = PairwiseIcons.ChevronDown,
-                contentDescription = contentDescription,
+                contentDescription = null,
                 tint = colors.pairPillChevron,
                 modifier = Modifier.size(14.dp),
             )
@@ -341,7 +349,7 @@ fun BackButton(
         modifier = modifier
             .defaultMinSize(minHeight = 44.dp)
             .clip(RoundedCornerShape(999.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
