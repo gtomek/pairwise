@@ -1,6 +1,7 @@
 package uk.org.tomek.pairwise.ui.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -47,7 +48,8 @@ internal fun PeriodControl(selected: ChartPeriod, onSelect: (ChartPeriod) -> Uni
                 .heightIn(min = 42.dp)
                 .padding(vertical = 3.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(colors.controlTrack),
+                .background(colors.controlTrack)
+                .border(1.dp, colors.controlBorder, RoundedCornerShape(12.dp)),
         )
         Row(
             modifier = Modifier
@@ -91,6 +93,7 @@ internal fun PeriodControl(selected: ChartPeriod, onSelect: (ChartPeriod) -> Uni
                             )
                             .clip(shape)
                             .background(if (active) colors.controlSelected else colors.controlTrack)
+                            .then(if (active) Modifier.border(1.dp, colors.accent, shape) else Modifier)
                             .padding(horizontal = 2.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center,
                     ) {

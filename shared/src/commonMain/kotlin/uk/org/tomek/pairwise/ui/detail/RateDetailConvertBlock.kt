@@ -142,7 +142,7 @@ internal fun ConvertBlock(
             )
         }
         Spacer(Modifier.height(5.dp))
-        HorizontalDivider(color = if (focused) colors.accent else colors.lineStrong)
+        HorizontalDivider(color = if (focused) colors.accent else colors.controlBorder)
         Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),

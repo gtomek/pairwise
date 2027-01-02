@@ -34,6 +34,8 @@ class PairwiseThemeTest {
             assertEquals(Color(0xFF0B0F10), scheme?.onPrimary)
             assertEquals(Color(0xFF151C1E), scheme?.surface)
             assertEquals(Color(0xFFEEF2EE), scheme?.onSurface)
+            assertEquals(DarkPairwiseColors.controlBorder, scheme?.outline)
+            assertEquals(DarkPairwiseColors.line, scheme?.outlineVariant)
         }
     }
 

@@ -52,7 +52,7 @@ fun PairwiseSearchField(
     val colors = LocalPairwiseColors.current
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
-    val borderColor = if (focused) colors.accent else colors.line
+    val borderColor = if (focused) colors.accent else colors.controlBorder
     val textState = rememberBridgedTextFieldState(value, onValueChange)
 
     Column(modifier) {

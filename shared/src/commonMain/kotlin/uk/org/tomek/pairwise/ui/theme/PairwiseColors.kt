@@ -9,6 +9,10 @@ import androidx.compose.ui.graphics.Color
  * Both palettes are authored explicitly from the prototype. Keeping the dark values literal
  * preserves the contrast-sensitive component pairs (accent/on-accent, pill text/chevron,
  * error surface/message) instead of approximating them from light values at runtime.
+ *
+ * [line] is reserved for decorative separators. Interactive control boundaries use
+ * [controlBorder], which meets the WCAG 1.4.11 3:1 non-text contrast requirement against the
+ * page and surface fills in both themes.
  */
 @Immutable
 data class PairwiseColors(
@@ -21,6 +25,7 @@ data class PairwiseColors(
     val faint: Color,
     val line: Color,
     val lineStrong: Color,
+    val controlBorder: Color,
     val accent: Color,
     val onAccent: Color,
     val accentStrong: Color,
@@ -76,6 +81,7 @@ val LightPairwiseColors = PairwiseColors(
     faint = Color(0xFF8B958F),
     line = Color(0xFFE2E6E0),
     lineStrong = Color(0xFFD2D8D1),
+    controlBorder = Color(0xFF737D78),
     accent = Color(0xFF2B41D8),
     onAccent = Color(0xFFFFFFFF),
     accentStrong = Color(0xFF1F31B4),
@@ -118,7 +124,7 @@ val LightPairwiseColors = PairwiseColors(
     barButtonPressed = Color(0x12121715),
     barButtonHover = Color(0x0F121715),
     focusGlow = Color(0x1F2B41D8),
-    rowChevron = Color(0xFFAAB3AD),
+    rowChevron = Color(0xFF6E7873),
 )
 
 val DarkPairwiseColors = PairwiseColors(
@@ -131,6 +137,7 @@ val DarkPairwiseColors = PairwiseColors(
     faint = Color(0xFF7A8680),
     line = Color(0xFF263032),
     lineStrong = Color(0xFF3A4645),
+    controlBorder = Color(0xFF7A8680),
     accent = Color(0xFF8D9CFF),
     onAccent = Color(0xFF0B0F10),
     accentStrong = Color(0xFFB8C2FF),
