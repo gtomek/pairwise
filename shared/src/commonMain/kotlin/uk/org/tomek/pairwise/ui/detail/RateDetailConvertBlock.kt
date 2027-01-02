@@ -28,6 +28,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
@@ -84,6 +87,7 @@ internal fun ConvertBlock(
     val amount = convertibleAmount(state.amount)
     val statusMessage = convertStatusMessage(state.amount)
     val valid = amount != null
+    val amountLabel = stringResource(Res.string.convert_amount_in, state.pair.base)
     val rate = state.rate
     val converted = if (amount != null && rate != null) {
         amount * rate
@@ -105,7 +109,7 @@ internal fun ConvertBlock(
         )
         Spacer(Modifier.height(13.dp))
         Text(
-            text = stringResource(Res.string.convert_amount_in, state.pair.base).uppercase(),
+            text = amountLabel.uppercase(),
             style = PairwiseType.FieldLabel,
             color = colors.muted,
         )
@@ -122,6 +126,12 @@ internal fun ConvertBlock(
                 modifier = Modifier
                     .weight(1f)
                     .testTag(TestTags.DETAIL_AMOUNT)
+                    .semantics {
+                        contentDescription = amountLabel
+                        if (statusMessage != null) {
+                            error(statusMessage)
+                        }
+                    }
                     .onFocusChanged { focused = it.isFocused },
             )
             Text(
