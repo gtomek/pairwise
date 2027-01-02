@@ -328,7 +328,7 @@ private fun RoleRow(
             .heightIn(min = 70.dp)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .clip(shape)
-            .border(1.dp, colors.line, shape)
+            .border(1.dp, colors.controlBorder, shape)
             .background(if (pressed) colors.subtlePressed else colors.surface)
             .clickable(
                 interactionSource = interactionSource,

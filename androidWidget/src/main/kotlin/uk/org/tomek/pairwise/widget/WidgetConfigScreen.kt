@@ -285,7 +285,7 @@ private fun OptionButton(label: String, selected: Boolean, onClick: () -> Unit, 
         modifier = Modifier
             .clip(shape)
             .background(if (selected) colors.accentSoft else colors.surface)
-            .border(1.dp, if (selected) colors.accent else colors.line, shape)
+            .border(1.dp, if (selected) colors.accent else colors.controlBorder, shape)
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
             .testTag(testTag)
             .padding(horizontal = 12.dp, vertical = 9.dp),
@@ -356,7 +356,7 @@ private fun CurrencyPicker(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
                     .background(colors.surface)
-                    .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                    .border(1.dp, colors.controlBorder, RoundedCornerShape(12.dp))
                     .testTag(testTag)
                     .clickable { expanded = true }
                     .padding(horizontal = 12.dp, vertical = 11.dp),
